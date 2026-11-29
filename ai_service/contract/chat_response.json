@@ -1,0 +1,11 @@
+{
+  "requestId": "chat-example-1",
+  "modelVersion": "draft",
+  "reply": "تمام، 500 جنيه لـ10 وجبات في المعادي. أعرض لك أفضل الاختيارات؟",
+  "intent": "START_DONATION",
+  "slots": { "budget": 500.0, "mealsCount": 10, "areaId": 3, "orderId": null },
+  "missingSlots": [],
+  "action": "CONFIRM_DONATION",
+  "quickReplies": ["أيوه، اعرض", "عدّل البيانات"],
+  "faqIds": []
+}

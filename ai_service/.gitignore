@@ -1,0 +1,21 @@
+# environments and caches
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# secrets
+.env
+*.key
+
+# data that must never be published (other people's photos, our own photos, raw exports)
+evaluation/coco/
+evaluation/missed_faces.jpg
+data/
+datasets/
+photos/
+*.csv
+
+# large model artifacts (link them in README instead)
+runs/
+*.pt

@@ -1,0 +1,48 @@
+{
+  "_status": "DRAFT - phase 7 of the plan; numbers come from app/pricing.py",
+  "requestId": "plan-example-1",
+  "modelVersion": "optimize-0.1.0",
+  "solverStatus": "OPTIMAL",
+  "mealsCount": 15,
+  "isPartial": false,
+  "allocations": [
+    {
+      "restaurantId": 1,
+      "items": [
+        {
+          "mealId": 11,
+          "quantity": 5
+        }
+      ],
+      "mealsTotal": 200.0,
+      "deliveryShare": 20.0,
+      "platformShare": 2.0,
+      "subtotal": 222.0,
+      "gatewayFeeShare": 7.34,
+      "total": 229.34,
+      "pickupFrom": "2027-03-01T20:00:00+02:00",
+      "pickupUntil": "2027-03-01T22:45:00+02:00"
+    },
+    {
+      "restaurantId": 2,
+      "items": [
+        {
+          "mealId": 12,
+          "quantity": 10
+        }
+      ],
+      "mealsTotal": 380.0,
+      "deliveryShare": 38.0,
+      "platformShare": 3.8,
+      "subtotal": 421.8,
+      "gatewayFeeShare": 13.95,
+      "total": 435.75,
+      "pickupFrom": "2027-03-01T20:00:00+02:00",
+      "pickupUntil": "2027-03-01T22:45:00+02:00"
+    }
+  ],
+  "subtotal": 643.8,
+  "gatewayFee": 21.29,
+  "total": 665.09,
+  "remainingBudget": 34.91
+}

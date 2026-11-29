@@ -1,0 +1,26 @@
+name: ai-service
+
+on:
+  pull_request:
+    paths: ["ai_service/**", ".github/workflows/ai-service.yml"]
+  push:
+    branches: [main]
+    paths: ["ai_service/**", ".github/workflows/ai-service.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai_service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: ai_service/requirements.txt
+      - name: System libraries for OpenCV and MediaPipe
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libegl1 libgles2
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest -q

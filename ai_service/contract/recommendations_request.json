@@ -1,0 +1,86 @@
+{
+  "requestId": "example-1",
+  "requestedAt": "2027-03-01T20:00:00+02:00",
+  "budget": 500.0,
+  "mealsCount": 10,
+  "areaLatitude": 30.0444,
+  "areaLongitude": 31.2357,
+  "restaurants": [
+    {
+      "restaurantId": 1,
+      "latitude": 30.0624,
+      "longitude": 31.2357,
+      "recentOrders7d": 4
+    },
+    {
+      "restaurantId": 2,
+      "latitude": 30.0984,
+      "longitude": 31.2357,
+      "recentOrders7d": 2
+    },
+    {
+      "restaurantId": 3,
+      "latitude": 30.0714,
+      "longitude": 31.2357,
+      "recentOrders7d": 7
+    },
+    {
+      "restaurantId": 4,
+      "latitude": 30.0534,
+      "longitude": 31.2357,
+      "recentOrders7d": 1
+    }
+  ],
+  "meals": [
+    {
+      "mealId": 11,
+      "restaurantId": 1,
+      "price": 40.0,
+      "quantity": 10,
+      "pickupFrom": "2027-03-01T19:00:00+02:00",
+      "pickupUntil": "2027-03-01T22:45:00+02:00"
+    },
+    {
+      "mealId": 12,
+      "restaurantId": 2,
+      "price": 38.0,
+      "quantity": 10,
+      "pickupFrom": "2027-03-01T19:00:00+02:00",
+      "pickupUntil": "2027-03-01T23:57:00+02:00"
+    },
+    {
+      "mealId": 13,
+      "restaurantId": 3,
+      "price": 45.0,
+      "quantity": 10,
+      "pickupFrom": "2027-03-01T19:00:00+02:00",
+      "pickupUntil": "2027-03-01T21:57:00+02:00"
+    },
+    {
+      "mealId": 14,
+      "restaurantId": 4,
+      "price": 35.0,
+      "quantity": 7,
+      "pickupFrom": "2027-03-01T19:00:00+02:00",
+      "pickupUntil": "2027-03-01T21:09:00+02:00"
+    }
+  ],
+  "fees": {
+    "deliveryPercent": 10.0,
+    "platformPercent": 1.0,
+    "gatewayPercent": 2.5,
+    "gatewayFixed": 2.0
+  },
+  "settings": {
+    "swingCost": 0.5,
+    "swingArea": 0.3,
+    "swingUrgency": 0.2,
+    "savingsRange": 0.3,
+    "areaRadiusKm": 10,
+    "minLeadMinutes": 45,
+    "minOverlapMinutes": 15,
+    "urgencyHorizonMinutes": 240,
+    "tieEpsilon": 0.02,
+    "topK": 5
+  }
+}

@@ -19,3 +19,4 @@ photos/
 # large model artifacts (link them in README instead)
 runs/
 *.pt
+!data_protocol/manifest_template.csv

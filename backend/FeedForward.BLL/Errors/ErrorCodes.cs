@@ -44,7 +44,6 @@ public static class ErrorCodes
 
     // Cycle 2: meals, orders, payments, deliveries, photos.
     public const string AccountNotApproved = "ACCOUNT_NOT_APPROVED";
-    public const string ServiceUnavailable = "SERVICE_UNAVAILABLE";
     public const string PriceNotBelowOriginal = "PRICE_NOT_BELOW_ORIGINAL";
     public const string PickupWindowInvalid = "PICKUP_WINDOW_INVALID";
     public const string PickupInPast = "PICKUP_IN_PAST";

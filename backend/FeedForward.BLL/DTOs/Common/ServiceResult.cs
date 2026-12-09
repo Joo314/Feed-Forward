@@ -11,6 +11,9 @@ public class ServiceResult
     // Seconds the caller should wait (429 only, sent as Retry-After).
     public int? RetryAfterSeconds { get; protected set; }
 
+    // Extra ProblemDetails members, for example "newBreakdown" on 409 TOTAL_CHANGED (FR-11).
+    public IDictionary<string, object?>? Extensions { get; protected set; }
+
     public static ServiceResult Success() => new() { Succeeded = true };
 
     public static ServiceResult Failure(ServiceErrorType type, string code, int? retryAfterSeconds = null) =>
@@ -21,6 +24,7 @@ public class ServiceResult
     public static ServiceResult Forbidden(string code) => Failure(ServiceErrorType.Forbidden, code);
     public static ServiceResult NotFound(string code = Errors.ErrorCodes.NotFound) => Failure(ServiceErrorType.NotFound, code);
     public static ServiceResult Conflict(string code) => Failure(ServiceErrorType.Conflict, code);
+    public static ServiceResult Unavailable(string code = Errors.ErrorCodes.ServiceUnavailable) => Failure(ServiceErrorType.ServiceUnavailable, code);
     public static ServiceResult TooManyRequests(string code, int retryAfterSeconds) =>
         Failure(ServiceErrorType.TooManyRequests, code, retryAfterSeconds);
 }

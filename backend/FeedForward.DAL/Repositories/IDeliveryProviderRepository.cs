@@ -5,4 +5,7 @@ namespace FeedForward.DAL.Repositories;
 public interface IDeliveryProviderRepository : IGenericRepository<DeliveryProvider>
 {
     Task<DeliveryProvider?> GetByUserIdAsync(int userId);
+
+    // Providers that may get offers: approved, active, phone verified (BR-06).
+    Task<List<DeliveryProvider>> GetEligibleAsync();
 }

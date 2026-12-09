@@ -13,8 +13,8 @@ Rules every coding session must follow. Source of truth: docs/SRS.md v1.3 (FR/BR
 ```
 FeedForward.sln
 ├─ FeedForward.DAL     Entities/ Enums/ Configurations/ (Fluent API) AppDbContext Migrations/
-│                      Repositories/ (IRepository<T>, specific) UnitOfWork/ External/ (Paymob, Cloudinary, Sms, Smtp, Fcm, Ai)
-├─ FeedForward.BLL     DTOs/ (Requests, Responses) Validators/ (FluentValidation) Services/ (interface + class) Mapping/ (manual, static) Errors/ (ErrorCodes, exceptions)
+│                      Repositories/ (IGenericRepository<T>, specific, PageData) External/ (Paymob, Cloudinary, Sms, Smtp, Fcm, Ai)
+├─ FeedForward.BLL     DTOs/ (requests, responses, Common: ServiceResult / PagedResult, Settings) Interfaces/ Services/ Validators/ (FluentValidation) Helpers/ Mapping/ (manual, static) Errors/ (ErrorCodes)
 ├─ FeedForward.API     Controllers/ Middleware/ (exception → ProblemDetails) Workers/ (OrderTimerWorker) Program.cs
 └─ FeedForward.Tests   one test class per service; SQL Server test DB "FeedForward_Test"
 ```
@@ -28,7 +28,8 @@ References: API → BLL → DAL. Controllers never touch DbContext or repositori
 - Times: `DateTimeOffset` / `datetimeoffset`, set with `DateTimeOffset.UtcNow`; JSON ISO 8601 with offset.
 - Rounding: `MidpointRounding.AwayFromZero`; pricing only through `PricingCalculator` (SRS BR-02), which must pass all 200 cases of `price_test_vectors.json`.
 - Constraint names: `PK_<Table>`, `FK_<Table>_<RefTable>_<Column>`, `IX_<Table>_<Cols>`, `UX_<Table>_<Cols>` (unique), `CK_<Table>_<Rule>`.
-- Every write goes through `IUnitOfWork.SaveChangesAsync()`; multi-step state changes (payment + order status, reserve stock) in one transaction.
+- **No Unit of Work** (owner decision 2026-12-09, same as the Taska project). Repositories share the scoped `AppDbContext`; `Add` / `Update` / `Delete` only stage, and one `SaveChangesAsync()` on a repository writes everything staged in the request as one transaction. A multi-step change (payment + order status, reserve stock) is staged and saved once. If an explicit transaction is ever needed, explain why to the owner first.
+- Services return `ServiceResult` / `ServiceResult<T>` (Succeeded, or ErrorType + `code`); controllers turn a failure into ProblemDetails. Unexpected exceptions go to the global middleware.
 - `RowVersion` on Meal and Order; catch `DbUpdateConcurrencyException` → 409.
 - Money and AI history are insert-only: FeeSettings, RecommendationSettings, RestaurantLedgerEntries, HandoverProofs (every photo attempt), RecommendationEvents, Forecasts, DeliveryRiskAssessments, ProofChecks are never updated in place except their review / status fields named in CLASSES_SPECS. Ledger balances are always computed from the entries.
 - Queries that list data are paged (`page`, `pageSize` ≤ 50) and use `AsNoTracking()`.

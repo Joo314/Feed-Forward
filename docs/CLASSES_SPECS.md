@@ -655,10 +655,10 @@ Rules: FR-35 · managed by the admin · only active entries are sent to the AI.
 
 ---
 
-## 6. DAL — Repositories and Unit of Work
-- `IRepository<T>`: `GetByIdAsync, Query(), AddAsync, Update, Remove`.
+## 6. DAL — Repositories (no Unit of Work)
+- `IGenericRepository<T>`: `GetByIdAsync, GetAllAsync, Add, Update, Delete, SaveChangesAsync` (Add / Update / Delete only stage; SaveChangesAsync writes everything staged in the request). Paging: `PageData<T>` + `ToPageAsync`.
 - Specific: `IUserRepository` (GetByEmail, GetByPhone) · `IMealRepository` (GetAvailable, paged search) · `IOrderRepository` (GetWithDetails, GetDueForTimers) · `IDonationRepository` (GetWithChildren) · `IDeliveryRepository` (GetActiveByOrder) · `IHandoverProofRepository` (GetAttempts, GetNeedsReview) · `ILedgerRepository` (GetBalances, GetEntries) · `IFeeSettingRepository` (GetCurrent) · `IRecommendationSettingRepository` (GetCurrent) · `IRestaurantRepository` (GetRecentOrders7d) · `IAreaRepository` (GetActive) · `IModelVersionRepository` (GetActive(type)) · `IForecastRepository` (GetLatest(restaurant), RankBySurplus) · `IChatRepository` (GetSession, GetLastMessages(session, 10)) · `IFaqRepository` (GetActive).
-- `IUnitOfWork`: exposes all repositories + `SaveChangesAsync()` + `BeginTransactionAsync()`; one UoW per request (scoped).
+- No Unit of Work (owner decision 2026-12-09): all repositories share the scoped `AppDbContext`, so one `SaveChangesAsync()` is one transaction. Cycle 1 repositories: User, Restaurant, DeliveryProvider, RefreshToken, PhoneOtp, Seed, Health.
 
 ## 7. BLL — Services
 | Service | Uses | FRs |

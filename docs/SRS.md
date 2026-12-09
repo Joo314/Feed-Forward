@@ -250,10 +250,10 @@ Numbers = graduation report FR numbers. `FR-xx.y` = backend part of report FR-xx
 - NFR-03 Payments: no card data stored; webhook verified with HMAC and processed once (idempotent).
 - NFR-04 Privacy: handover photos show hands only; beneficiary never identified; attempts that were not accepted are seen by the admin only; personal data only for authorized users and never sent to the AI.
 - NFR-05 Performance: 95% of API requests < 2 s at 100 concurrent users; AI calls target p95 < 500 ms with a 3 s timeout (photo check 5 s), after which the fallback answers at once.
-- NFR-06 Reliability: payment + order status change in one transaction (Unit of Work); every Failed order ends as in BR-08; the AI being down never blocks ordering or delivery.
+- NFR-06 Reliability: payment + order status change in one transaction (one `SaveChangesAsync` over the shared DbContext); every Failed order ends as in BR-08; the AI being down never blocks ordering or delivery.
 - NFR-07 Concurrency: meal reservation and provider Accept are safe under concurrent requests (rowversion / optimistic concurrency).
 - NFR-08 Validation: every request DTO validated with FluentValidation; errors returned as ProblemDetails.
-- NFR-09 Maintainability: **N-tier** (no Clean Architecture): DAL → BLL → PL (PL = Controllers + DTOs); Repository + Unit of Work; no extra layers or patterns.
+- NFR-09 Maintainability: **N-tier** (no Clean Architecture): DAL → BLL → PL (PL = Controllers + DTOs); Repository pattern (no Unit of Work, owner decision 2026-12-09); no extra layers or patterns.
 - NFR-10 Scalability: 50 restaurants and 1,000 orders/day without redesign.
 - NFR-11 Usability (API side): clear status values and messages so a donor completes a donation in ≤ 5 screens.
 - NFR-12 Availability: 99% between 6 PM and 2 AM (crosses midnight; times carry their offset).
@@ -264,7 +264,7 @@ Numbers = graduation report FR numbers. `FR-xx.y` = backend part of report FR-xx
 - SQL Server on the developer machine (installed SQL Server / LocalDB with SSMS). No SQLite, no cloud DB in dev.
 - Architecture: **N-tier**, 3 projects DAL → BLL → PL (+ Tests). No Clean Architecture / Onion layers.
 - EF Core Code First; entity configuration with **Fluent API** only (no data annotations on entities).
-- DAL: generic `IRepository<T>` + specific repositories where needed + `IUnitOfWork` (one `SaveChangesAsync`, transactions).
+- DAL: generic `IRepository<T>` + specific repositories where needed (they share the scoped DbContext; one `SaveChangesAsync` per request writes everything as one transaction; no Unit of Work).
 - BLL: services per feature; FluentValidation validators; manual mapping (no AutoMapper).
 - Own Users table (no ASP.NET Identity).
 - Tests: xUnit against a separate local SQL Server test database (`FeedForward_Test`).

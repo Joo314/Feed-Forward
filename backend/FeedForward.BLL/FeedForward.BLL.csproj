@@ -1,7 +1,16 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\FeedForward.DAL\FeedForward.DAL.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- PasswordHasher<User> (AGENTS: passwords) comes from the shared ASP.NET Core framework: no extra package. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" Version="11.11.0" />
   </ItemGroup>
 
   <PropertyGroup>

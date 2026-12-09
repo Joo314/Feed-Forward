@@ -22,16 +22,18 @@ This repository holds the **backend API** (ASP.NET Core, .NET 8, SQL Server), th
 - ASP.NET Core Web API, .NET 8, C#
 - Entity Framework Core 8 (Code First, Fluent API), SQL Server / LocalDB
 - Swagger (Swashbuckle)
-- Planned: FluentValidation, JWT bearer auth, Paymob (test mode), Cloudinary, MailKit, Firebase Cloud Messaging, xUnit
+- FluentValidation, JWT bearer auth (refresh token in an httpOnly cookie), xUnit
+- Planned: Paymob (test mode), Cloudinary, MailKit, Firebase Cloud Messaging
 
 ## Solution layout (N-tier)
 ```
 backend/
 ├─ FeedForward.sln
 ├─ FeedForward.DAL   Entities/ (32) · Enums/ · Configurations/ (IEntityTypeConfiguration per entity) · AppDbContext
-│                    Repositories/ · UnitOfWork/ · External/
-├─ FeedForward.BLL   DTOs/ · Validators/ · Services/ · Mapping/ · Errors/
-└─ FeedForward.API   Controllers/ · Program.cs · appsettings.json
+│                    Repositories/ (generic + specific, no Unit of Work) · External/
+├─ FeedForward.BLL   DTOs/ · Interfaces/ · Services/ · Validators/ · Helpers/ · Mapping/ · Errors/
+├─ FeedForward.API   Controllers/ · Auth/ · Middleware/ · Filters/ · Program.cs · appsettings.json
+└─ FeedForward.Tests xUnit, SQL Server test database FeedForward_Test
 ```
 References: API → BLL → DAL. Controllers never touch the DbContext directly.
 
@@ -49,20 +51,35 @@ cd backend
 dotnet build FeedForward.sln
 ```
 
-Create the database (connection string `DefaultConnection` in `FeedForward.API/appsettings.json`, database `FeedForwardDb` on `(localdb)\MSSQLLocalDB`):
+Set the secrets once per machine (User Secrets of `FeedForward.API`, never in git):
 
 ```powershell
-dotnet ef migrations add InitialCreate --project FeedForward.DAL --startup-project FeedForward.API
+cd FeedForward.API
+dotnet user-secrets set "Jwt:Key" "<random, at least 32 characters>"
+dotnet user-secrets set "AdminRegistration:Code" "<secret code an admin types to register>"
+dotnet user-secrets set "SeedAdmin:Email" "admin@feedforward.local"
+dotnet user-secrets set "SeedAdmin:Phone" "01000000000"
+dotnet user-secrets set "SeedAdmin:Password" "<at least 8 characters with a letter and a digit>"
+cd ..
+```
+
+Create or update the database (`FeedForwardDb` on `(localdb)\MSSQLLocalDB`, connection string `DefaultConnection` in `FeedForward.API/appsettings.json`):
+
+```powershell
 dotnet ef database update --project FeedForward.DAL --startup-project FeedForward.API
 ```
 
-Run the API and open Swagger at `/swagger`:
+Run the API and open Swagger at `http://localhost:5031/swagger`. On start the seed adds the first admin, the fee and recommendation settings, the areas and the rule-based model versions (only what is missing). In development the phone OTP is written to the console log instead of being sent by SMS.
 
 ```powershell
-dotnet run --project FeedForward.API
+dotnet run --project FeedForward.API --launch-profile http
 ```
 
-Secrets (JWT key, admin registration code, Paymob, Cloudinary, SMTP, FCM, AI key) go in User Secrets or environment variables, never in `appsettings.json` or git.
+Run the tests (they create their own database `FeedForward_Test`):
+
+```powershell
+dotnet test FeedForward.Tests
+```
 
 ## Documents
 - [`docs/SRS.md`](docs/SRS.md): requirements (FR / BR / NFR)

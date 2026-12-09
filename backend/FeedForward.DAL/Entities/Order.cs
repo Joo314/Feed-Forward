@@ -1,0 +1,37 @@
+using FeedForward.DAL.Enums;
+
+namespace FeedForward.DAL.Entities;
+
+/// <summary>One order = one restaurant (BR-01); a child of a Donation when multi-restaurant. Table: Orders.</summary>
+public class Order
+{
+    public int Id { get; set; }
+    public int? DonorId { get; set; }
+    public int? DonationId { get; set; }
+    public int RestaurantId { get; set; }
+    public OrderSource Source { get; set; }
+    public OrderStatus Status { get; set; }
+    public decimal MealsTotal { get; set; }
+    public decimal DeliveryPercent { get; set; }
+    public decimal PlatformPercent { get; set; }
+    public decimal GatewayPercent { get; set; }
+    public decimal GatewayFixed { get; set; }
+    public decimal DeliveryShare { get; set; }
+    public decimal PlatformShare { get; set; }
+    public decimal GatewayFee { get; set; }
+    public decimal TotalAmount { get; set; }
+    public int AttemptCount { get; set; }
+    public DateTimeOffset StatusChangedAt { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? PaidAt { get; set; }
+    public DateTimeOffset? ReadyAt { get; set; }
+    public DateTimeOffset? DeliveredAt { get; set; }
+    public byte[] RowVersion { get; set; } = null!;
+
+    // Navigation properties
+    public User? Donor { get; set; }
+    public Donation? Donation { get; set; }
+    public Restaurant Restaurant { get; set; } = null!;
+    public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
+    public ICollection<Delivery> Deliveries { get; set; } = new List<Delivery>();
+}

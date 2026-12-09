@@ -6,6 +6,18 @@ Task order inside every cycle: **DAL → BLL → PL → Test**.
 
 **Cross-cutting NFRs** (placed where first needed): NFR-01 Security, NFR-02 Authorization, NFR-08 Validation, NFR-09 Maintainability → Phase 1 · NFR-06 Reliability, NFR-07 Concurrency, NFR-03 Payments → Phase 2 · NFR-04 Privacy → Phase 2 (photos) · NFR-13 AI traceability → Phase 5 · NFR-05/10/12 Performance, Scalability, Availability → checked in the final hardening cycle.
 
+## Delivery plan: 4 big cycles (proposed 2026-12-09, waiting for owner approval)
+The whole backend is closed in 4 cycles. Each cycle is done A to Z (DAL → BLL → PL → BR tests) and ends with something testable from Swagger. The F-items below keep their detail; this table only says which cycle closes them.
+
+| Cycle | Items | Ends with |
+|---|---|---|
+| **1 Foundations & accounts** | S1 (rest: repositories / UoW, ErrorCodes + ProblemDetails middleware, JWT, test project) · S2 (admin, first FeeSetting, first RecommendationSetting, Areas, rule-based ModelVersion rows) · F1–F5 · F6 · F13 · `GET /health` · `GET /users/me` | every role registers, verifies the phone, logs in and is approved by the admin |
+| **2 Core donation flow** | F7–F12 · F14–F17 · F19 · *Admin photo review* (FR-27.2, moved here from F30 so a NeedsReview photo can become visible without AI) · offers ordered by the BR-06 rules (deadline, workload, new provider 1 in 5) until F31 | a donor buys meals, pays (Paymob test), a provider delivers with a photo, the admin approves it, the donor sees it; timers and refunds run |
+| **3 Admin & money** | F20–F24 · F26 · F27 · F28 · `GET /restaurants` (approved, paged: donor picks a restaurant to donate to) | reports, settings, settlements, email / push, donate to a restaurant, delivery fund, meal credit, restaurant-sent orders |
+| **4 AI** | F29 · F18 · F30 (Verify photo) · F31 · F32 · F33 (+ anonymised CSV export with data dictionary, SRS 6a) · F25 · F35 · S2 dev synthetic data · F34 hardening | all six AI parts with their fallbacks; NFR-05 / 10 / 12 checked |
+
+Cross-cutting in every cycle: NFR-11 (clear status values and error codes), NFR-02 (ownership in the service), NFR-08 (validator per request DTO).
+
 ---
 
 ## Phase 1 — Foundations
@@ -207,4 +219,4 @@ Task order inside every cycle: **DAL → BLL → PL → Test**.
 - **Cycle Indexes & performance check** — DAL indexes from CLASSES_SPECS · Test: list endpoints paged; AI calls p95 < 500 ms with seeded data, fallback right after the timeout.
 
 ---
-Next: `ElwakeelBuild` → `plan S1 Solution & DB` (v0.4 model)
+Next: `ElwakeelBuild` → `plan Cycle 1 Foundations & accounts` (S1 skeleton done 2026-12-09)

@@ -6,7 +6,7 @@ Task order inside every cycle: **DAL → BLL → PL → Test**.
 
 **Cross-cutting NFRs** (placed where first needed): NFR-01 Security, NFR-02 Authorization, NFR-08 Validation, NFR-09 Maintainability → Phase 1 · NFR-06 Reliability, NFR-07 Concurrency, NFR-03 Payments → Phase 2 · NFR-04 Privacy → Phase 2 (photos) · NFR-13 AI traceability → Phase 5 · NFR-05/10/12 Performance, Scalability, Availability → checked in the final hardening cycle.
 
-## Delivery plan: 4 big cycles (proposed 2026-12-09, waiting for owner approval)
+## Delivery plan: 4 big cycles (approved by the owner 2026-12-09)
 The whole backend is closed in 4 cycles. Each cycle is done A to Z (DAL → BLL → PL → BR tests) and ends with something testable from Swagger. The F-items below keep their detail; this table only says which cycle closes them.
 
 | Cycle | Items | Ends with |
@@ -26,8 +26,8 @@ Cross-cutting in every cycle: NFR-11 (clear status values and error codes), NFR-
 - **Cycle S1 Solution & DB**
   - [ ] DAL: projects DAL / BLL / API + references (`net8.0`); all enums; the v0.4 entities (32 tables) + Fluent configurations per CLASSES_SPECS (`datetimeoffset`, constraint names); AppDbContext.
   - [ ] DAL: initial migration on local SQL Server (the owner connects the database).
-  - [ ] DAL: `IRepository<T>`, `Repository<T>`, `IUnitOfWork`, `UnitOfWork`.
-  - [ ] BLL: `ErrorCodes` + typed exceptions (joo-api-error-standard).
+  - [x] DAL: `IGenericRepository<T>`, `GenericRepository<T>` + specific repositories (no Unit of Work, owner decision 2026-12-09).
+  - [x] BLL: `ErrorCodes` + `ServiceResult` (joo-api-error-standard).
   - [ ] PL: Program.cs — DbContext + ProblemDetails middleware (`code` + `traceId`, exception details only in Development), JWT bearer and Swagger.
   - [ ] Test: test project + `FeedForward_Test` DB fixture; smoke test that migration applies.
 - **Cycle S2 Seed**

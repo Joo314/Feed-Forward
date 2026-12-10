@@ -23,8 +23,7 @@ When the AI does not answer, the API falls back to rules and the user's request 
 | Paymob (test mode in dev, live in prod) | Payment, refund | `IPaymentGateway` → `PaymobGateway`. Payment confirmed only by the webhook, verified with HMAC, processed once. The payment page expires with the stock reservation (BR-05). One payment per single order, per multi-restaurant donation or per donation to a restaurant (BR-15, BR-16). Mock mode uses the same pricing formula (success, failure, timeout). |
 | AI service | `POST /recommendations` · `POST /forecast/surplus` · `POST /delivery-risk` · `POST /proof/verify` · `POST /donations/optimize` · `POST /chat` · `GET /health` | Base URL `AI_BASE_URL`, key `AI_API_KEY` (≥ 16 chars) in the `X-API-Key` request header. JSON exactly as `api_contract` (camelCase); an extra field is rejected by the AI with 422. AI replies 401 for a wrong key, 413 for a too large request, 422 for an invalid request; `GET /health` needs no key. Target p95 < 500 ms; timeout 3 s (photo check 5 s), then the fallback in BR-19. |
 | Cloudinary | Handover photos | `IFileStorage`; the DB stores the URL and storage key only. Viewers get a temporary URL. |
-| SMS (dev: written to the log only; later Firebase Phone Auth, free tier) | OTP (verify phone, reset password) | `ISmsSender` → `LogSmsSender` (dev). |
-| SMTP (Gmail dev / Brevo or SendGrid prod) | Key events (notifications only, no OTP) | `IEmailSender`. |
+| SMTP (Gmail, free, App Password; owner decision 2026-12-10: no SMS) | OTP (verify email, reset password) and key events | `IEmailSender` → `SmtpEmailSender` (MailKit); in Development, until `Smtp:*` is set, `LogEmailSender` writes the email to the log. |
 | Firebase Cloud Messaging | Web push | `IPushSender`; device tokens stored per user. |
 
 ## 3. Business Rules
@@ -104,9 +103,9 @@ Numbers = graduation report FR numbers. `FR-xx.y` = backend part of report FR-xx
 
 **FR-01 Register and log in**
 - FR-01.1 Register (Donor, Restaurant, Provider, Admin) with email + password in one step. Restaurant sends name, address and location; Provider sends vehicle type and whether they consent to location capture. Admin must send the secret admin registration code (`Admin:RegistrationCode`, kept in User Secrets).
-- FR-01.2 Verify the phone number with a 6-digit OTP sent by SMS (10 min). Login blocked until verified. Resend OTP.
+- FR-01.2 Verify the email address with a 6-digit OTP sent by email (10 min). Login blocked until verified. Resend OTP. The phone stays required (contact and login by phone) but is not verified by a code.
 - FR-01.3 Login → access token (15 min) + refresh token (7 days, rotated, stored hashed). Login with email or phone + password. Refresh, Logout. Admin approval is **not** required to log in (restaurant and provider can log in while `Pending`).
-- FR-01.4 Forgot / reset password with an OTP sent by SMS to the phone.
+- FR-01.4 Forgot / reset password with an OTP sent by email.
 - FR-01.5 Change password while logged in (current + new password); revokes all refresh tokens.
 
 **FR-02 Administrator approval**
@@ -272,7 +271,7 @@ Numbers = graduation report FR numbers. `FR-xx.y` = backend part of report FR-xx
 
 ## 9. Data Entities (input to Class Specs + ERD)
 32 tables, plural PascalCase without underscores (report Figures 4.4.1–4.4.8, Data Dictionary in Appendix A, plus the 3 chatbot tables):
-- Accounts and settings: Users, Restaurants, DeliveryProviders, RefreshTokens, PhoneOtps, DeviceTokens, Notifications, FeeSettings, RecommendationSettings.
+- Accounts and settings: Users, Restaurants, DeliveryProviders, RefreshTokens, EmailOtps, DeviceTokens, Notifications, FeeSettings, RecommendationSettings.
 - Orders and payments: Meals, Donations, Orders, OrderItems, Payments, Refunds.
 - Funds, delivery and reports: RestaurantDonations, RestaurantLedgerEntries, Settlements, Deliveries, HandoverProofs, Reports.
 - AI and recommendations: Areas, ModelVersions, RecommendationRequests, RecommendationEvents, RestaurantDailyStats, Forecasts, DeliveryRiskAssessments, ProofChecks.

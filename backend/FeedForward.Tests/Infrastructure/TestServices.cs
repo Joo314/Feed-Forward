@@ -20,7 +20,7 @@ public class TestServices
 
     public TestServices(TestDatabase database) => _database = database;
 
-    public FakeSmsSender Sms { get; } = new();
+    public FakeEmailSender Email { get; } = new();
 
     public PasswordHasher<User> Hasher { get; } = new();
 
@@ -37,7 +37,7 @@ public class TestServices
 
     public AuthService AuthService() => AuthService(NewContext());
 
-    public OtpService Otp(AppDbContext context) => new(new PhoneOtpRepository(context), Sms, Auth);
+    public OtpService Otp(AppDbContext context) => new(new EmailOtpRepository(context), Email, Auth);
 
     public AccountReviewService AccountReview()
     {
@@ -67,7 +67,7 @@ public class TestServices
         if (!registered.Succeeded)
             throw new InvalidOperationException(registered.ErrorCode);
 
-        var verified = await AuthService().VerifyPhoneAsync(new VerifyPhoneRequest { Phone = request.Phone, Code = Sms.LastCodeFor(request.Phone) });
+        var verified = await AuthService().VerifyEmailAsync(new VerifyEmailRequest { Email = request.Email, Code = Email.LastCodeFor(request.Email) });
         if (!verified.Succeeded)
             throw new InvalidOperationException(verified.ErrorCode);
 

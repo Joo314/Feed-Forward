@@ -11,7 +11,7 @@ public class AccountResponse
     public string Phone { get; set; } = string.Empty;
     public UserRole Role { get; set; }
     public bool IsActive { get; set; }
-    public bool IsPhoneVerified { get; set; }
+    public bool IsEmailVerified { get; set; }
     public ApprovalStatus? ApprovalStatus { get; set; }
     public string? ReviewNote { get; set; }
     public string? RestaurantName { get; set; }

@@ -23,7 +23,7 @@ public class SeedServiceTests : IClassFixture<TestDatabase>
             await _services.Seed(context, admin).SeedAsync();
 
         await using var check = _services.NewContext();
-        Assert.Equal(1, await check.Users.CountAsync(u => u.Role == UserRole.Admin && u.Email == "seed.admin@test.com" && u.IsPhoneVerified));
+        Assert.Equal(1, await check.Users.CountAsync(u => u.Role == UserRole.Admin && u.Email == "seed.admin@test.com" && u.IsEmailVerified));
         var fee = await check.FeeSettings.SingleAsync();
         Assert.Equal(10.00m, fee.DeliveryPercent);
         Assert.Equal(2.7500m, fee.GatewayPercent);

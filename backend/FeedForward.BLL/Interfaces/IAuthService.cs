@@ -8,7 +8,7 @@ public interface IAuthService
 {
     Task<ServiceResult<RegisterUserResponse>> RegisterAsync(RegisterUserRequest request);
     Task<ServiceResult> ResendOtpAsync(ResendOtpRequest request);
-    Task<ServiceResult> VerifyPhoneAsync(VerifyPhoneRequest request);
+    Task<ServiceResult> VerifyEmailAsync(VerifyEmailRequest request);
     Task<ServiceResult<AuthResult>> LoginAsync(LoginRequest request);
     Task<ServiceResult<AuthResult>> RefreshAsync(string? refreshToken);
     Task LogoutAsync(string? refreshToken);

@@ -13,7 +13,7 @@ public class AppDbContext : DbContext
     public DbSet<Restaurant> Restaurants => Set<Restaurant>();
     public DbSet<DeliveryProvider> DeliveryProviders => Set<DeliveryProvider>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
-    public DbSet<PhoneOtp> PhoneOtps => Set<PhoneOtp>();
+    public DbSet<EmailOtp> EmailOtps => Set<EmailOtp>();
     public DbSet<DeviceToken> DeviceTokens => Set<DeviceToken>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<FeeSetting> FeeSettings => Set<FeeSetting>();

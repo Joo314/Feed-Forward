@@ -14,7 +14,7 @@ public static class AccountMapping
         Email = user.Email,
         Phone = user.Phone,
         Role = user.Role,
-        IsPhoneVerified = user.IsPhoneVerified,
+        IsEmailVerified = user.IsEmailVerified,
         IsActive = user.IsActive,
         ApprovalStatus = user.Restaurant?.ApprovalStatus ?? user.DeliveryProvider?.ApprovalStatus,
         CreatedAt = user.CreatedAt
@@ -28,7 +28,7 @@ public static class AccountMapping
         Phone = user.Phone,
         Role = user.Role,
         IsActive = user.IsActive,
-        IsPhoneVerified = user.IsPhoneVerified,
+        IsEmailVerified = user.IsEmailVerified,
         ApprovalStatus = user.Restaurant?.ApprovalStatus ?? user.DeliveryProvider?.ApprovalStatus,
         ReviewNote = user.Restaurant?.ReviewNote ?? user.DeliveryProvider?.ReviewNote,
         RestaurantName = user.Restaurant?.Name,

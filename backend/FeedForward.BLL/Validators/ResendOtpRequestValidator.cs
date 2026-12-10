@@ -7,6 +7,6 @@ public class ResendOtpRequestValidator : AbstractValidator<ResendOtpRequest>
 {
     public ResendOtpRequestValidator()
     {
-        RuleFor(x => x.Phone).ValidPhone();
+        RuleFor(x => x.Email).ValidEmail();
     }
 }

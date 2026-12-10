@@ -15,4 +15,10 @@ public class NotificationRepository : GenericRepository<Notification>, INotifica
 
     public async Task<List<int>> GetActiveAdminIdsAsync() =>
         await _dbContext.Set<User>().AsNoTracking().Where(u => u.Role == UserRole.Admin && u.IsActive).Select(u => u.Id).ToListAsync();
+
+    public async Task<Notification?> GetUserNotificationAsync(int userId, int notificationId) =>
+        await _dbSet.FirstOrDefaultAsync(n => n.Id == notificationId && n.UserId == userId);
+
+    public async Task<int> MarkAllReadAsync(int userId) =>
+        await _dbSet.Where(n => n.UserId == userId && !n.IsRead).ExecuteUpdateAsync(s => s.SetProperty(n => n.IsRead, true));
 }

@@ -34,7 +34,9 @@ Source: docs/SRS.md v1.3. Every entity here = one table in the report's ERD (sam
 | ProofStatus | Pending, Accepted, Retake, NeedsReview, ApprovedByAdmin, RejectedByAdmin | HandoverProof.Status |
 | LedgerAccount | DeliveryFund, MealCredit, Advance | RestaurantLedgerEntry.Account |
 | ReportStatus | Pending, Confirmed, Rejected | Report.Status |
-| PayeeType | Restaurant, DeliveryProvider | Settlement.PayeeType |
+| PayeeType | Restaurant, DeliveryProvider | Payout.PayeeType |
+| PayoutStatus | Pending, Sent, Failed, Cancelled | Payout.Status |
+| WalletIssuer | Vodafone, Etisalat, Orange, BankWallet | Restaurant.PayoutIssuer, DeliveryProvider.PayoutIssuer |
 | OtpPurpose | VerifyEmail, ResetPassword | EmailOtp.Purpose |
 | ModelType | Forecast, DeliveryRisk, ProofCheck, Ranking, Optimization, Chat | ModelVersion.ModelType |
 | ChatSessionStatus | Active, Closed | ChatSession.Status |
@@ -46,7 +48,7 @@ Source: docs/SRS.md v1.3. Every entity here = one table in the report's ERD (sam
 | ForecastSource | Model, Baseline | Forecast.Status |
 | ForecastHorizon | SameDay, NextDay | Forecast.Horizon |
 | RecommendationEventType | Shown, Clicked, Selected, Paid, Delivered, Refunded | RecommendationEvent.EventType |
-| NotificationType | OrderPaid, OrderReady, OrderAssigned, OrderPickedUp, OrderDelivered, OrderReassigned, OrderFailed, OrderRefunded, DonationThanks, PhotoNeedsReview, AccountApproved, AccountRejected, ReportDecided | Notification.Type |
+| NotificationType | OrderPaid, OrderReady, OrderAssigned, OrderPickedUp, OrderDelivered, OrderReassigned, OrderFailed, OrderRefunded, DonationThanks, PhotoNeedsReview, AccountApproved, AccountRejected, ReportDecided, PayoutSent, PayoutFailed | Notification.Type |
 
 AI-only values (in the AI JSON, not stored as their own column): recommendation `isFallback`, risk `failureProbability`, proof `status` accept / retake / review → ProofCheckStatus, optimizer `status` OPTIMAL / FEASIBLE / INFEASIBLE.
 
@@ -69,7 +71,7 @@ Every account; one role per account.
 | IsActive | bit | False when suspended by an administrator; default true |
 | CreatedAt | datetimeoffset | Registration time |
 
-Relations: 1–1 Restaurant (UserId, owns) · 1–1 DeliveryProvider (UserId, owns) · 1–n RefreshToken (UserId, holds) · 1–n EmailOtp (UserId, verifies) · 1–n DeviceToken (UserId, registers) · 1–n Notification (UserId, receives) · 1–n FeeSetting (CreatedByAdminId, sets) · 1–n RecommendationSetting (CreatedByAdminId, sets) · 1–n Donation (DonorId, makes) · 1–n RestaurantDonation (DonorId, gives) · 1–n Order (DonorId, places) · 1–n Settlement (AdminId, records) · 1–n HandoverProof (ReviewedByAdminId, reviews) · 1–n Report (DonorId, files) · 1–n Report (ReviewedByAdminId, reviews) · 1–n RecommendationRequest (DonorId, asks).
+Relations: 1–1 Restaurant (UserId, owns) · 1–1 DeliveryProvider (UserId, owns) · 1–n RefreshToken (UserId, holds) · 1–n EmailOtp (UserId, verifies) · 1–n DeviceToken (UserId, registers) · 1–n Notification (UserId, receives) · 1–n FeeSetting (CreatedByAdminId, sets) · 1–n RecommendationSetting (CreatedByAdminId, sets) · 1–n Donation (DonorId, makes) · 1–n RestaurantDonation (DonorId, gives) · 1–n Order (DonorId, places) · 1–n HandoverProof (ReviewedByAdminId, reviews) · 1–n Report (DonorId, files) · 1–n Report (ReviewedByAdminId, reviews) · 1–n RecommendationRequest (DonorId, asks).
 Validation: Register: Name 2-100 · Email valid, <= 150, unique · Password BR-12 · Phone `^01[0-9]{9}$`, unique · Role in UserRole; Role = Admin needs a valid admin registration code (`ADMIN_CODE_INVALID`) · Restaurant sends Name, Address, Latitude, Longitude · DeliveryProvider sends VehicleType and LocationConsent. Login: email or phone + password required.
 Rules: FR-01, FR-03 · one role per account: a donor or an administrator is a Users row with that Role (no Donors / Admins tables) · login refused if `!IsEmailVerified` or `!IsActive` (ApprovalStatus is not checked at login) · ChangePassword revokes all refresh tokens (FR-01.5).
 
@@ -86,8 +88,10 @@ Restaurant profile of a user with Role = Restaurant.
 | Longitude | decimal(9,6) | Pickup longitude; -180..180 |
 | ApprovalStatus | ApprovalStatus | Pending, Approved, Rejected, Suspended; default Pending |
 | ReviewNote | nvarchar(500) NULL | Administrator note |
+| PayoutWallet | nvarchar(11) NULL | Mobile wallet number for automatic payouts (BR-21); 01xxxxxxxxx |
+| PayoutIssuer | WalletIssuer NULL | Wallet provider; set together with PayoutWallet |
 
-Relations: 1–n Meal (RestaurantId, lists) · 1–n RestaurantDonation (RestaurantId, receives) · 1–n Order (RestaurantId, fulfils) · 1–n RestaurantLedgerEntry (RestaurantId, has) · 1–n Settlement (RestaurantId, paid) · 1–n RecommendationEvent (RestaurantId, shown in) · 1–n RestaurantDailyStat (RestaurantId, records) · 1–n Forecast (RestaurantId, forecast for).
+Relations: 1–n Meal (RestaurantId, lists) · 1–n RestaurantDonation (RestaurantId, receives) · 1–n Order (RestaurantId, fulfils) · 1–n RestaurantLedgerEntry (RestaurantId, has) · 1–n Payout (RestaurantId, paid) · 1–n RecommendationEvent (RestaurantId, shown in) · 1–n RestaurantDailyStat (RestaurantId, records) · 1–n Forecast (RestaurantId, forecast for).
 Validation: Name 2-150 · Address 5-255 · latitude / longitude ranges.
 Rules: FR-02, FR-04.1 · only Approved restaurants with an active user can list meals or appear in recommendations (BR-13) · the delivery fund, meal credit and advance balances are computed from RestaurantLedgerEntries (BR-17), never stored.
 
@@ -104,8 +108,10 @@ Provider profile of a user with Role = DeliveryProvider.
 | ReviewNote | nvarchar(500) NULL | Administrator note |
 | IsFlagged | bit | Flagged for administrator review; default false; set by the BR-07 delivery timeout or a confirmed report |
 | FlagReason | nvarchar(255) NULL | Why the provider was flagged |
+| PayoutWallet | nvarchar(11) NULL | Mobile wallet number for automatic payouts (BR-21); 01xxxxxxxxx |
+| PayoutIssuer | WalletIssuer NULL | Wallet provider; set together with PayoutWallet |
 
-Relations: 1–n Settlement (ProviderId, paid) · 1–n Delivery (ProviderId, accepts) · 1–n DeliveryRiskAssessment (ProviderId, assessed).
+Relations: 1–n Payout (ProviderId, paid) · 1–n Delivery (ProviderId, accepts) · 1–n DeliveryRiskAssessment (ProviderId, assessed).
 Rules: FR-02, FR-04.2, FR-22.3 · only Approved, active providers get offers and can accept (BR-06) · the location is optional: only when LocationConsent = true it is read at offer time (input to delivery risk) and stored on the Delivery when the provider accepts.
 
 ### RefreshToken (table `RefreshTokens`)
@@ -377,24 +383,32 @@ Movements of a restaurant's delivery fund, meal credit and advances.
 | DeliveryId | int NULL | FK Delivery; Delivery paid from the fund |
 | CreatedAt | datetimeoffset | Entry time |
 
-Rules: BR-17, FR-33 · insert only (never edited or deleted) · balance of an account = Σ Amount of its entries · entries: RestaurantDonation (+fund, +credit) · order from credit (−credit) · failed credit order (+credit back) · provider payout for a restaurant-sent order (−fund) · fund empty → Advance entry by the restaurant, reimbursed from the next money that enters the fund.
+Rules: BR-17, FR-33 · insert only (never edited or deleted) · balance of an account = Σ Amount of its entries · entries: RestaurantDonation (+fund, +credit) · order from credit (−credit) · failed credit order (+credit back) · provider payout for a restaurant-sent order (−fund) · fund short → the platform still pays the provider (BR-21) and the shortfall is an Advance (+) owed by the restaurant, repaid (−Advance) first from the next donation's DeliveryAmount · failed credit order gets the credit back only if it failed before pickup.
 
-### Settlement (table `Settlements`)
-Money the administrator paid out to a restaurant or a provider.
+### Payout (table `Payouts`)
+Automatic money transfer from the platform to a restaurant or a provider wallet (Paymob Payouts, BR-21). Replaces the manual Settlements (owner decision 2026-12-10).
 
 | Property | Type | Rules |
 |---|---|---|
 | Id | int | PK |
-| AdminId | int | FK User; Administrator (Users.Id) |
 | PayeeType | PayeeType | Restaurant, DeliveryProvider |
 | RestaurantId | int NULL | FK Restaurant; Payee restaurant |
 | ProviderId | int NULL | FK DeliveryProvider; Payee provider |
-| Amount | decimal(10,2) | Amount paid; > 0 |
-| PaidAt | datetimeoffset | Payment time |
-| Note | nvarchar(500) NULL | Reference |
+| OrderId | int | FK Order; Order the money is for |
+| DeliveryId | int NULL | FK Delivery; Delivery paid (provider payouts) |
+| Amount | decimal(10,2) | > 0 |
+| Status | PayoutStatus | Pending, Sent, Failed, Cancelled (confirmed report); default Pending |
+| IdempotencyKey | nvarchar(100) | UQ; `payout-restaurant-order-{orderId}` or `payout-provider-delivery-{deliveryId}`; sent as client_reference_id |
+| WalletNumber | nvarchar(11) NULL | Wallet used when sent |
+| GatewayRef | nvarchar(100) NULL | Paymob transaction_id |
+| Attempts | int | Send attempts; default 0 |
+| LastError | nvarchar(200) NULL | Short reason of the last failure (NO_WALLET, gateway status), never shown to users |
+| CreatedAt | datetimeoffset | Creation time |
+| DueAt | datetimeoffset | Not sent before; provider payouts of donor purchases wait the 24 h report window (BR-09) |
+| SentAt | datetimeoffset NULL | Time Paymob confirmed |
 
-DB check `CK_Settlements_PayeeMatchesType`: exactly one of RestaurantId / ProviderId is set, matching PayeeType.
-Rules: FR-22.2 · owed = Σ earned on delivered orders − Σ settlements (a restaurant earns MealsTotal of donor-paid orders, a provider earns DeliveryShare).
+DB check `CK_Payouts_PayeeMatchesType`: exactly one of RestaurantId / ProviderId is set, matching PayeeType. Index `IX_Payouts_Status_DueAt`.
+Rules: BR-21, FR-18, FR-22.2 · one payout per key (created once, never duplicated) · only Status, WalletNumber, GatewayRef, Attempts, LastError and SentAt change after insert · sent by the payout worker while Paymob Payouts is configured; a payee without a wallet stays Pending (NO_WALLET) · after 5 failed attempts the payout is Failed and the admin sees it.
 
 ### Delivery (table `Deliveries`)
 One row per delivery attempt; AttemptNo grows on reassignment.
@@ -685,7 +699,7 @@ Rules: FR-35 · managed by the admin · only active entries are sent to the AI.
 | FaqService (admin) | | FR-35 |
 | ReportService | | FR-23, FR-24 |
 | SettingsService | | FR-21 |
-| SettlementService | | FR-18, FR-22.2 |
+| PayoutService | `IPayoutGateway` | FR-18, FR-22.2, BR-21 |
 | AdminService (monitoring queries) | | FR-22.1 |
 | NotificationService | `IEmailSender`, `IPushSender` | FR-20 |
 | OrderTimerWorker (BackgroundService, every 1 min) | `OrderService` | FR-19, BR-07 |

@@ -42,7 +42,7 @@ public class TestServices
     public AccountReviewService AccountReview()
     {
         var context = NewContext();
-        return new AccountReviewService(new UserRepository(context), new RefreshTokenRepository(context), new NotificationService(new NotificationRepository(context)));
+        return new AccountReviewService(new UserRepository(context), new RefreshTokenRepository(context), new NotificationService(new NotificationRepository(context), new DeviceTokenRepository(context), new FeedForward.BLL.Helpers.NotificationOutbox()));
     }
 
     public RestaurantService Restaurants() => new(new RestaurantRepository(NewContext()));

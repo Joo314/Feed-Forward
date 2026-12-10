@@ -13,6 +13,8 @@ public class DeliveryProvider
     public string? ReviewNote { get; set; }
     public bool IsFlagged { get; set; }
     public string? FlagReason { get; set; }
+    public string? PayoutWallet { get; set; }
+    public WalletIssuer? PayoutIssuer { get; set; }
 
     // Navigation properties
     public User User { get; set; } = null!;

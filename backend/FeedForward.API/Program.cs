@@ -6,6 +6,12 @@ using FeedForward.API.Filters;
 using FeedForward.API.Middleware;
 using FeedForward.API.Workers;
 using FeedForward.BLL.DTOs.Accounts;
+using FeedForward.BLL.DTOs.Admin;
+using FeedForward.BLL.DTOs.Devices;
+using FeedForward.BLL.DTOs.Funds;
+using FeedForward.BLL.DTOs.Payouts;
+using FeedForward.BLL.DTOs.Reports;
+using FeedForward.BLL.Helpers;
 using FeedForward.BLL.DTOs.Auth;
 using FeedForward.BLL.DTOs.Common;
 using FeedForward.BLL.DTOs.Deliveries;
@@ -22,6 +28,8 @@ using FeedForward.DAL;
 using FeedForward.DAL.Entities;
 using FeedForward.DAL.External.Email;
 using FeedForward.DAL.External.Payments;
+using FeedForward.DAL.External.Payouts;
+using FeedForward.DAL.External.Push;
 using FeedForward.DAL.External.Storage;
 using FeedForward.DAL.Repositories;
 using FluentValidation;
@@ -69,6 +77,11 @@ builder.Services.AddScoped<IHandoverProofRepository, HandoverProofRepository>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<IDeliveryRiskRepository, DeliveryRiskRepository>();
 builder.Services.AddScoped<ISettingsRepository, SettingsRepository>();
+builder.Services.AddScoped<IReportRepository, ReportRepository>();
+builder.Services.AddScoped<IDeviceTokenRepository, DeviceTokenRepository>();
+builder.Services.AddScoped<ILedgerRepository, LedgerRepository>();
+builder.Services.AddScoped<IAreaRepository, AreaRepository>();
+builder.Services.AddScoped<IPayoutRepository, PayoutRepository>();
 
 // ---------- External services (DAL/External). OTP codes by email: Gmail SMTP (free). ----------
 var smtpSettings = config.GetSection("Smtp").Get<SmtpSettings>() ?? new SmtpSettings();
@@ -88,6 +101,13 @@ builder.Services.AddHttpClient<IPaymentGateway, PaymobGateway>(client => client.
 var cloudinarySettings = config.GetSection("Cloudinary").Get<CloudinarySettings>() ?? new CloudinarySettings();
 builder.Services.AddSingleton(cloudinarySettings);
 builder.Services.AddSingleton<IFileStorage, CloudinaryStorage>();
+// Paymob Payouts (BR-21): credentials come from Paymob after they enable the service; until then payouts wait as Pending.
+var payoutSettings = config.GetSection("PaymobPayouts").Get<PaymobPayoutSettings>() ?? new PaymobPayoutSettings();
+builder.Services.AddSingleton(payoutSettings);
+builder.Services.AddHttpClient<IPayoutGateway, PaymobPayoutGateway>(client => client.Timeout = TimeSpan.FromSeconds(30));
+// Firebase Cloud Messaging (FR-20.1): Fcm:CredentialsPath = the service-account JSON outside the repo.
+builder.Services.AddSingleton(config.GetSection("Fcm").Get<FcmSettings>() ?? new FcmSettings());
+builder.Services.AddSingleton<IPushSender, FcmPushSender>();
 
 // ---------- Business services (BLL) ----------
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
@@ -109,6 +129,16 @@ builder.Services.AddScoped<IProofReviewService, ProofReviewService>();
 builder.Services.AddScoped<IDeliveryService, DeliveryService>();
 builder.Services.AddScoped<IOrderTimerService, OrderTimerService>();
 builder.Services.AddHostedService<OrderTimerWorker>();
+builder.Services.AddSingleton<NotificationOutbox>();
+builder.Services.AddScoped<INotificationDispatcher, NotificationDispatcher>();
+builder.Services.AddHostedService<NotificationDispatchWorker>();
+builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<ISettingsService, SettingsService>();
+builder.Services.AddScoped<IAdminMonitoringService, AdminMonitoringService>();
+builder.Services.AddScoped<ILedgerService, LedgerService>();
+builder.Services.AddScoped<IRestaurantDonationService, RestaurantDonationService>();
+builder.Services.AddScoped<IPayoutService, PayoutService>();
+builder.Services.AddHostedService<PayoutWorker>();
 
 // ---------- Validators (FluentValidation, one per request DTO; run by ValidationFilter) ----------
 builder.Services.AddSingleton<IValidator<RegisterUserRequest>, RegisterUserRequestValidator>();
@@ -134,6 +164,22 @@ builder.Services.AddSingleton<IValidator<ListDeliveriesRequest>, ListDeliveriesR
 builder.Services.AddSingleton<IValidator<UploadProofRequest>, UploadProofRequestValidator>();
 builder.Services.AddSingleton<IValidator<ListProofsRequest>, ListProofsRequestValidator>();
 builder.Services.AddSingleton<IValidator<ReviewProofRequest>, ReviewProofRequestValidator>();
+builder.Services.AddSingleton<IValidator<RegisterDeviceRequest>, RegisterDeviceRequestValidator>();
+builder.Services.AddSingleton<IValidator<CreateReportRequest>, CreateReportRequestValidator>();
+builder.Services.AddSingleton<IValidator<ListReportsRequest>, ListReportsRequestValidator>();
+builder.Services.AddSingleton<IValidator<DecideReportRequest>, DecideReportRequestValidator>();
+builder.Services.AddSingleton<IValidator<FeeSettingsRequest>, FeeSettingsRequestValidator>();
+builder.Services.AddSingleton<IValidator<RecommendationSettingsRequest>, RecommendationSettingsRequestValidator>();
+builder.Services.AddSingleton<IValidator<ListAdminOrdersRequest>, ListAdminOrdersRequestValidator>();
+builder.Services.AddSingleton<IValidator<UpdateProviderFlagRequest>, UpdateProviderFlagRequestValidator>();
+builder.Services.AddSingleton<IValidator<AreaRequest>, AreaRequestValidator>();
+builder.Services.AddSingleton<IValidator<ListAreasRequest>, ListAreasRequestValidator>();
+builder.Services.AddSingleton<IValidator<ListRestaurantsRequest>, ListRestaurantsRequestValidator>();
+builder.Services.AddSingleton<IValidator<CreateRestaurantDonationRequest>, CreateRestaurantDonationRequestValidator>();
+builder.Services.AddSingleton<IValidator<ListLedgerRequest>, ListLedgerRequestValidator>();
+builder.Services.AddSingleton<IValidator<PlaceRestaurantOrderRequest>, PlaceRestaurantOrderRequestValidator>();
+builder.Services.AddSingleton<IValidator<UpdatePayoutWalletRequest>, UpdatePayoutWalletRequestValidator>();
+builder.Services.AddSingleton<IValidator<ListPayoutsRequest>, ListPayoutsRequestValidator>();
 
 // ---------- Controllers: camelCase JSON, enums as PascalCase strings, every error as ProblemDetails ----------
 builder.Services.AddScoped<ValidationFilter>();

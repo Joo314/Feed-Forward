@@ -13,6 +13,8 @@ public class Restaurant
     public decimal Longitude { get; set; }
     public ApprovalStatus ApprovalStatus { get; set; }
     public string? ReviewNote { get; set; }
+    public string? PayoutWallet { get; set; }
+    public WalletIssuer? PayoutIssuer { get; set; }
 
     // Navigation properties
     public User User { get; set; } = null!;

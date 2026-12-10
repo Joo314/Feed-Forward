@@ -51,4 +51,17 @@ public class DeliveryRepository : GenericRepository<Delivery>, IDeliveryReposito
 
     public async Task<int> CountPhotoAttemptsAsync(int deliveryId) =>
         await _dbContext.Set<HandoverProof>().CountAsync(p => p.DeliveryId == deliveryId);
+
+    public async Task<PageData<Delivery>> GetEarnedPageAsync(int providerId, int page, int pageSize) =>
+        await Earned(providerId)
+            .Include(d => d.Order).ThenInclude(o => o.Restaurant)
+            .OrderByDescending(d => d.DeliveredAt).ThenByDescending(d => d.Id)
+            .ToPageAsync(page, pageSize);
+
+    public async Task<decimal> GetEarnedTotalAsync(int providerId) =>
+        await Earned(providerId).SumAsync(d => (decimal?)d.Order.DeliveryShare) ?? 0m;
+
+    private IQueryable<Delivery> Earned(int providerId) =>
+        _dbSet.AsNoTracking().Where(d => d.ProviderId == providerId && d.Status == DeliveryStatus.Completed
+                                         && (d.Order.Status == OrderStatus.Delivered || d.Order.Status == OrderStatus.UnderReview));
 }

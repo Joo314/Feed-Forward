@@ -23,6 +23,7 @@ public class PaymentService : IPaymentService
     private readonly ISettingsRepository _settingsRepository;
     private readonly IOrderService _orderService;
     private readonly INotificationService _notificationService;
+    private readonly ILedgerService _ledgerService;
     private readonly IPaymentGateway _gateway;
     private readonly ILogger<PaymentService> _logger;
 
@@ -32,6 +33,7 @@ public class PaymentService : IPaymentService
         ISettingsRepository settingsRepository,
         IOrderService orderService,
         INotificationService notificationService,
+        ILedgerService ledgerService,
         IPaymentGateway gateway,
         ILogger<PaymentService> logger)
     {
@@ -40,6 +42,7 @@ public class PaymentService : IPaymentService
         _settingsRepository = settingsRepository;
         _orderService = orderService;
         _notificationService = notificationService;
+        _ledgerService = ledgerService;
         _gateway = gateway;
         _logger = logger;
     }
@@ -103,7 +106,7 @@ public class PaymentService : IPaymentService
         var payment = await _paymentRepository.GetByGatewayOrderIdAsync(transaction.GatewayOrderId);
         if (payment == null && !string.IsNullOrEmpty(transaction.MerchantReference))
             payment = await _paymentRepository.GetByIdempotencyKeyAsync(transaction.MerchantReference);
-        if (payment == null || payment.OrderId == null)
+        if (payment == null || (payment.OrderId == null && payment.RestaurantDonationId == null))
         {
             _logger.LogWarning("Webhook for an unknown payment, gateway order {GatewayOrderId}.", transaction.GatewayOrderId);
             return ServiceResult<WebhookOutcome>.Success(WebhookOutcome.UnknownPayment);
@@ -119,6 +122,8 @@ public class PaymentService : IPaymentService
         {
             // The order stays PendingPayment: the donor may try again until the reservation ends.
             payment.Status = PaymentStatus.Failed;
+            if (payment.RestaurantDonationId.HasValue)
+                (await _paymentRepository.GetRestaurantDonationAsync(payment.RestaurantDonationId.Value))!.Status = PaymentStatus.Failed;
             return await SaveOnceAsync(WebhookOutcome.PaymentFailed);
         }
 
@@ -132,7 +137,17 @@ public class PaymentService : IPaymentService
         payment.Status = PaymentStatus.Succeeded;
         payment.PaidAt = now;
 
-        var order = (await _orderRepository.GetWithDetailsAsync(payment.OrderId.Value))!;
+        // BR-16: a donation to a restaurant fills its delivery fund and meal credit; the donor tracks nothing more.
+        if (payment.RestaurantDonationId.HasValue)
+        {
+            var donation = (await _paymentRepository.GetRestaurantDonationAsync(payment.RestaurantDonationId.Value))!;
+            donation.Status = PaymentStatus.Succeeded;
+            await _ledgerService.AddDonationAsync(donation, now);
+            _notificationService.Add(donation.DonorId, NotificationType.DonationThanks, null);
+            return await SaveOnceAsync(WebhookOutcome.DonationPaid);
+        }
+
+        var order = (await _orderRepository.GetWithDetailsAsync(payment.OrderId!.Value))!;
         if (order.Status == OrderStatus.PendingPayment)
         {
             _orderService.ChangeStatus(order, OrderStatus.Paid, now);
@@ -155,8 +170,21 @@ public class PaymentService : IPaymentService
         var order = await _orderRepository.GetWithDetailsAsync(orderId);
         if (order == null)
             return ServiceResult.NotFound();
-        if (order.Status != OrderStatus.Failed || order.Source != OrderSource.DonorPurchase)
+        if (order.Status != OrderStatus.Failed || order.Source == OrderSource.RestaurantSurplus)
             return ServiceResult.Success();
+
+        if (order.Source == OrderSource.RestaurantCredit)
+        {
+            // BR-21: after pickup the restaurant was paid for the meals, so the credit is not given back.
+            if (order.Deliveries.Any(d => d.PickedUpAt != null))
+                return ServiceResult.Success();
+            var at = DateTimeOffset.UtcNow;
+            await _ledgerService.ReturnCreditAsync(order, at);
+            _orderService.ChangeStatus(order, OrderStatus.Refunded, at);
+            _notificationService.Add(order.Restaurant.UserId, NotificationType.OrderRefunded, order.Id);
+            await _orderRepository.SaveChangesAsync();
+            return ServiceResult.Success();
+        }
 
         var payment = await _paymentRepository.GetSucceededForOrderAsync(order.Id);
         if (payment == null)

@@ -71,6 +71,13 @@ dotnet user-secrets set "Paymob:RedirectionUrl" "http://localhost:5173/payment/r
 dotnet user-secrets set "Cloudinary:CloudName" "<cloud name>"
 dotnet user-secrets set "Cloudinary:ApiKey" "<api key>"
 dotnet user-secrets set "Cloudinary:ApiSecret" "<api secret>"
+dotnet user-secrets set "Fcm:CredentialsPath" "D:\FeedForwardSecretscm.json"
+# Paymob Payouts (automatic payouts to wallets, BR-21): only after Paymob enables Payouts and emails the staging credentials
+dotnet user-secrets set "PaymobPayouts:BaseUrl" "<staging base URL from Paymob>"
+dotnet user-secrets set "PaymobPayouts:ClientId" "<client_id>"
+dotnet user-secrets set "PaymobPayouts:ClientSecret" "<client_secret>"
+dotnet user-secrets set "PaymobPayouts:Username" "<username>"
+dotnet user-secrets set "PaymobPayouts:Password" "<password>"
 cd ..
 ```
 
@@ -80,7 +87,7 @@ Create or update the database (`FeedForwardDb` on `(localdb)\MSSQLLocalDB`, conn
 dotnet ef database update --project FeedForward.DAL --startup-project FeedForward.API
 ```
 
-Run the API and open Swagger at `http://localhost:5031/swagger`. On start the seed adds the first admin, the fee and recommendation settings, the areas and the rule-based model versions (only what is missing). Verification and reset codes are sent by email through Gmail SMTP (set `Smtp:Username` and `Smtp:Password` in User Secrets); in Development, until they are set, the email is written to the console log. Payments use Paymob in **test mode** (test cards, no real money) and images use the Cloudinary free plan; until their keys are set the API still starts and those endpoints answer `503 SERVICE_UNAVAILABLE`. Paymob calls the webhook on your machine through a free tunnel (VS Dev Tunnels or ngrok) pointed at the API's http port. A background worker runs the order timers (BR-07) every minute.
+Run the API and open Swagger at `http://localhost:5031/swagger`. On start the seed adds the first admin, the fee and recommendation settings, the areas and the rule-based model versions (only what is missing). Verification and reset codes are sent by email through Gmail SMTP (set `Smtp:Username` and `Smtp:Password` in User Secrets); in Development, until they are set, the email is written to the console log. Payments use Paymob in **test mode** (test cards, no real money) and images use the Cloudinary free plan; until their keys are set the API still starts and those endpoints answer `503 SERVICE_UNAVAILABLE`. Paymob calls the webhook on your machine through a free tunnel (VS Dev Tunnels or ngrok) pointed at the API's http port. A background worker runs the order timers (BR-07) every minute. Notifications are also sent by email (key events) and by push through Firebase Cloud Messaging (free) when `Fcm:CredentialsPath` points at the service-account JSON (keep it outside the repo; `fcm.json` is git-ignored). Restaurants and providers are paid automatically through Paymob Payouts to their wallet (BR-21: the restaurant at pickup, the provider after the photo is accepted and, for donor orders, the 24 h report window); until the `PaymobPayouts` secrets are set, payouts wait as Pending and nothing is sent.
 
 ```powershell
 dotnet run --project FeedForward.API --launch-profile http

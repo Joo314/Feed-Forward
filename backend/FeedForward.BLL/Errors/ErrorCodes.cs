@@ -67,4 +67,9 @@ public static class ErrorCodes
     public const string FileTypeNotAllowed = "FILE_TYPE_NOT_ALLOWED";
     public const string FileTooLarge = "FILE_TOO_LARGE";
     public const string ProofAlreadyAccepted = "PROOF_ALREADY_ACCEPTED";
+    public const string ReportWindowClosed = "REPORT_WINDOW_CLOSED";
+    public const string ReportAlreadyExists = "REPORT_ALREADY_EXISTS";
+    public const string AmountTooSmall = "AMOUNT_TOO_SMALL";
+    public const string InsufficientCredit = "INSUFFICIENT_CREDIT";
+    public const string WeightsMustSumToOne = "WEIGHTS_MUST_SUM_TO_ONE";
 }

@@ -15,6 +15,8 @@ public class DeliveryProviderConfiguration : IEntityTypeConfiguration<DeliveryPr
         builder.Property(x => x.ApprovalStatus).HasConversion<string>().HasMaxLength(30).IsRequired();
         builder.Property(x => x.ReviewNote).HasMaxLength(500);
         builder.Property(x => x.FlagReason).HasMaxLength(255);
+        builder.Property(x => x.PayoutWallet).HasMaxLength(11);
+        builder.Property(x => x.PayoutIssuer).HasConversion<string>().HasMaxLength(30);
         builder.HasIndex(x => x.UserId).IsUnique().HasDatabaseName("UX_DeliveryProviders_UserId");
     }
 }

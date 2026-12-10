@@ -13,7 +13,7 @@ The whole backend is closed in 4 cycles. Each cycle is done A to Z (DAL → BLL 
 |---|---|---|
 | **1 Foundations & accounts** | S1 (rest: repositories / UoW, ErrorCodes + ProblemDetails middleware, JWT, test project) · S2 (admin, first FeeSetting, first RecommendationSetting, Areas, rule-based ModelVersion rows) · F1–F5 · F6 · F13 · `GET /health` · `GET /users/me` | every role registers, verifies the phone, logs in and is approved by the admin |
 | **2 Core donation flow** ✅ 2026-12-10 | F7–F12 · F14–F17 · F19 · *Admin photo review* (FR-27.2, moved here from F30 so a NeedsReview photo can become visible without AI) · offers ordered by the BR-06 rules (deadline, workload, new provider 1 in 5) until F31 · offer waves: first 3 min to the 5 lowest-risk providers (one with < 5 completed deliveries), then all | a donor buys meals, pays (Paymob test), a provider delivers with a photo, the admin approves it, the donor sees it; timers and refunds run |
-| **3 Admin & money** | F20–F24 · F26 · F27 · F28 · `GET /restaurants` (approved, paged: donor picks a restaurant to donate to) | reports, settings, settlements, email / push, donate to a restaurant, delivery fund, meal credit, restaurant-sent orders |
+| **3 Admin & money** ✅ 2026-12-10 | F20–F24 · F26 · F27 · F28 · `GET /restaurants` (approved, paged: donor picks a restaurant to donate to) | reports, settings, automatic payouts, email / push, donate to a restaurant, delivery fund, meal credit, restaurant-sent orders |
 | **4 AI** | F29 · F18 · F30 (Verify photo) · F31 · F32 · F33 (+ anonymised CSV export with data dictionary, SRS 6a) · F25 · F35 · S2 dev synthetic data · F34 hardening | all six AI parts with their fallbacks; NFR-05 / 10 / 12 checked |
 
 Cross-cutting in every cycle: NFR-11 (clear status values and error codes), NFR-02 (ownership in the service), NFR-08 (validator per request DTO).
@@ -162,10 +162,10 @@ Cross-cutting in every cycle: NFR-11 (clear status values and error codes), NFR-
 - **Cycle Add FeeSetting (Update)** — BLL insert new row with ranges validator · PL `PUT /admin/settings` · Test: old orders keep snapshot · out-of-range → 400.
 - **Cycle RecommendationSettings** — PL `GET/PUT /admin/recommendation-settings` (insert new row, ranges per AI limits) · Test: out-of-range → 400.
 
-### F23 Earnings & settlements — FR-18, FR-22.2 · needs: F14
+### F23 Earnings & automatic payouts — FR-18, FR-22.2, BR-21 · needs: F14 (owner decision 2026-12-10: Paymob Payouts replaces manual settlements)
 - **Cycle Details earnings (Provider)** — PL `GET /providers/me/earnings` (includes payouts from restaurant delivery funds).
-- **Cycle Add Settlement** — BLL PayeeType rule, Amount > 0 · PL `POST /admin/settlements` · Test: both payee ids → 400.
-- **Cycle List owed amounts** — PL `GET /admin/settlements/owed` · Test: owed = earned − settled.
+- **Cycle Payouts** — DAL `IPayoutGateway` + `PaymobPayoutGateway` · BLL `PayoutService` (restaurant at pickup, provider on accepted photo; one per key) + `PayoutWorker` · PL wallet in `PUT /restaurants/me`, `PUT /providers/me` · Test: pickup creates the restaurant payout once · rejected photo pays the provider nothing.
+- **Cycle List payouts** — PL `GET /providers/me/payouts`, `GET /restaurants/me/payouts`, `GET /admin/payouts?status=`, `POST /admin/payouts/{id}/retry`.
 
 ### F24 Notifications extras — FR-20.1 (email + push), FR-20.2, FR-20.3 · needs: F17
 - **Cycle Edit Notification (Mark read)** — PL `PUT /notifications/{id}/read`, `PUT /notifications/read-all`.

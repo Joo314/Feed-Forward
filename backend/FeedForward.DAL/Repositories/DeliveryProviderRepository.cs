@@ -15,4 +15,11 @@ public class DeliveryProviderRepository : GenericRepository<DeliveryProvider>, I
         await _dbSet.AsNoTracking()
             .Where(p => p.ApprovalStatus == ApprovalStatus.Approved && p.User.IsActive && p.User.IsEmailVerified)
             .ToListAsync();
+
+    public async Task<PageData<DeliveryProvider>> GetFlaggedPageAsync(int page, int pageSize) =>
+        await _dbSet.AsNoTracking().Include(p => p.User).Where(p => p.IsFlagged)
+            .OrderBy(p => p.Id).ToPageAsync(page, pageSize);
+
+    public async Task<DeliveryProvider?> GetWithUserAsync(int providerId) =>
+        await _dbSet.Include(p => p.User).FirstOrDefaultAsync(p => p.Id == providerId);
 }

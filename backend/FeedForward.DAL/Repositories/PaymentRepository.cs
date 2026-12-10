@@ -29,4 +29,9 @@ public class PaymentRepository : GenericRepository<Payment>, IPaymentRepository
         await _dbContext.Set<Refund>().FirstOrDefaultAsync(r => r.IdempotencyKey == idempotencyKey);
 
     public void AddRefund(Refund refund) => _dbContext.Set<Refund>().Add(refund);
+
+    public async Task<RestaurantDonation?> GetRestaurantDonationAsync(int restaurantDonationId) =>
+        await _dbContext.Set<RestaurantDonation>().FirstOrDefaultAsync(d => d.Id == restaurantDonationId);
+
+    public void AddRestaurantDonation(RestaurantDonation donation) => _dbContext.Set<RestaurantDonation>().Add(donation);
 }

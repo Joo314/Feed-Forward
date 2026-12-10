@@ -1,3 +1,4 @@
+using FeedForward.BLL.DTOs.Payouts;
 using FeedForward.BLL.DTOs.Common;
 using FeedForward.BLL.DTOs.Deliveries;
 using FeedForward.BLL.DTOs.Profiles;
@@ -14,11 +15,13 @@ public class ProvidersController : ApiControllerBase
 {
     private readonly IDeliveryProviderService _providerService;
     private readonly IDeliveryService _deliveryService;
+    private readonly IPayoutService _payoutService;
 
-    public ProvidersController(IDeliveryProviderService providerService, IDeliveryService deliveryService)
+    public ProvidersController(IDeliveryProviderService providerService, IDeliveryService deliveryService, IPayoutService payoutService)
     {
         _providerService = providerService;
         _deliveryService = deliveryService;
+        _payoutService = payoutService;
     }
 
     [HttpGet("me")]
@@ -38,4 +41,22 @@ public class ProvidersController : ApiControllerBase
     [ProducesResponseType(typeof(PagedResult<DeliveryResponse>), StatusCodes.Status200OK)]
     public async Task<IActionResult> ListMyDeliveries([FromQuery] ListDeliveriesRequest request) =>
         OkOrFailure(await _deliveryService.ListMineAsync(CurrentUserId, request));
+
+    // FR-18 / BR-21: what the provider earned (sent and waiting) and every payout.
+    [HttpGet("me/earnings")]
+    [Authorize(Roles = nameof(UserRole.DeliveryProvider))]
+    [ProducesResponseType(typeof(EarningsResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetMyEarnings([FromQuery] PageRequest request) =>
+        Ok(await _payoutService.GetProviderEarningsAsync(CurrentUserId, request));
+
+    [HttpGet("me/payout-wallet")]
+    [Authorize(Roles = nameof(UserRole.DeliveryProvider))]
+    [ProducesResponseType(typeof(PayoutWalletResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetMyWallet() => Ok(await _payoutService.GetWalletAsync(CurrentUserId));
+
+    [HttpPut("me/payout-wallet")]
+    [Authorize(Roles = nameof(UserRole.DeliveryProvider))]
+    [ProducesResponseType(typeof(PayoutWalletResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> UpdateMyWallet(UpdatePayoutWalletRequest request) =>
+        OkOrFailure(await _payoutService.UpdateWalletAsync(CurrentUserId, request));
 }

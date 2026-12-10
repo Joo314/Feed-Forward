@@ -22,6 +22,15 @@ public static class PricingCalculator
         return new PriceBreakdown(mealsTotal, deliveryShare, platformShare, total - subtotal, total);
     }
 
+    // BR-16: a donation of A to a restaurant. MealsAmount is the remainder (the caller rejects <= 0).
+    public static DonationSplit SplitDonation(decimal amount, decimal deliveryPercent, decimal platformPercent, decimal gatewayPercent, decimal gatewayFixed)
+    {
+        var delivery = Math.Round(amount * deliveryPercent / 100m, 2, MidpointRounding.AwayFromZero);
+        var platform = Math.Round(amount * platformPercent / 100m, 2, MidpointRounding.AwayFromZero);
+        var gateway = Math.Round(amount * gatewayPercent / 100m + gatewayFixed, 2, MidpointRounding.AwayFromZero);
+        return new DonationSplit(amount, delivery, platform, gateway, amount - delivery - platform - gateway);
+    }
+
     public static decimal MealsTotal(IEnumerable<(decimal UnitPrice, int Quantity)> items) =>
         items.Sum(i => i.UnitPrice * i.Quantity);
 }

@@ -18,4 +18,18 @@ public class NotificationsController : ApiControllerBase
     [HttpGet]
     [ProducesResponseType(typeof(PagedResult<NotificationResponse>), StatusCodes.Status200OK)]
     public async Task<IActionResult> ListMine([FromQuery] PageRequest request) => Ok(await _notificationService.ListMineAsync(CurrentUserId, request));
+
+    // FR-20.2
+    [HttpPut("{notificationId:int}/read")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> MarkRead(int notificationId) =>
+        NoContentOrFailure(await _notificationService.MarkReadAsync(CurrentUserId, notificationId));
+
+    [HttpPut("read")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> MarkAllRead()
+    {
+        await _notificationService.MarkAllReadAsync(CurrentUserId);
+        return NoContent();
+    }
 }

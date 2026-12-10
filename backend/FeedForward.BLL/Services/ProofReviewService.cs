@@ -21,6 +21,7 @@ public class ProofReviewService : IProofReviewService
     private readonly IOrderRepository _orderRepository;
     private readonly IOrderService _orderService;
     private readonly IPaymentService _paymentService;
+    private readonly IPayoutService _payoutService;
     private readonly INotificationService _notificationService;
     private readonly IFileStorage _fileStorage;
     private readonly ProofSettings _settings;
@@ -31,6 +32,7 @@ public class ProofReviewService : IProofReviewService
         IOrderRepository orderRepository,
         IOrderService orderService,
         IPaymentService paymentService,
+        IPayoutService payoutService,
         INotificationService notificationService,
         IFileStorage fileStorage,
         ProofSettings settings,
@@ -40,6 +42,7 @@ public class ProofReviewService : IProofReviewService
         _orderRepository = orderRepository;
         _orderService = orderService;
         _paymentService = paymentService;
+        _payoutService = payoutService;
         _notificationService = notificationService;
         _fileStorage = fileStorage;
         _settings = settings;
@@ -61,6 +64,8 @@ public class ProofReviewService : IProofReviewService
         if (order.DonorId.HasValue)
             _notificationService.Add(order.DonorId.Value, NotificationType.OrderDelivered, order.Id);
         await _notificationService.AddForAdminsAsync(NotificationType.PhotoNeedsReview, order.Id);
+        if (proof.Status == ProofStatus.Accepted)
+            await _payoutService.AddProviderPayoutAsync(order, delivery, now);
     }
 
     public async Task<PagedResult<AdminProofResponse>> ListAsync(ListProofsRequest request)
@@ -102,6 +107,8 @@ public class ProofReviewService : IProofReviewService
         if (request.Status == ProofStatus.ApprovedByAdmin)
         {
             proof.Status = ProofStatus.ApprovedByAdmin;
+            // BR-21 stage 2: the provider is paid once the photo is accepted.
+            await _payoutService.AddProviderPayoutAsync(order, proof.Delivery, now);
             if (order.DonorId.HasValue)
                 _notificationService.Add(order.DonorId.Value, NotificationType.OrderDelivered, order.Id);
             try
@@ -138,10 +145,12 @@ public class ProofReviewService : IProofReviewService
 
     public async Task<ServiceResult<ProofImageResponse>> GetVisibleImageAsync(int userId, UserRole role, int orderId)
     {
-        var order = await _orderRepository.GetByIdAsync(orderId);
+        var order = await _orderRepository.GetWithDetailsAsync(orderId);
         var allowed = order != null && role switch
         {
             UserRole.Donor => order.DonorId == userId,
+            // BR-18: the restaurant follows the meals it sent itself.
+            UserRole.Restaurant => order.Source != OrderSource.DonorPurchase && order.Restaurant.UserId == userId,
             UserRole.Admin => true,
             _ => false
         };

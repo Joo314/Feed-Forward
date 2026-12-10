@@ -11,4 +11,10 @@ public interface IOrderRepository : IGenericRepository<Order>
     Task<PageData<Order>> GetRestaurantPageAsync(int restaurantId, OrderStatus? status, int page, int pageSize);
     Task<List<Order>> GetOfferedAsync();
     Task<List<int>> GetDueForTimersAsync(DateTimeOffset now, FeeSetting settings);
+
+    // FR-22.1: every order, filtered (admin).
+    Task<PageData<Order>> GetAdminPageAsync(OrderStatus? status, int? restaurantId, DateTimeOffset? from, DateTimeOffset? to, int page, int pageSize);
+
+    // FR-22.1: one order with deliveries and every photo attempt (admin).
+    Task<Order?> GetAdminDetailsAsync(int orderId);
 }

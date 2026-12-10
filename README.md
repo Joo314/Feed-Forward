@@ -62,6 +62,15 @@ dotnet user-secrets set "SeedAdmin:Phone" "01000000000"
 dotnet user-secrets set "SeedAdmin:Password" "<at least 8 characters with a letter and a digit>"
 dotnet user-secrets set "Smtp:Username" "<your Gmail address>"
 dotnet user-secrets set "Smtp:Password" "<Gmail App Password, 16 letters>"
+dotnet user-secrets set "Paymob:SecretKey" "<Paymob test secret key, egy_sk_test_...>"
+dotnet user-secrets set "Paymob:PublicKey" "<Paymob test public key, egy_pk_test_...>"
+dotnet user-secrets set "Paymob:HmacSecret" "<Paymob HMAC secret>"
+dotnet user-secrets set "Paymob:CardIntegrationId" "<online card integration id (test)>"
+dotnet user-secrets set "Paymob:NotificationUrl" "https://<your tunnel>/api/v1/payments/paymob/webhook"
+dotnet user-secrets set "Paymob:RedirectionUrl" "http://localhost:5173/payment/result"
+dotnet user-secrets set "Cloudinary:CloudName" "<cloud name>"
+dotnet user-secrets set "Cloudinary:ApiKey" "<api key>"
+dotnet user-secrets set "Cloudinary:ApiSecret" "<api secret>"
 cd ..
 ```
 
@@ -71,7 +80,7 @@ Create or update the database (`FeedForwardDb` on `(localdb)\MSSQLLocalDB`, conn
 dotnet ef database update --project FeedForward.DAL --startup-project FeedForward.API
 ```
 
-Run the API and open Swagger at `http://localhost:5031/swagger`. On start the seed adds the first admin, the fee and recommendation settings, the areas and the rule-based model versions (only what is missing). Verification and reset codes are sent by email through Gmail SMTP (set `Smtp:Username` and `Smtp:Password` in User Secrets); in Development, until they are set, the email is written to the console log.
+Run the API and open Swagger at `http://localhost:5031/swagger`. On start the seed adds the first admin, the fee and recommendation settings, the areas and the rule-based model versions (only what is missing). Verification and reset codes are sent by email through Gmail SMTP (set `Smtp:Username` and `Smtp:Password` in User Secrets); in Development, until they are set, the email is written to the console log. Payments use Paymob in **test mode** (test cards, no real money) and images use the Cloudinary free plan; until their keys are set the API still starts and those endpoints answer `503 SERVICE_UNAVAILABLE`. Paymob calls the webhook on your machine through a free tunnel (VS Dev Tunnels or ngrok) pointed at the API's http port. A background worker runs the order timers (BR-07) every minute.
 
 ```powershell
 dotnet run --project FeedForward.API --launch-profile http

@@ -17,11 +17,13 @@ public class AccountReviewService : IAccountReviewService
 {
     private readonly IUserRepository _userRepository;
     private readonly IRefreshTokenRepository _refreshTokenRepository;
+    private readonly INotificationService _notificationService;
 
-    public AccountReviewService(IUserRepository userRepository, IRefreshTokenRepository refreshTokenRepository)
+    public AccountReviewService(IUserRepository userRepository, IRefreshTokenRepository refreshTokenRepository, INotificationService notificationService)
     {
         _userRepository = userRepository;
         _refreshTokenRepository = refreshTokenRepository;
+        _notificationService = notificationService;
     }
 
     public async Task<PagedResult<AccountResponse>> ListAsync(ListAccountsRequest request)
@@ -51,6 +53,15 @@ public class AccountReviewService : IAccountReviewService
         {
             foreach (var token in await _refreshTokenRepository.GetActiveByUserAsync(user.Id))
                 token.RevokedAt = DateTimeOffset.UtcNow;
+        }
+
+        // FR-20.1: the restaurant / provider hears about the decision.
+        if (user.Restaurant != null || user.DeliveryProvider != null)
+        {
+            if (target == ApprovalStatus.Approved)
+                _notificationService.Add(user.Id, NotificationType.AccountApproved, null);
+            else if (target == ApprovalStatus.Rejected)
+                _notificationService.Add(user.Id, NotificationType.AccountRejected, null);
         }
 
         await _userRepository.SaveChangesAsync();

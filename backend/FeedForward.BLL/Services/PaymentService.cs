@@ -1,0 +1,247 @@
+using FeedForward.BLL.DTOs.Common;
+using FeedForward.BLL.DTOs.Payments;
+using FeedForward.BLL.Errors;
+using FeedForward.BLL.Interfaces;
+using FeedForward.DAL.Entities;
+using FeedForward.DAL.Enums;
+using FeedForward.DAL.External.Payments;
+using FeedForward.DAL.Repositories;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+
+namespace FeedForward.BLL.Services;
+
+// FR-10.2, BR-08, NFR-03. A payment is confirmed only by the verified webhook. Every payment and refund carries an
+// IdempotencyKey. A payment that arrives for an order that is no longer waiting (cancelled, or already paid by another
+// payment) is refunded in full right away.
+public class PaymentService : IPaymentService
+{
+    private const int MinimumSecondsToPay = 60;
+
+    private readonly IPaymentRepository _paymentRepository;
+    private readonly IOrderRepository _orderRepository;
+    private readonly ISettingsRepository _settingsRepository;
+    private readonly IOrderService _orderService;
+    private readonly INotificationService _notificationService;
+    private readonly IPaymentGateway _gateway;
+    private readonly ILogger<PaymentService> _logger;
+
+    public PaymentService(
+        IPaymentRepository paymentRepository,
+        IOrderRepository orderRepository,
+        ISettingsRepository settingsRepository,
+        IOrderService orderService,
+        INotificationService notificationService,
+        IPaymentGateway gateway,
+        ILogger<PaymentService> logger)
+    {
+        _paymentRepository = paymentRepository;
+        _orderRepository = orderRepository;
+        _settingsRepository = settingsRepository;
+        _orderService = orderService;
+        _notificationService = notificationService;
+        _gateway = gateway;
+        _logger = logger;
+    }
+
+    public async Task<ServiceResult<PaymentStartResponse>> StartAsync(int donorId, int orderId)
+    {
+        var order = await _orderRepository.GetWithDetailsAsync(orderId);
+        if (order == null || order.DonorId != donorId || order.Donor == null)
+            return ServiceResult<PaymentStartResponse>.NotFound();
+        if (order.Status != OrderStatus.PendingPayment)
+            return ServiceResult<PaymentStartResponse>.Conflict(ErrorCodes.InvalidState);
+
+        var now = DateTimeOffset.UtcNow;
+        var fees = await _settingsRepository.GetCurrentFeesAsync(now);
+        var expiresAt = order.StatusChangedAt.AddMinutes(fees.PaymentTimeoutMin);
+        var secondsLeft = (int)(expiresAt - now).TotalSeconds;
+        if (secondsLeft < MinimumSecondsToPay)
+            return ServiceResult<PaymentStartResponse>.Conflict(ErrorCodes.PaymentWindowClosed);
+        if (!_gateway.IsConfigured)
+            return ServiceResult<PaymentStartResponse>.Unavailable();
+
+        var key = $"pay-{order.Id}-{Guid.NewGuid():N}";
+        GatewayCheckout checkout;
+        try
+        {
+            checkout = await _gateway.CreateCheckoutAsync(new GatewayCheckoutRequest(
+                order.TotalAmount, key, $"Feed Forward order {order.Id}", order.Donor.Name, order.Donor.Email, order.Donor.Phone, secondsLeft));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Payment page could not be created for order {OrderId}.", order.Id);
+            return ServiceResult<PaymentStartResponse>.Unavailable();
+        }
+
+        _paymentRepository.Add(new Payment
+        {
+            OrderId = order.Id,
+            Amount = order.TotalAmount,
+            GatewayFee = order.GatewayFee,
+            Status = PaymentStatus.Pending,
+            GatewayOrderId = checkout.GatewayOrderId,
+            IdempotencyKey = key,
+            CreatedAt = now
+        });
+        await _paymentRepository.SaveChangesAsync();
+
+        return ServiceResult<PaymentStartResponse>.Success(new PaymentStartResponse { PaymentUrl = checkout.PaymentUrl, ExpiresAt = expiresAt });
+    }
+
+    public async Task<ServiceResult<WebhookOutcome>> HandleWebhookAsync(string body, string? hmac)
+    {
+        var transaction = _gateway.ReadWebhook(body, hmac);
+        if (transaction == null)
+            return ServiceResult<WebhookOutcome>.Unauthorized(ErrorCodes.InvalidSignature);
+
+        if (transaction.IsRefundOrVoid || transaction.Pending)
+            return ServiceResult<WebhookOutcome>.Success(WebhookOutcome.IgnoredNotPayment);
+        if (await _paymentRepository.TransactionRefExistsAsync(transaction.TransactionId))
+            return ServiceResult<WebhookOutcome>.Success(WebhookOutcome.DuplicateIgnored);
+
+        var payment = await _paymentRepository.GetByGatewayOrderIdAsync(transaction.GatewayOrderId);
+        if (payment == null && !string.IsNullOrEmpty(transaction.MerchantReference))
+            payment = await _paymentRepository.GetByIdempotencyKeyAsync(transaction.MerchantReference);
+        if (payment == null || payment.OrderId == null)
+        {
+            _logger.LogWarning("Webhook for an unknown payment, gateway order {GatewayOrderId}.", transaction.GatewayOrderId);
+            return ServiceResult<WebhookOutcome>.Success(WebhookOutcome.UnknownPayment);
+        }
+        if (payment.Status != PaymentStatus.Pending)
+            return ServiceResult<WebhookOutcome>.Success(WebhookOutcome.DuplicateIgnored);
+
+        var now = DateTimeOffset.UtcNow;
+        payment.TransactionRef = transaction.TransactionId;
+
+        if (!transaction.Success)
+        {
+            // The order stays PendingPayment: the donor may try again until the reservation ends.
+            payment.Status = PaymentStatus.Failed;
+            return await SaveOnceAsync(WebhookOutcome.PaymentFailed);
+        }
+
+        if (transaction.AmountCents != ToCents(payment.Amount))
+        {
+            _logger.LogError("Webhook amount {Amount} does not match payment {PaymentId}.", transaction.AmountCents, payment.Id);
+            payment.TransactionRef = null;
+            return ServiceResult<WebhookOutcome>.Success(WebhookOutcome.AmountMismatch);
+        }
+
+        payment.Status = PaymentStatus.Succeeded;
+        payment.PaidAt = now;
+
+        var order = (await _orderRepository.GetWithDetailsAsync(payment.OrderId.Value))!;
+        if (order.Status == OrderStatus.PendingPayment)
+        {
+            _orderService.ChangeStatus(order, OrderStatus.Paid, now);
+            if (order.DonorId.HasValue)
+                _notificationService.Add(order.DonorId.Value, NotificationType.OrderPaid, order.Id);
+            _notificationService.Add(order.Restaurant.UserId, NotificationType.OrderPaid, order.Id);
+            return await SaveOnceAsync(WebhookOutcome.OrderPaid);
+        }
+
+        var saved = await SaveOnceAsync(WebhookOutcome.LatePaymentRefunded);
+        if (saved.Data != WebhookOutcome.LatePaymentRefunded)
+            return saved;
+
+        await RefundAsync(payment, order, payment.Amount, $"refund-payment-{payment.Id}", "Payment arrived after the order was cancelled or already paid");
+        return saved;
+    }
+
+    public async Task<ServiceResult> RefundOrderAsync(int orderId)
+    {
+        var order = await _orderRepository.GetWithDetailsAsync(orderId);
+        if (order == null)
+            return ServiceResult.NotFound();
+        if (order.Status != OrderStatus.Failed || order.Source != OrderSource.DonorPurchase)
+            return ServiceResult.Success();
+
+        var payment = await _paymentRepository.GetSucceededForOrderAsync(order.Id);
+        if (payment == null)
+        {
+            _logger.LogError("Failed order {OrderId} has no captured payment to refund.", order.Id);
+            return ServiceResult.Conflict(ErrorCodes.InvalidState);
+        }
+
+        if (!await RefundAsync(payment, order, order.TotalAmount, $"refund-order-{order.Id}", "Order failed (BR-08)"))
+            return ServiceResult.Unavailable();
+
+        _orderService.ChangeStatus(order, OrderStatus.Refunded, DateTimeOffset.UtcNow);
+        if (order.DonorId.HasValue)
+            _notificationService.Add(order.DonorId.Value, NotificationType.OrderRefunded, order.Id);
+        await _orderRepository.SaveChangesAsync();
+        return ServiceResult.Success();
+    }
+
+    // One Refund row per key; a failed attempt is retried later with the same row. Never more than what was captured.
+    private async Task<bool> RefundAsync(Payment payment, Order order, decimal amount, string key, string reason)
+    {
+        var refund = await _paymentRepository.GetRefundByKeyAsync(key);
+        if (refund?.Status == RefundStatus.Succeeded)
+            return true;
+
+        var alreadyRefunded = payment.Refunds.Where(r => r.Status == RefundStatus.Succeeded && r.IdempotencyKey != key).Sum(r => r.Amount);
+        var toRefund = Math.Min(amount, payment.Amount - alreadyRefunded);
+        if (toRefund <= 0)
+        {
+            _logger.LogError("Nothing left to refund on payment {PaymentId}.", payment.Id);
+            return false;
+        }
+
+        if (refund == null)
+        {
+            refund = new Refund
+            {
+                PaymentId = payment.Id,
+                OrderId = order.Id,
+                Amount = toRefund,
+                Reason = reason,
+                Status = RefundStatus.Pending,
+                IdempotencyKey = key,
+                CreatedAt = DateTimeOffset.UtcNow
+            };
+            _paymentRepository.AddRefund(refund);
+            await _paymentRepository.SaveChangesAsync();
+        }
+
+        var succeeded = false;
+        if (_gateway.IsConfigured && payment.TransactionRef != null)
+        {
+            try
+            {
+                var result = await _gateway.RefundAsync(payment.TransactionRef, refund.Amount);
+                succeeded = result.Succeeded;
+                refund.RefundRef = result.RefundRef;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Refund {Key} failed; it will be retried.", key);
+            }
+        }
+
+        refund.Status = succeeded ? RefundStatus.Succeeded : RefundStatus.Failed;
+        if (succeeded)
+            payment.Status = alreadyRefunded + refund.Amount >= payment.Amount ? PaymentStatus.Refunded : PaymentStatus.PartiallyRefunded;
+
+        await _paymentRepository.SaveChangesAsync();
+        return succeeded;
+    }
+
+    // The filtered unique index on TransactionRef stops a second save of the same transaction (two webhooks at once).
+    private async Task<ServiceResult<WebhookOutcome>> SaveOnceAsync(WebhookOutcome outcome)
+    {
+        try
+        {
+            await _paymentRepository.SaveChangesAsync();
+            return ServiceResult<WebhookOutcome>.Success(outcome);
+        }
+        catch (DbUpdateException ex)
+        {
+            _logger.LogWarning(ex, "Webhook already processed by a parallel call.");
+            return ServiceResult<WebhookOutcome>.Success(WebhookOutcome.DuplicateIgnored);
+        }
+    }
+
+    private static long ToCents(decimal amount) => (long)decimal.Round(amount * 100m, 0, MidpointRounding.AwayFromZero);
+}

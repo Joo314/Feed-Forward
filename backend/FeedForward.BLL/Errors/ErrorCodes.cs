@@ -41,4 +41,30 @@ public static class ErrorCodes
     public const string RefreshTokenInvalid = "REFRESH_TOKEN_INVALID";
     public const string CurrentPasswordWrong = "CURRENT_PASSWORD_WRONG";
     public const string CannotChangeOwnAccount = "CANNOT_CHANGE_OWN_ACCOUNT";
+
+    // Cycle 2: meals, orders, payments, deliveries, photos.
+    public const string AccountNotApproved = "ACCOUNT_NOT_APPROVED";
+    public const string PriceNotBelowOriginal = "PRICE_NOT_BELOW_ORIGINAL";
+    public const string PickupWindowInvalid = "PICKUP_WINDOW_INVALID";
+    public const string PickupInPast = "PICKUP_IN_PAST";
+    public const string MealHasOrders = "MEAL_HAS_ORDERS";
+    public const string MealNotAvailable = "MEAL_NOT_AVAILABLE";
+    public const string OutOfStock = "OUT_OF_STOCK";
+    public const string MixedRestaurants = "MIXED_RESTAURANTS";
+    public const string DuplicateItem = "DUPLICATE_ITEM";
+    public const string PickupTooSoon = "PICKUP_TOO_SOON";
+    public const string NoCommonPickupWindow = "NO_COMMON_PICKUP_WINDOW";
+    public const string TotalChanged = "TOTAL_CHANGED";
+    public const string RecommendationInvalid = "RECOMMENDATION_INVALID";
+    public const string PaymentWindowClosed = "PAYMENT_WINDOW_CLOSED";
+    public const string InvalidSignature = "INVALID_SIGNATURE";
+    public const string OrderAlreadyTaken = "ORDER_ALREADY_TAKEN";
+    public const string LocationNotAllowed = "LOCATION_NOT_ALLOWED";
+    public const string CaptureTokenInvalid = "CAPTURE_TOKEN_INVALID";
+    public const string CaptureTokenExpired = "CAPTURE_TOKEN_EXPIRED";
+    public const string TooManyPhotoAttempts = "TOO_MANY_PHOTO_ATTEMPTS";
+    public const string FileRequired = "FILE_REQUIRED";
+    public const string FileTypeNotAllowed = "FILE_TYPE_NOT_ALLOWED";
+    public const string FileTooLarge = "FILE_TOO_LARGE";
+    public const string ProofAlreadyAccepted = "PROOF_ALREADY_ACCEPTED";
 }

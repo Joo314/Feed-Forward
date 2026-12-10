@@ -121,4 +121,18 @@ public class PaymentServiceTests : IClassFixture<TestDatabase>
         var payment = await context.Payments.AsNoTracking().SingleAsync(p => p.GatewayOrderId == gatewayOrderId);
         Assert.Equal(PaymentStatus.Refunded, payment.Status);
     }
+
+    [Fact]
+    public async Task Webhook_SuccessAfterADeclinedTry_PaysTheOrder()
+    {
+        var (_, orderId, gatewayOrderId, total) = await StartedAsync();
+        var declined = _world.Gateway.QueueWebhook(gatewayOrderId, total, success: false);
+        var retried = _world.Gateway.QueueWebhook(gatewayOrderId, total);
+
+        await _world.Flow().Payments.HandleWebhookAsync(declined, FakePaymentGateway.ValidHmac);
+        var result = await _world.Flow().Payments.HandleWebhookAsync(retried, FakePaymentGateway.ValidHmac);
+
+        Assert.Equal(WebhookOutcome.OrderPaid, result.Data);
+        Assert.Equal(OrderStatus.Paid, (await _world.LoadOrderAsync(orderId)).Status);
+    }
 }

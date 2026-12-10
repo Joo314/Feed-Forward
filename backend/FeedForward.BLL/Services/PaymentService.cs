@@ -108,7 +108,8 @@ public class PaymentService : IPaymentService
             _logger.LogWarning("Webhook for an unknown payment, gateway order {GatewayOrderId}.", transaction.GatewayOrderId);
             return ServiceResult<WebhookOutcome>.Success(WebhookOutcome.UnknownPayment);
         }
-        if (payment.Status != PaymentStatus.Pending)
+        // A declined card does not end the payment page: the donor may press "Try again" and pay on the same payment.
+        if (payment.Status is not (PaymentStatus.Pending or PaymentStatus.Failed))
             return ServiceResult<WebhookOutcome>.Success(WebhookOutcome.DuplicateIgnored);
 
         var now = DateTimeOffset.UtcNow;

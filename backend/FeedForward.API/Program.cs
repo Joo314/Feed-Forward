@@ -4,9 +4,15 @@ using System.Threading.RateLimiting;
 using FeedForward.API.Auth;
 using FeedForward.API.Filters;
 using FeedForward.API.Middleware;
+using FeedForward.API.Workers;
 using FeedForward.BLL.DTOs.Accounts;
 using FeedForward.BLL.DTOs.Auth;
+using FeedForward.BLL.DTOs.Common;
+using FeedForward.BLL.DTOs.Deliveries;
+using FeedForward.BLL.DTOs.Meals;
+using FeedForward.BLL.DTOs.Orders;
 using FeedForward.BLL.DTOs.Profiles;
+using FeedForward.BLL.DTOs.Proofs;
 using FeedForward.BLL.DTOs.Settings;
 using FeedForward.BLL.Errors;
 using FeedForward.BLL.Interfaces;
@@ -15,6 +21,8 @@ using FeedForward.BLL.Validators;
 using FeedForward.DAL;
 using FeedForward.DAL.Entities;
 using FeedForward.DAL.External.Email;
+using FeedForward.DAL.External.Payments;
+using FeedForward.DAL.External.Storage;
 using FeedForward.DAL.Repositories;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -40,6 +48,9 @@ builder.Services.AddSingleton(jwtSettings);
 builder.Services.AddSingleton(config.GetSection("Auth").Get<AuthSettings>() ?? new AuthSettings());
 builder.Services.AddSingleton(config.GetSection("AdminRegistration").Get<AdminRegistrationSettings>() ?? new AdminRegistrationSettings());
 builder.Services.AddSingleton(config.GetSection("SeedAdmin").Get<SeedAdminSettings>() ?? new SeedAdminSettings());
+builder.Services.AddSingleton(config.GetSection("Offers").Get<OfferSettings>() ?? new OfferSettings());
+builder.Services.AddSingleton(config.GetSection("Proofs").Get<ProofSettings>() ?? new ProofSettings());
+builder.Services.AddSingleton(config.GetSection("Meals").Get<MealSettings>() ?? new MealSettings());
 
 // ---------- Repositories (DAL): data access only, Scoped like the DbContext they share. No Unit of Work. ----------
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
@@ -50,6 +61,14 @@ builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 builder.Services.AddScoped<IEmailOtpRepository, EmailOtpRepository>();
 builder.Services.AddScoped<ISeedRepository, SeedRepository>();
 builder.Services.AddScoped<IHealthRepository, HealthRepository>();
+builder.Services.AddScoped<IMealRepository, MealRepository>();
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
+builder.Services.AddScoped<IDeliveryRepository, DeliveryRepository>();
+builder.Services.AddScoped<IHandoverProofRepository, HandoverProofRepository>();
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+builder.Services.AddScoped<IDeliveryRiskRepository, DeliveryRiskRepository>();
+builder.Services.AddScoped<ISettingsRepository, SettingsRepository>();
 
 // ---------- External services (DAL/External). OTP codes by email: Gmail SMTP (free). ----------
 var smtpSettings = config.GetSection("Smtp").Get<SmtpSettings>() ?? new SmtpSettings();
@@ -60,6 +79,15 @@ else if (builder.Environment.IsDevelopment())
     builder.Services.AddScoped<IEmailSender, LogEmailSender>();
 else
     throw new InvalidOperationException("Smtp:Username and Smtp:Password are required outside Development.");
+
+// Paymob (test mode) and Cloudinary (free plan). Without keys the app still starts: payment / upload answer 503
+// SERVICE_UNAVAILABLE until the keys are set in User Secrets (see README).
+var paymobSettings = config.GetSection("Paymob").Get<PaymobSettings>() ?? new PaymobSettings();
+builder.Services.AddSingleton(paymobSettings);
+builder.Services.AddHttpClient<IPaymentGateway, PaymobGateway>(client => client.Timeout = TimeSpan.FromSeconds(20));
+var cloudinarySettings = config.GetSection("Cloudinary").Get<CloudinarySettings>() ?? new CloudinarySettings();
+builder.Services.AddSingleton(cloudinarySettings);
+builder.Services.AddSingleton<IFileStorage, CloudinaryStorage>();
 
 // ---------- Business services (BLL) ----------
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
@@ -72,6 +100,15 @@ builder.Services.AddScoped<IRestaurantService, RestaurantService>();
 builder.Services.AddScoped<IDeliveryProviderService, DeliveryProviderService>();
 builder.Services.AddScoped<IHealthService, HealthService>();
 builder.Services.AddScoped<ISeedService, SeedService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IMealService, MealService>();
+builder.Services.AddScoped<IOfferService, OfferService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddScoped<IProofReviewService, ProofReviewService>();
+builder.Services.AddScoped<IDeliveryService, DeliveryService>();
+builder.Services.AddScoped<IOrderTimerService, OrderTimerService>();
+builder.Services.AddHostedService<OrderTimerWorker>();
 
 // ---------- Validators (FluentValidation, one per request DTO; run by ValidationFilter) ----------
 builder.Services.AddSingleton<IValidator<RegisterUserRequest>, RegisterUserRequestValidator>();
@@ -85,6 +122,18 @@ builder.Services.AddSingleton<IValidator<ListAccountsRequest>, ListAccountsReque
 builder.Services.AddSingleton<IValidator<UpdateAccountStatusRequest>, UpdateAccountStatusRequestValidator>();
 builder.Services.AddSingleton<IValidator<UpdateRestaurantRequest>, UpdateRestaurantRequestValidator>();
 builder.Services.AddSingleton<IValidator<UpdateDeliveryProviderRequest>, UpdateDeliveryProviderRequestValidator>();
+builder.Services.AddSingleton<IValidator<PageRequest>, PageRequestValidator>();
+builder.Services.AddSingleton<IValidator<CreateMealRequest>, CreateMealRequestValidator>();
+builder.Services.AddSingleton<IValidator<UpdateMealRequest>, UpdateMealRequestValidator>();
+builder.Services.AddSingleton<IValidator<ListMealsRequest>, ListMealsRequestValidator>();
+builder.Services.AddSingleton<IValidator<ListMyMealsRequest>, ListMyMealsRequestValidator>();
+builder.Services.AddSingleton<IValidator<PlaceOrderRequest>, PlaceOrderRequestValidator>();
+builder.Services.AddSingleton<IValidator<ListOrdersRequest>, ListOrdersRequestValidator>();
+builder.Services.AddSingleton<IValidator<AcceptOrderRequest>, AcceptOrderRequestValidator>();
+builder.Services.AddSingleton<IValidator<ListDeliveriesRequest>, ListDeliveriesRequestValidator>();
+builder.Services.AddSingleton<IValidator<UploadProofRequest>, UploadProofRequestValidator>();
+builder.Services.AddSingleton<IValidator<ListProofsRequest>, ListProofsRequestValidator>();
+builder.Services.AddSingleton<IValidator<ReviewProofRequest>, ReviewProofRequestValidator>();
 
 // ---------- Controllers: camelCase JSON, enums as PascalCase strings, every error as ProblemDetails ----------
 builder.Services.AddScoped<ValidationFilter>();

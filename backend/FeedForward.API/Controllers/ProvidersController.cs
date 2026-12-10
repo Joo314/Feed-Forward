@@ -1,3 +1,5 @@
+using FeedForward.BLL.DTOs.Common;
+using FeedForward.BLL.DTOs.Deliveries;
 using FeedForward.BLL.DTOs.Profiles;
 using FeedForward.BLL.Interfaces;
 using FeedForward.DAL.Enums;
@@ -11,8 +13,13 @@ namespace FeedForward.API.Controllers;
 public class ProvidersController : ApiControllerBase
 {
     private readonly IDeliveryProviderService _providerService;
+    private readonly IDeliveryService _deliveryService;
 
-    public ProvidersController(IDeliveryProviderService providerService) => _providerService = providerService;
+    public ProvidersController(IDeliveryProviderService providerService, IDeliveryService deliveryService)
+    {
+        _providerService = providerService;
+        _deliveryService = deliveryService;
+    }
 
     [HttpGet("me")]
     [Authorize(Roles = nameof(UserRole.DeliveryProvider))]
@@ -24,4 +31,11 @@ public class ProvidersController : ApiControllerBase
     [ProducesResponseType(typeof(DeliveryProviderResponse), StatusCodes.Status200OK)]
     public async Task<IActionResult> UpdateMine(UpdateDeliveryProviderRequest request) =>
         OkOrFailure(await _providerService.UpdateMineAsync(CurrentUserId, request));
+
+    // My deliveries (history and the active one).
+    [HttpGet("me/deliveries")]
+    [Authorize(Roles = nameof(UserRole.DeliveryProvider))]
+    [ProducesResponseType(typeof(PagedResult<DeliveryResponse>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ListMyDeliveries([FromQuery] ListDeliveriesRequest request) =>
+        OkOrFailure(await _deliveryService.ListMineAsync(CurrentUserId, request));
 }

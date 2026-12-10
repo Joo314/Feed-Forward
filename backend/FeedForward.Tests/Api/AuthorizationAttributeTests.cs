@@ -13,7 +13,7 @@ public class AuthorizationAttributeTests
 {
     private static readonly string[] AnonymousAllowed =
     {
-        "Register", "ResendOtp", "VerifyEmail", "Login", "Refresh", "Logout", "ForgotPassword", "ResetPassword", "Get"
+        "Register", "ResendOtp", "VerifyEmail", "Login", "Refresh", "Logout", "ForgotPassword", "ResetPassword", "Get", "PaymobWebhook"
     };
 
     public static IEnumerable<object[]> Actions() =>

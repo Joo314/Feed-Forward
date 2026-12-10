@@ -39,13 +39,19 @@ public static class ApiProblem
             ServiceErrorType.NotFound => StatusCodes.Status404NotFound,
             ServiceErrorType.Conflict => StatusCodes.Status409Conflict,
             ServiceErrorType.TooManyRequests => StatusCodes.Status429TooManyRequests,
+            ServiceErrorType.ServiceUnavailable => StatusCodes.Status503ServiceUnavailable,
             _ => StatusCodes.Status500InternalServerError
         };
 
         if (result.RetryAfterSeconds.HasValue)
             context.Response.Headers.RetryAfter = result.RetryAfterSeconds.Value.ToString();
 
-        return ToResult(Create(context, status, result.ErrorCode ?? ErrorCodes.InternalError));
+        var problem = Create(context, status, result.ErrorCode ?? ErrorCodes.InternalError);
+        if (result.Extensions != null)
+            foreach (var (key, value) in result.Extensions)
+                problem.Extensions[key] = value;
+
+        return ToResult(problem);
     }
 
     public static ObjectResult ToResult(ProblemDetails problem)
@@ -83,6 +89,7 @@ public static class ApiProblem
         404 => "The resource was not found.",
         409 => "The request conflicts with the current state.",
         429 => "Too many requests. Try again later.",
+        503 => "A required service is not available right now. Try again later.",
         _ => "An unexpected error occurred."
     };
 }

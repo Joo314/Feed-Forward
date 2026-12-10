@@ -221,6 +221,14 @@ namespace FeedForward.DAL.Migrations
                     b.Property<bool>("LocationConsent")
                         .HasColumnType("bit");
 
+                    b.Property<string>("PayoutIssuer")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("PayoutWallet")
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
+
                     b.Property<string>("ReviewNote")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -957,6 +965,94 @@ namespace FeedForward.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FeedForward.DAL.Entities.Payout", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("DeliveryId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("GatewayRef")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PayeeType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int?>("ProviderId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RestaurantId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("SentAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("WalletNumber")
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeliveryId");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Payouts_IdempotencyKey");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("ProviderId");
+
+                    b.HasIndex("RestaurantId");
+
+                    b.HasIndex("Status", "DueAt")
+                        .HasDatabaseName("IX_Payouts_Status_DueAt");
+
+                    b.ToTable("Payouts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Payouts_AmountPositive", "[Amount] > 0");
+
+                            t.HasCheckConstraint("CK_Payouts_PayeeMatchesType", "([PayeeType] = 'Restaurant' AND [RestaurantId] IS NOT NULL AND [ProviderId] IS NULL) OR ([PayeeType] = 'DeliveryProvider' AND [ProviderId] IS NOT NULL AND [RestaurantId] IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("FeedForward.DAL.Entities.ProofCheck", b =>
                 {
                     b.Property<int>("Id")
@@ -1349,6 +1445,14 @@ namespace FeedForward.DAL.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<string>("PayoutIssuer")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("PayoutWallet")
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
+
                     b.Property<string>("ReviewNote")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -1512,53 +1616,6 @@ namespace FeedForward.DAL.Migrations
                     b.HasIndex("RestaurantId");
 
                     b.ToTable("RestaurantLedgerEntries", (string)null);
-                });
-
-            modelBuilder.Entity("FeedForward.DAL.Entities.Settlement", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("AdminId")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("Amount")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("decimal(10,2)");
-
-                    b.Property<string>("Note")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<DateTimeOffset>("PaidAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("PayeeType")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<int?>("ProviderId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("RestaurantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AdminId");
-
-                    b.HasIndex("ProviderId");
-
-                    b.HasIndex("RestaurantId");
-
-                    b.ToTable("Settlements", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_Settlements_PayeeMatchesType", "([PayeeType] = 'Restaurant' AND [RestaurantId] IS NOT NULL AND [ProviderId] IS NULL) OR ([PayeeType] = 'DeliveryProvider' AND [ProviderId] IS NOT NULL AND [RestaurantId] IS NULL)");
-                        });
                 });
 
             modelBuilder.Entity("FeedForward.DAL.Entities.User", b =>
@@ -1881,6 +1938,38 @@ namespace FeedForward.DAL.Migrations
                     b.Navigation("RestaurantDonation");
                 });
 
+            modelBuilder.Entity("FeedForward.DAL.Entities.Payout", b =>
+                {
+                    b.HasOne("FeedForward.DAL.Entities.Delivery", "Delivery")
+                        .WithMany()
+                        .HasForeignKey("DeliveryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("FeedForward.DAL.Entities.Order", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FeedForward.DAL.Entities.DeliveryProvider", "Provider")
+                        .WithMany()
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("FeedForward.DAL.Entities.Restaurant", "Restaurant")
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Delivery");
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Provider");
+
+                    b.Navigation("Restaurant");
+                });
+
             modelBuilder.Entity("FeedForward.DAL.Entities.ProofCheck", b =>
                 {
                     b.HasOne("FeedForward.DAL.Entities.ModelVersion", "ModelVersion")
@@ -2094,31 +2183,6 @@ namespace FeedForward.DAL.Migrations
                     b.Navigation("Restaurant");
 
                     b.Navigation("RestaurantDonation");
-                });
-
-            modelBuilder.Entity("FeedForward.DAL.Entities.Settlement", b =>
-                {
-                    b.HasOne("FeedForward.DAL.Entities.User", "Admin")
-                        .WithMany()
-                        .HasForeignKey("AdminId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("FeedForward.DAL.Entities.DeliveryProvider", "Provider")
-                        .WithMany()
-                        .HasForeignKey("ProviderId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("FeedForward.DAL.Entities.Restaurant", "Restaurant")
-                        .WithMany()
-                        .HasForeignKey("RestaurantId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("Admin");
-
-                    b.Navigation("Provider");
-
-                    b.Navigation("Restaurant");
                 });
 
             modelBuilder.Entity("FeedForward.DAL.Entities.ChatSession", b =>

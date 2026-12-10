@@ -9,8 +9,9 @@ namespace FeedForward.Tests.Infrastructure;
 // Cycle 2 services over one context, wired the way DI does for one request.
 public class FlowServices
 {
-    public FlowServices(AppDbContext context, FakePaymentGateway gateway, FakeFileStorage storage)
+    public FlowServices(AppDbContext context, FakePaymentGateway gateway, FakeFileStorage storage, FakePayoutGateway? payoutGateway = null)
     {
+        PayoutGateway = payoutGateway ?? new FakePayoutGateway();
         Context = context;
         var meals = new MealRepository(context);
         var orders = new OrderRepository(context);
@@ -21,14 +22,25 @@ public class FlowServices
         var providers = new DeliveryProviderRepository(context);
         var restaurants = new RestaurantRepository(context);
 
-        Notifications = new NotificationService(new NotificationRepository(context));
+        Notifications = new NotificationService(new NotificationRepository(context), new DeviceTokenRepository(context), new FeedForward.BLL.Helpers.NotificationOutbox());
         Meals = new MealService(meals, restaurants, settings, storage, new MealSettings(), NullLogger<MealService>.Instance);
         Offers = new OfferService(providers, deliveries, new DeliveryRiskRepository(context), orders, Notifications, new OfferSettings());
-        Orders = new OrderService(orders, meals, restaurants, settings, proofs, Offers);
-        Payments = new PaymentService(payments, orders, settings, Orders, Notifications, gateway, NullLogger<PaymentService>.Instance);
-        Proofs = new ProofReviewService(proofs, orders, Orders, Payments, Notifications, storage, new ProofSettings(), NullLogger<ProofReviewService>.Instance);
-        Deliveries = new DeliveryService(providers, deliveries, orders, proofs, Offers, Orders, Proofs, Notifications, storage, new ProofSettings(),
+        Ledger = new LedgerService(new LedgerRepository(context), restaurants);
+        Orders = new OrderService(orders, meals, restaurants, settings, proofs, Offers, new LedgerRepository(context), Ledger);
+        Payments = new PaymentService(payments, orders, settings, Orders, Notifications, Ledger, gateway, NullLogger<PaymentService>.Instance);
+        Payouts = new PayoutService(new PayoutRepository(context), restaurants, providers, new LedgerRepository(context), PayoutGateway, Notifications,
+            NullLogger<PayoutService>.Instance);
+        Proofs = new ProofReviewService(proofs, orders, Orders, Payments, Payouts, Notifications, storage, new ProofSettings(), NullLogger<ProofReviewService>.Instance);
+        Deliveries = new DeliveryService(providers, deliveries, orders, proofs, Offers, Orders, Proofs, Payouts, Notifications, storage, new ProofSettings(),
             NullLogger<DeliveryService>.Instance);
+        Reports = new ReportService(new ReportRepository(context), orders, proofs, Orders, Payments, Payouts,
+            new AccountReviewService(new UserRepository(context), new RefreshTokenRepository(context), Notifications), Notifications,
+            NullLogger<ReportService>.Instance);
+        Settings = new SettingsService(settings, new GenericRepository<FeedForward.DAL.Entities.FeeSetting>(context),
+            new GenericRepository<FeedForward.DAL.Entities.RecommendationSetting>(context));
+        Donations = new RestaurantDonationService(payments, restaurants, new UserRepository(context), settings, gateway,
+            NullLogger<RestaurantDonationService>.Instance);
+        Monitoring = new AdminMonitoringService(orders, providers, new AreaRepository(context), restaurants);
         Timers = new OrderTimerService(orders, meals, providers, settings, Orders, Offers, Payments, Notifications, NullLogger<OrderTimerService>.Instance);
     }
 
@@ -37,8 +49,15 @@ public class FlowServices
     public MealService Meals { get; }
     public OfferService Offers { get; }
     public OrderService Orders { get; }
+    public LedgerService Ledger { get; }
     public PaymentService Payments { get; }
+    public FakePayoutGateway PayoutGateway { get; }
+    public PayoutService Payouts { get; }
     public ProofReviewService Proofs { get; }
     public DeliveryService Deliveries { get; }
     public OrderTimerService Timers { get; }
+    public ReportService Reports { get; }
+    public SettingsService Settings { get; }
+    public RestaurantDonationService Donations { get; }
+    public AdminMonitoringService Monitoring { get; }
 }

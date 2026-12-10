@@ -483,3 +483,7 @@ $RECYCLE.BIN/
 
 # Internal working notes and third-party source PDFs (kept local)
 docs/report/
+
+# Firebase / Google service-account keys: never commit (kept in D:\FeedForwardSecrets)
+fcm.json
+*firebase-adminsdk*.json

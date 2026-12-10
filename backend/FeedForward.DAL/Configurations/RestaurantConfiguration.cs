@@ -17,6 +17,8 @@ public class RestaurantConfiguration : IEntityTypeConfiguration<Restaurant>
         builder.Property(x => x.Longitude).HasPrecision(9, 6);
         builder.Property(x => x.ApprovalStatus).HasConversion<string>().HasMaxLength(30).IsRequired();
         builder.Property(x => x.ReviewNote).HasMaxLength(500);
+        builder.Property(x => x.PayoutWallet).HasMaxLength(11);
+        builder.Property(x => x.PayoutIssuer).HasConversion<string>().HasMaxLength(30);
         builder.HasIndex(x => x.UserId).IsUnique().HasDatabaseName("UX_Restaurants_UserId");
     }
 }

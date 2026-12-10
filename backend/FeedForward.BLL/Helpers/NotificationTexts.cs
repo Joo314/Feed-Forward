@@ -20,6 +20,8 @@ public static class NotificationTexts
         NotificationType.AccountApproved => ("تمت الموافقة على حسابك", "تقدر تبدأ تشتغل دلوقتي."),
         NotificationType.AccountRejected => ("حسابك اترفض", "راجع ملاحظة الإدارة أو كلّمنا."),
         NotificationType.ReportDecided => ("تم الرد على بلاغك", $"الإدارة ردت على بلاغ الطلب رقم {orderId}."),
+        NotificationType.PayoutSent => ("وصلك تحويل", $"اتحوّلت فلوس الطلب رقم {orderId} على محفظتك."),
+        NotificationType.PayoutFailed => ("تحويل محتاج مراجعة", $"تحويل فلوس الطلب رقم {orderId} فشل. راجعه من صفحة التحويلات."),
         _ => ("Feed Forward", "عندك إشعار جديد.")
     };
 }

@@ -9,5 +9,6 @@ public enum WebhookOutcome
     LatePaymentRefunded,
     IgnoredNotPayment,
     UnknownPayment,
-    AmountMismatch
+    AmountMismatch,
+    DonationPaid
 }

@@ -25,6 +25,7 @@ public class DeliveryService : IDeliveryService
     private readonly IOfferService _offerService;
     private readonly IOrderService _orderService;
     private readonly IProofReviewService _proofReviewService;
+    private readonly IPayoutService _payoutService;
     private readonly INotificationService _notificationService;
     private readonly IFileStorage _fileStorage;
     private readonly ProofSettings _settings;
@@ -38,6 +39,7 @@ public class DeliveryService : IDeliveryService
         IOfferService offerService,
         IOrderService orderService,
         IProofReviewService proofReviewService,
+        IPayoutService payoutService,
         INotificationService notificationService,
         IFileStorage fileStorage,
         ProofSettings settings,
@@ -50,6 +52,7 @@ public class DeliveryService : IDeliveryService
         _offerService = offerService;
         _orderService = orderService;
         _proofReviewService = proofReviewService;
+        _payoutService = payoutService;
         _notificationService = notificationService;
         _fileStorage = fileStorage;
         _settings = settings;
@@ -135,6 +138,8 @@ public class DeliveryService : IDeliveryService
             return ServiceResult<DeliveryResponse>.From(changed);
 
         delivery.PickedUpAt = now;
+        // BR-21 stage 1: the restaurant's role ends at handover; it is paid now.
+        await _payoutService.AddRestaurantPayoutAsync(delivery.Order, now);
         if (delivery.Order.DonorId.HasValue)
             _notificationService.Add(delivery.Order.DonorId.Value, NotificationType.OrderPickedUp, delivery.OrderId);
         await _deliveryRepository.SaveChangesAsync();

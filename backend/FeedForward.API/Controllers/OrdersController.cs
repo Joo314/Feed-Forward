@@ -2,6 +2,7 @@ using FeedForward.BLL.DTOs.Common;
 using FeedForward.BLL.DTOs.Deliveries;
 using FeedForward.BLL.DTOs.Orders;
 using FeedForward.BLL.DTOs.Payments;
+using FeedForward.BLL.DTOs.Reports;
 using FeedForward.BLL.Interfaces;
 using FeedForward.DAL.Enums;
 using Microsoft.AspNetCore.Authorization;
@@ -17,13 +18,16 @@ public class OrdersController : ApiControllerBase
     private readonly IPaymentService _paymentService;
     private readonly IDeliveryService _deliveryService;
     private readonly IProofReviewService _proofReviewService;
+    private readonly IReportService _reportService;
 
-    public OrdersController(IOrderService orderService, IPaymentService paymentService, IDeliveryService deliveryService, IProofReviewService proofReviewService)
+    public OrdersController(IOrderService orderService, IPaymentService paymentService, IDeliveryService deliveryService, IProofReviewService proofReviewService,
+        IReportService reportService)
     {
         _orderService = orderService;
         _paymentService = paymentService;
         _deliveryService = deliveryService;
         _proofReviewService = proofReviewService;
+        _reportService = reportService;
     }
 
     // FR-10.1: 201 with the reserved order; 409 TOTAL_CHANGED carries "newBreakdown".
@@ -57,9 +61,19 @@ public class OrdersController : ApiControllerBase
     [ProducesResponseType(typeof(PaymentStartResponse), StatusCodes.Status200OK)]
     public async Task<IActionResult> StartPayment(int orderId) => OkOrFailure(await _paymentService.StartAsync(CurrentUserId, orderId));
 
+    // FR-23 / BR-09: the donor reports a delivered order within 24 h of the photo becoming visible.
+    [HttpPost("{orderId:int}/report")]
+    [Authorize(Roles = nameof(UserRole.Donor))]
+    [ProducesResponseType(typeof(ReportResponse), StatusCodes.Status201Created)]
+    public async Task<IActionResult> Report(int orderId, CreateReportRequest request)
+    {
+        var result = await _reportService.CreateAsync(CurrentUserId, orderId, request);
+        return result.Succeeded ? StatusCode(StatusCodes.Status201Created, result.Data) : Failure(result);
+    }
+
     // FR-13: temporary link to the visible handover photo.
     [HttpGet("{orderId:int}/proof")]
-    [Authorize(Roles = $"{nameof(UserRole.Donor)},{nameof(UserRole.Admin)}")]
+    [Authorize(Roles = $"{nameof(UserRole.Donor)},{nameof(UserRole.Restaurant)},{nameof(UserRole.Admin)}")]
     [ProducesResponseType(typeof(ProofImageResponse), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetProof(int orderId) =>
         OkOrFailure(await _proofReviewService.GetVisibleImageAsync(CurrentUserId, CurrentRole, orderId));

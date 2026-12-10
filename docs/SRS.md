@@ -67,10 +67,11 @@ When the AI does not answer, the API falls back to rules and the user's request 
   - Who sees the photo: the donor (orders placed by a donor) and the restaurant and the admin (orders sent by a restaurant), only when Accepted or ApprovedByAdmin, through a temporary URL. Attempts that were not accepted are visible to the admin only.
 - **BR-15 Multi-restaurant donation.** The donor gives a budget and a meals count; the AI optimizer (`/donations/optimize`) proposes an allocation across restaurants; the API re-prices it with BR-02 / BR-02b and the donor confirms the full breakdown. One Donation, one payment, one child order per restaurant. Donation status follows its children: Completed (all delivered), PartiallyRefunded (some refunded), Refunded (all refunded), Failed (payment failed). No plan or AI timeout → the donor is offered single-restaurant recommendations.
 - **BR-16 Donate to a restaurant.** The donor chooses a restaurant and an amount `A` and does not track anything: right after payment they see "Payment done" and a thank-you message. The amount is split: `DeliveryAmount = round(A·d, 2)` → the restaurant's delivery fund · `PlatformAmount = round(A·f, 2)` → the platform · `GatewayFee` → the gateway (same `p` / `c` as BR-02) · `MealsAmount` = the remainder → the restaurant's meal credit. `A` must leave `MealsAmount > 0`.
-- **BR-17 Delivery fund and meal credit.** Each restaurant has a ledger (RestaurantLedgerEntries) with three accounts: DeliveryFund, MealCredit, Advance. A provider who delivers an order sent by the restaurant is paid its DeliveryShare from the delivery fund once the photo is Accepted or ApprovedByAdmin. If the fund is empty, the restaurant pays an advance, which is reimbursed from the next money that enters the fund. Balances are the sum of the entries; entries are never edited or deleted.
+- **BR-17 Delivery fund and meal credit.** Each restaurant has a ledger (RestaurantLedgerEntries) with three accounts: DeliveryFund, MealCredit, Advance. A provider who delivers an order sent by the restaurant is paid its DeliveryShare from the delivery fund once the photo is Accepted or ApprovedByAdmin. If the fund is short, the platform still pays the provider (BR-21) and records the shortfall as an Advance owed by the restaurant, which is repaid first from the next money that enters the fund. Balances are the sum of the entries; entries are never edited or deleted.
 - **BR-18 Restaurant-sent orders.** A restaurant can send meals to people in need from its meal credit (`Source = RestaurantCredit`, the meal value is taken from the credit) or from its own surplus (`Source = RestaurantSurplus`, free). These orders start as Paid and follow the same delivery flow, offer model and photo check. They have no donor: the provider's phone is not shown to anyone outside the platform and there is no report window.
 - **BR-19 AI use and fallback.** The API sends the AI only the data it needs (never a name, phone, email, address or payment data) and validates every AI answer. Every stored AI output records its `ModelVersionId`. Fallbacks: recommendation → list sorted by total price; forecast → restaurant baseline (same weekday average over the last 4 weeks), marked `Baseline`; delivery risk → deadline and workload rules; photo check → NeedsReview (hidden); optimization → single-restaurant recommendations; chat → "The assistant is not available now" message and the normal screen buttons. Forecasts are advice only and are never added to stock.
 - **BR-20 Donor chatbot.** Signed-in donors only. The API stores the message and sends the AI the message, the last 10 messages of the session, the Areas list and the active FAQ entries (no name, phone, email, address or payment data). The AI returns only `intent`, `slots` (budget, mealsCount, areaId, orderId; each may be null) and `action` (NONE, ASK_SLOT, CONFIRM_DONATION, SHOW_ORDER, SHOW_HISTORY, OPEN_REPORT, CONTACT_SUPPORT). The API runs the action itself: it validates the numbers and the area (BR-12) and checks that an order belongs to the same donor. The chat never pays, cancels, refunds or changes data; a donation is confirmed on a card and paid with the normal button. A question that is not in the FAQ → "I don't know" and a link to support. Limit: 20 messages per minute per user (429). Messages are deleted after a retention period *(team decision pending)*.
+- **BR-21 Automatic payouts (owner decision 2026-12-10).** The platform pays restaurants and providers automatically through Paymob Payouts to their mobile wallet, in two stages. (1) **Restaurant:** when the provider confirms pickup (T10) the restaurant is paid the meal value (MealsTotal) of a donor purchase or of a meal-credit order (its role ends at handover; nothing for a surplus order). A meal-credit order that fails after pickup does not give the credit back (the restaurant was paid); one that fails before pickup does (BR-17). (2) **Provider:** when the handover photo becomes Accepted or ApprovedByAdmin the provider is paid its DeliveryShare (for restaurant-sent orders the amount is taken from the restaurant's delivery fund, BR-17). If the photo is rejected, a report is confirmed or the provider never delivers, the provider gets nothing (and may be flagged or suspended), the restaurant keeps its payout and the donor is refunded in full by the platform (BR-08). Each payout has an idempotency key and is created once; a worker sends Pending payouts while Paymob Payouts is configured and retries failures (up to 5 attempts); a payee without a wallet number stays Pending until it adds one.
 
 ## 4. Order States
 `PendingPayment, Paid, ReadyForPickup, Assigned, Reassigned, PickedUp, Delivered, UnderReview, Failed, Refunded, Cancelled` (Figure 4.9.1; the ids are the arrow labels).
@@ -164,7 +165,7 @@ Numbers = graduation report FR numbers. `FR-xx.y` = backend part of report FR-xx
 - FR-17.2 The photo check decides the attempt (FR-27, BR-14); the order becomes Delivered when an attempt is Accepted or saved as NeedsReview.
 
 **FR-18 View earnings**
-- FR-18 View earnings (DeliveryShare of delivered orders, including payouts from restaurant funds) and settlements received.
+- FR-18 View earnings: every payout (pending, sent, failed) for my deliveries (BR-21).
 
 **FR-19 Reassign or fail undelivered orders**
 - FR-19 Run the timers in BR-07; Failed → BR-08.
@@ -180,7 +181,7 @@ Numbers = graduation report FR numbers. `FR-xx.y` = backend part of report FR-xx
 
 **FR-22 Monitor and manage**
 - FR-22.1 View all orders and donations with filters; view deliveries and photos.
-- FR-22.2 Record settlements to restaurants and providers; view amounts owed.
+- FR-22.2 View all payouts to restaurants and providers (pending, sent, failed) and retry a failed one (BR-21).
 - FR-22.3 Review flagged providers.
 - FR-22.4 Manage Areas (name AR/EN, lat/lng, active).
 
@@ -273,7 +274,7 @@ Numbers = graduation report FR numbers. `FR-xx.y` = backend part of report FR-xx
 32 tables, plural PascalCase without underscores (report Figures 4.4.1–4.4.8, Data Dictionary in Appendix A, plus the 3 chatbot tables):
 - Accounts and settings: Users, Restaurants, DeliveryProviders, RefreshTokens, EmailOtps, DeviceTokens, Notifications, FeeSettings, RecommendationSettings.
 - Orders and payments: Meals, Donations, Orders, OrderItems, Payments, Refunds.
-- Funds, delivery and reports: RestaurantDonations, RestaurantLedgerEntries, Settlements, Deliveries, HandoverProofs, Reports.
+- Funds, delivery and reports: RestaurantDonations, RestaurantLedgerEntries, Payouts, Deliveries, HandoverProofs, Reports.
 - AI and recommendations: Areas, ModelVersions, RecommendationRequests, RecommendationEvents, RestaurantDailyStats, Forecasts, DeliveryRiskAssessments, ProofChecks.
 - Donor chatbot: ChatSessions, ChatMessages, FaqEntries.
 

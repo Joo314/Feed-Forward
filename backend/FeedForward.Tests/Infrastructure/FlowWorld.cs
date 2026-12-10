@@ -23,9 +23,10 @@ public class FlowWorld
 
     public FakePaymentGateway Gateway { get; } = new();
     public FakeFileStorage Storage { get; } = new();
+    public FakePayoutGateway Payouts { get; } = new();
     public TestServices Services => _services;
 
-    public FlowServices Flow() => new(_services.NewContext(), Gateway, Storage);
+    public FlowServices Flow() => new(_services.NewContext(), Gateway, Storage, Payouts);
 
     public async Task<int> AdminAsync()
     {
@@ -133,6 +134,29 @@ public class FlowWorld
         if (!picked.Succeeded)
             throw new InvalidOperationException(picked.ErrorCode);
         return accepted.Data.Id;
+    }
+
+    // Picks up, uploads the photo (hidden, NeedsReview) and returns the proof id.
+    public async Task<int> DeliveredAsync(int providerUserId, int orderId)
+    {
+        var deliveryId = await PickedUpAsync(providerUserId, orderId);
+        var token = await Flow().Deliveries.IssueCaptureTokenAsync(providerUserId, deliveryId);
+        var uploaded = await Flow().Deliveries.UploadProofAsync(providerUserId, deliveryId,
+            new UploadProofRequest { CaptureToken = token.Data!.CaptureToken }, FakeFileStorage.Jpeg());
+        if (!uploaded.Succeeded)
+            throw new InvalidOperationException(uploaded.ErrorCode);
+        return uploaded.Data!.Id;
+    }
+
+    // Delivered and the photo approved by the admin (visible to the donor).
+    public async Task<int> ApprovedAsync(int providerUserId, int orderId)
+    {
+        var proofId = await DeliveredAsync(providerUserId, orderId);
+        var reviewed = await Flow().Proofs.ReviewAsync(await AdminAsync(), proofId,
+            new FeedForward.BLL.DTOs.Proofs.ReviewProofRequest { Status = ProofStatus.ApprovedByAdmin });
+        if (!reviewed.Succeeded)
+            throw new InvalidOperationException(reviewed.ErrorCode);
+        return proofId;
     }
 
     // Moves the order's StatusChangedAt (and its delivery times) back in time, to test timers and offer waves.

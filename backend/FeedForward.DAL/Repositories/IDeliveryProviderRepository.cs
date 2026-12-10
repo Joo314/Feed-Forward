@@ -8,4 +8,7 @@ public interface IDeliveryProviderRepository : IGenericRepository<DeliveryProvid
 
     // Providers that may get offers: approved, active, phone verified (BR-06).
     Task<List<DeliveryProvider>> GetEligibleAsync();
+
+    Task<PageData<DeliveryProvider>> GetFlaggedPageAsync(int page, int pageSize);
+    Task<DeliveryProvider?> GetWithUserAsync(int providerId);
 }

@@ -10,4 +10,7 @@ public interface IPaymentRepository : IGenericRepository<Payment>
     Task<Payment?> GetSucceededForOrderAsync(int orderId);
     Task<Refund?> GetRefundByKeyAsync(string idempotencyKey);
     void AddRefund(Refund refund);
+
+    Task<RestaurantDonation?> GetRestaurantDonationAsync(int restaurantDonationId);
+    void AddRestaurantDonation(RestaurantDonation donation);
 }

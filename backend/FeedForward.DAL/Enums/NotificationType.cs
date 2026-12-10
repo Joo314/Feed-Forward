@@ -14,5 +14,7 @@ public enum NotificationType
     PhotoNeedsReview,
     AccountApproved,
     AccountRejected,
-    ReportDecided
+    ReportDecided,
+    PayoutSent,
+    PayoutFailed
 }

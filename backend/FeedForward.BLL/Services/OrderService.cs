@@ -39,6 +39,8 @@ public class OrderService : IOrderService
     private readonly ISettingsRepository _settingsRepository;
     private readonly IHandoverProofRepository _proofRepository;
     private readonly IOfferService _offerService;
+    private readonly ILedgerRepository _ledgerRepository;
+    private readonly ILedgerService _ledgerService;
 
     public OrderService(
         IOrderRepository orderRepository,
@@ -46,7 +48,9 @@ public class OrderService : IOrderService
         IRestaurantRepository restaurantRepository,
         ISettingsRepository settingsRepository,
         IHandoverProofRepository proofRepository,
-        IOfferService offerService)
+        IOfferService offerService,
+        ILedgerRepository ledgerRepository,
+        ILedgerService ledgerService)
     {
         _orderRepository = orderRepository;
         _mealRepository = mealRepository;
@@ -54,6 +58,8 @@ public class OrderService : IOrderService
         _settingsRepository = settingsRepository;
         _proofRepository = proofRepository;
         _offerService = offerService;
+        _ledgerRepository = ledgerRepository;
+        _ledgerService = ledgerService;
     }
 
     // FR-10.1 / T0: re-check stock, 45-min lead and 15-min common window, price with the current fees (snapshot, BR-03),
@@ -142,6 +148,87 @@ public class OrderService : IOrderService
         var response = order.ToResponse();
         response.PaymentExpiresAt = now.AddMinutes(fees.PaymentTimeoutMin);
         return ServiceResult<OrderResponse>.Success(response);
+    }
+
+    // FR-34 / BR-18 / T22: meals the restaurant sends itself, from its meal credit or its own surplus. Starts Paid.
+    // No platform share and no gateway fee; the provider's DeliveryShare is paid from the delivery fund (BR-17, BR-21).
+    public async Task<ServiceResult<OrderResponse>> PlaceForRestaurantAsync(int userId, PlaceRestaurantOrderRequest request)
+    {
+        var restaurant = await _restaurantRepository.GetByUserIdAsync(userId);
+        if (restaurant == null || restaurant.ApprovalStatus != ApprovalStatus.Approved)
+            return ServiceResult<OrderResponse>.Forbidden(ErrorCodes.AccountNotApproved);
+
+        var now = DateTimeOffset.UtcNow;
+        var mealIds = request.Items.Select(i => i.MealId).ToList();
+        var meals = await _mealRepository.GetByIdsAsync(mealIds);
+        if (meals.Count != mealIds.Count || meals.Any(m => m.RestaurantId != restaurant.Id))
+            return ServiceResult<OrderResponse>.NotFound();
+
+        var lines = request.Items.Select(i => (Meal: meals.Single(m => m.Id == i.MealId), i.Quantity)).ToList();
+        if (lines.Any(l => l.Meal.Status is not (MealStatus.Available or MealStatus.SoldOut) || l.Meal.PickupUntil <= now))
+            return ServiceResult<OrderResponse>.Conflict(ErrorCodes.MealNotAvailable);
+        if (lines.Any(l => l.Quantity > l.Meal.QuantityAvailable))
+            return ServiceResult<OrderResponse>.Conflict(ErrorCodes.OutOfStock);
+
+        var recommendation = await _settingsRepository.GetCurrentRecommendationAsync(now);
+        var commonStart = lines.Max(l => l.Meal.PickupFrom);
+        var commonEnd = lines.Min(l => l.Meal.PickupUntil);
+        if ((commonEnd - commonStart).TotalMinutes < recommendation.MinOverlapMinutes)
+            return ServiceResult<OrderResponse>.Conflict(ErrorCodes.NoCommonPickupWindow);
+
+        var fees = await _settingsRepository.GetCurrentFeesAsync(now);
+        var mealsTotal = PricingCalculator.MealsTotal(lines.Select(l => (l.Meal.DiscountedPrice, l.Quantity)));
+        var price = PricingCalculator.Calculate(mealsTotal, fees.DeliveryPercent, 0m, 0m, 0m);
+        var source = request.Source!.Value;
+
+        if (source == OrderSource.RestaurantCredit)
+        {
+            var balances = await _ledgerRepository.GetBalancesAsync(restaurant.Id);
+            if (balances[LedgerAccount.MealCredit] < price.MealsTotal)
+                return ServiceResult<OrderResponse>.Conflict(ErrorCodes.InsufficientCredit);
+        }
+
+        var order = new Order
+        {
+            RestaurantId = restaurant.Id,
+            Restaurant = restaurant,
+            Source = source,
+            Status = OrderStatus.Paid,
+            MealsTotal = price.MealsTotal,
+            DeliveryPercent = fees.DeliveryPercent,
+            PlatformPercent = 0m,
+            GatewayPercent = 0m,
+            GatewayFixed = 0m,
+            DeliveryShare = price.DeliveryShare,
+            PlatformShare = 0m,
+            GatewayFee = 0m,
+            TotalAmount = price.MealsTotal + price.DeliveryShare,
+            AttemptCount = 0,
+            StatusChangedAt = now,
+            CreatedAt = now
+        };
+
+        foreach (var (meal, quantity) in lines)
+        {
+            order.OrderItems.Add(new OrderItem { MealId = meal.Id, Meal = meal, Quantity = quantity, UnitPrice = meal.DiscountedPrice });
+            meal.QuantityAvailable -= quantity;
+            if (meal.QuantityAvailable == 0)
+                meal.Status = MealStatus.SoldOut;
+        }
+
+        _orderRepository.Add(order);
+        if (source == OrderSource.RestaurantCredit)
+            _ledgerService.TakeCredit(order, now);
+        try
+        {
+            await _orderRepository.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return ServiceResult<OrderResponse>.Conflict(ErrorCodes.ConcurrencyConflict);
+        }
+
+        return ServiceResult<OrderResponse>.Success(order.ToResponse());
     }
 
     // FR-10.3 / T2: only an unpaid order of this donor; the meals go back on sale.

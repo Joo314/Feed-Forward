@@ -51,7 +51,8 @@ public class OrderRepository : GenericRepository<Order>, IOrderRepository
                     && (o.Deliveries.Any(d => d.Status == DeliveryStatus.Active && d.AssignedAt <= pickupDue) || o.OrderItems.Min(i => i.Meal.PickupUntil) <= now))
                 || (o.Status == OrderStatus.PickedUp
                     && o.Deliveries.Any(d => d.Status == DeliveryStatus.Active && d.PickedUpAt <= deliveryDue))
-                || (o.Status == OrderStatus.Failed && o.Source == OrderSource.DonorPurchase))
+                || (o.Status == OrderStatus.Failed && (o.Source == OrderSource.DonorPurchase
+                    || (o.Source == OrderSource.RestaurantCredit && !o.Deliveries.Any(d => d.PickedUpAt != null)))))
             .OrderBy(o => o.Id)
             .Select(o => o.Id)
             .ToListAsync();
@@ -68,4 +69,26 @@ public class OrderRepository : GenericRepository<Order>, IOrderRepository
             .OrderByDescending(o => o.CreatedAt).ThenByDescending(o => o.Id)
             .AsSplitQuery();
     }
+
+    public async Task<PageData<Order>> GetAdminPageAsync(OrderStatus? status, int? restaurantId, DateTimeOffset? from, DateTimeOffset? to, int page, int pageSize)
+    {
+        var query = _dbSet.AsQueryable();
+        if (restaurantId.HasValue)
+            query = query.Where(o => o.RestaurantId == restaurantId.Value);
+        if (from.HasValue)
+            query = query.Where(o => o.CreatedAt >= from.Value);
+        if (to.HasValue)
+            query = query.Where(o => o.CreatedAt < to.Value);
+        return await Listed(query, status).ToPageAsync(page, pageSize);
+    }
+
+    public async Task<Order?> GetAdminDetailsAsync(int orderId) =>
+        await _dbSet.AsNoTracking()
+            .Include(o => o.OrderItems).ThenInclude(i => i.Meal)
+            .Include(o => o.Restaurant).ThenInclude(r => r.User)
+            .Include(o => o.Donor)
+            .Include(o => o.Deliveries).ThenInclude(d => d.Provider).ThenInclude(p => p.User)
+            .Include(o => o.Deliveries).ThenInclude(d => d.HandoverProofs)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(o => o.Id == orderId);
 }

@@ -50,7 +50,12 @@ public class AuthorizationAttributeTests
     [InlineData(typeof(ProvidersController), nameof(UserRole.DeliveryProvider))]
     public void Profile_endpoints_need_their_own_role(Type controller, string role)
     {
+        // Every "me/..." action belongs to the profile's own role; the others (restaurant list, donate) are for donors.
         foreach (var action in controller.GetMethods().Where(m => m.GetCustomAttributes<HttpMethodAttribute>().Any()))
-            Assert.Equal(role, action.GetCustomAttribute<AuthorizeAttribute>()!.Roles);
+        {
+            var template = action.GetCustomAttribute<HttpMethodAttribute>()!.Template ?? string.Empty;
+            var expected = template.StartsWith("me") ? role : nameof(UserRole.Donor);
+            Assert.Equal(expected, action.GetCustomAttribute<AuthorizeAttribute>()!.Roles);
+        }
     }
 }

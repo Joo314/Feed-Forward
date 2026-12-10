@@ -26,7 +26,7 @@ public class AppDbContext : DbContext
     public DbSet<Refund> Refunds => Set<Refund>();
     public DbSet<RestaurantDonation> RestaurantDonations => Set<RestaurantDonation>();
     public DbSet<RestaurantLedgerEntry> RestaurantLedgerEntries => Set<RestaurantLedgerEntry>();
-    public DbSet<Settlement> Settlements => Set<Settlement>();
+    public DbSet<Payout> Payouts => Set<Payout>();
     public DbSet<Delivery> Deliveries => Set<Delivery>();
     public DbSet<HandoverProof> HandoverProofs => Set<HandoverProof>();
     public DbSet<Report> Reports => Set<Report>();

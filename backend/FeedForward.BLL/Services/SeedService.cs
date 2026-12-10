@@ -148,7 +148,7 @@ public class SeedService : ISeedService
             Email = email,
             Phone = phone,
             Role = UserRole.Admin,
-            IsPhoneVerified = true,
+            IsEmailVerified = true,
             IsActive = true,
             CreatedAt = now
         };

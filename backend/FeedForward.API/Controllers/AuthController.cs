@@ -30,10 +30,10 @@ public class AuthController : ApiControllerBase
     public async Task<IActionResult> ResendOtp(ResendOtpRequest request) =>
         NoContentOrFailure(await _authService.ResendOtpAsync(request));
 
-    [HttpPost("verify-phone")]
+    [HttpPost("verify-email")]
     [AllowAnonymous]
-    public async Task<IActionResult> VerifyPhone(VerifyPhoneRequest request) =>
-        NoContentOrFailure(await _authService.VerifyPhoneAsync(request));
+    public async Task<IActionResult> VerifyEmail(VerifyEmailRequest request) =>
+        NoContentOrFailure(await _authService.VerifyEmailAsync(request));
 
     [HttpPost("login")]
     [AllowAnonymous]

@@ -7,6 +7,6 @@ public class ForgotPasswordRequestValidator : AbstractValidator<ForgotPasswordRe
 {
     public ForgotPasswordRequestValidator()
     {
-        RuleFor(x => x.Phone).ValidPhone();
+        RuleFor(x => x.Email).ValidEmail();
     }
 }

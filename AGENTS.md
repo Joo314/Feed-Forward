@@ -7,13 +7,13 @@ Rules every coding session must follow. Source of truth: docs/SRS.md v1.3 (FR/BR
 - Packages allowed: EF Core (SqlServer, Tools), FluentValidation, JwtBearer, CloudinaryDotNet, MailKit, FirebaseAdmin, xUnit, Swashbuckle.AspNetCore (approved 2026-11-23). **No other package without the owner's approval.** No AutoMapper, no MediatR, no ASP.NET Identity, no SQLite.
 
 ## Cost rule
-- Every external service runs on a **free** plan only: Paymob **test mode** (test cards, no real money), Cloudinary free plan, SMS: dev = log only, later Firebase Phone Auth (free tier) · Gmail SMTP (dev) / Brevo free plan (notifications only, no OTP), Firebase Cloud Messaging, ngrok free or VS Dev Tunnels. Never add a paid service or a paid plan without the owner's approval.
+- Every external service runs on a **free** plan only: Paymob **test mode** (test cards, no real money), Cloudinary free plan, OTP by **email** through Gmail SMTP (free, App Password; owner decision 2026-12-10, no SMS) · Brevo free plan later for notifications, Firebase Cloud Messaging, ngrok free or VS Dev Tunnels. Never add a paid service or a paid plan without the owner's approval.
 
 ## Solution layout: N-tier (DAL → BLL → PL), no Clean Architecture
 ```
 FeedForward.sln
 ├─ FeedForward.DAL     Entities/ Enums/ Configurations/ (Fluent API) AppDbContext Migrations/
-│                      Repositories/ (IGenericRepository<T>, specific, PageData) External/ (Paymob, Cloudinary, Sms, Smtp, Fcm, Ai)
+│                      Repositories/ (IGenericRepository<T>, specific, PageData) External/ (Paymob, Cloudinary, Email (SMTP), Fcm, Ai)
 ├─ FeedForward.BLL     DTOs/ (requests, responses, Common: ServiceResult / PagedResult, Settings) Interfaces/ Services/ Validators/ (FluentValidation) Helpers/ Mapping/ (manual, static) Errors/ (ErrorCodes)
 ├─ FeedForward.API     Controllers/ Middleware/ (exception → ProblemDetails) Workers/ (OrderTimerWorker) Program.cs
 └─ FeedForward.Tests   one test class per service; SQL Server test DB "FeedForward_Test"
@@ -37,7 +37,7 @@ References: API → BLL → DAL. Controllers never touch DbContext or repositori
 ## API rules
 - Routes `/api/v1/<resource>`. Collections **plural** (`/orders/{id}`), single-instance resources **singular** (`/admin/settings`, `/health`, `/restaurants/me`), multi-word segments kebab-case.
 - JSON camelCase. Status codes: 200/201/204, 400 validation, 401, 403, 404 (also "not yours"), 409 state/concurrency/`TOTAL_CHANGED`, 429 rate limit.
-- Errors only as ProblemDetails with `code` + `traceId` from the global middleware, following the **joo-api-error-standard** skill. Exception details only in Development; production users get a short Arabic message picked by `code` in the UI. Never return stack traces or messages from external services (Paymob, Cloudinary, SMS, SMTP, FCM, AI).
+- Errors only as ProblemDetails with `code` + `traceId` from the global middleware, following the **joo-api-error-standard** skill. Exception details only in Development; production users get a short Arabic message picked by `code` in the UI. Never return stack traces or messages from external services (Paymob, Cloudinary, SMTP, FCM, AI).
 - Success = the object itself (no `data` wrapper). Paged lists return `{ items, page, pageSize, totalCount }`.
 - Authentication is JWT bearer (not cookie sessions): access token (15 min) in the response body, sent as `Authorization: Bearer`; the refresh token (7 days, rotated) only in an `httpOnly; Secure; SameSite=Strict` cookie (path `/api/v1/auth`).
 - Free-text fields accept Arabic / English only (validator rule, code `LANGUAGE_NOT_ALLOWED`); enums returned in English, the frontend translates.

@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace FeedForward.DAL.Configurations;
 
-public class PhoneOtpConfiguration : IEntityTypeConfiguration<PhoneOtp>
+public class EmailOtpConfiguration : IEntityTypeConfiguration<EmailOtp>
 {
-    public void Configure(EntityTypeBuilder<PhoneOtp> builder)
+    public void Configure(EntityTypeBuilder<EmailOtp> builder)
     {
-        builder.ToTable("PhoneOtps");
+        builder.ToTable("EmailOtps");
         builder.HasKey(x => x.Id);
         builder.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).IsRequired().OnDelete(DeleteBehavior.Cascade);
         builder.Property(x => x.Purpose).HasConversion<string>().HasMaxLength(30).IsRequired();

@@ -74,8 +74,8 @@ public class AuthServiceTests : IClassFixture<TestDatabase>
         var result = await _services.AuthService().RegisterAsync(request);
 
         Assert.True(result.Succeeded);
-        Assert.False(result.Data!.IsPhoneVerified);
-        Assert.Equal(1, _services.Sms.CountFor(request.Phone));
+        Assert.False(result.Data!.IsEmailVerified);
+        Assert.Equal(1, _services.Email.CountFor(request.Email));
         await using var context = _services.NewContext();
         var restaurant = await context.Restaurants.SingleAsync(r => r.UserId == result.Data.UserId);
         Assert.Equal(ApprovalStatus.Pending, restaurant.ApprovalStatus);
@@ -105,7 +105,7 @@ public class AuthServiceTests : IClassFixture<TestDatabase>
         var login = await _services.AuthService().LoginAsync(new LoginRequest { Login = request.Email, Password = TestData.Password });
 
         Assert.Equal(ServiceErrorType.Forbidden, login.ErrorType);
-        Assert.Equal(ErrorCodes.PhoneNotVerified, login.ErrorCode);
+        Assert.Equal(ErrorCodes.EmailNotVerified, login.ErrorCode);
     }
 
     [Fact]
@@ -239,17 +239,17 @@ public class AuthServiceTests : IClassFixture<TestDatabase>
     }
 
     [Fact]
-    public async Task ForgotAndResetPassword_BySms_RevokesTokens()
+    public async Task ForgotAndResetPassword_ByEmail_RevokesTokens()
     {
         var request = TestData.Donor();
         await _services.RegisterVerifiedAsync(request);
         var login = await _services.AuthService().LoginAsync(new LoginRequest { Login = request.Email, Password = TestData.Password });
 
-        Assert.True((await _services.AuthService().ForgotPasswordAsync(new ForgotPasswordRequest { Phone = request.Phone })).Succeeded);
+        Assert.True((await _services.AuthService().ForgotPasswordAsync(new ForgotPasswordRequest { Email = request.Email })).Succeeded);
         var reset = await _services.AuthService().ResetPasswordAsync(new ResetPasswordRequest
         {
-            Phone = request.Phone,
-            Code = _services.Sms.LastCodeFor(request.Phone),
+            Email = request.Email,
+            Code = _services.Email.LastCodeFor(request.Email),
             NewPassword = "reset1234"
         });
 
@@ -259,9 +259,9 @@ public class AuthServiceTests : IClassFixture<TestDatabase>
     }
 
     [Fact]
-    public async Task ForgotPassword_UnknownPhone_GivesSameAnswer()
+    public async Task ForgotPassword_UnknownEmail_GivesSameAnswer()
     {
-        var result = await _services.AuthService().ForgotPasswordAsync(new ForgotPasswordRequest { Phone = TestData.NewPhone() });
+        var result = await _services.AuthService().ForgotPasswordAsync(new ForgotPasswordRequest { Email = TestData.NewEmail() });
 
         Assert.True(result.Succeeded);
     }

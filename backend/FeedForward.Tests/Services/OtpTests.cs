@@ -14,17 +14,17 @@ public class OtpTests : IClassFixture<TestDatabase>
     public OtpTests(TestDatabase database) => _services = new TestServices(database);
 
     [Fact]
-    public async Task Verify_CorrectCode_SetsPhoneVerified()
+    public async Task Verify_CorrectCode_SetsEmailVerified()
     {
         var request = TestData.Donor();
         var registered = await _services.AuthService().RegisterAsync(request);
 
-        var verified = await _services.AuthService().VerifyPhoneAsync(new VerifyPhoneRequest { Phone = request.Phone, Code = _services.Sms.LastCodeFor(request.Phone) });
+        var verified = await _services.AuthService().VerifyEmailAsync(new VerifyEmailRequest { Email = request.Email, Code = _services.Email.LastCodeFor(request.Email) });
 
         Assert.True(verified.Succeeded);
         await using var context = _services.NewContext();
-        Assert.True((await context.Users.SingleAsync(u => u.Id == registered.Data!.UserId)).IsPhoneVerified);
-        Assert.True(await context.PhoneOtps.AnyAsync(o => o.UserId == registered.Data!.UserId && o.UsedAt != null));
+        Assert.True((await context.Users.SingleAsync(u => u.Id == registered.Data!.UserId)).IsEmailVerified);
+        Assert.True(await context.EmailOtps.AnyAsync(o => o.UserId == registered.Data!.UserId && o.UsedAt != null));
     }
 
     [Fact]
@@ -34,8 +34,8 @@ public class OtpTests : IClassFixture<TestDatabase>
         var registered = await _services.AuthService().RegisterAsync(request);
 
         await using var context = _services.NewContext();
-        var otp = await context.PhoneOtps.SingleAsync(o => o.UserId == registered.Data!.UserId);
-        Assert.NotEqual(_services.Sms.LastCodeFor(request.Phone), otp.CodeHash);
+        var otp = await context.EmailOtps.SingleAsync(o => o.UserId == registered.Data!.UserId);
+        Assert.NotEqual(_services.Email.LastCodeFor(request.Email), otp.CodeHash);
     }
 
     [Fact]
@@ -44,12 +44,12 @@ public class OtpTests : IClassFixture<TestDatabase>
         var request = TestData.Donor();
         await _services.AuthService().RegisterAsync(request);
 
-        var resend = await _services.AuthService().ResendOtpAsync(new ResendOtpRequest { Phone = request.Phone });
+        var resend = await _services.AuthService().ResendOtpAsync(new ResendOtpRequest { Email = request.Email });
 
         Assert.Equal(ServiceErrorType.TooManyRequests, resend.ErrorType);
         Assert.Equal(ErrorCodes.OtpResendTooSoon, resend.ErrorCode);
         Assert.NotNull(resend.RetryAfterSeconds);
-        Assert.Equal(1, _services.Sms.CountFor(request.Phone));
+        Assert.Equal(1, _services.Email.CountFor(request.Email));
     }
 
     [Fact]
@@ -57,24 +57,24 @@ public class OtpTests : IClassFixture<TestDatabase>
     {
         var request = TestData.Donor();
         var registered = await _services.AuthService().RegisterAsync(request);
-        var oldCode = _services.Sms.LastCodeFor(request.Phone);
+        var oldCode = _services.Email.LastCodeFor(request.Email);
         await MoveOtpsBackAsync(registered.Data!.UserId, TimeSpan.FromSeconds(61));
 
-        Assert.True((await _services.AuthService().ResendOtpAsync(new ResendOtpRequest { Phone = request.Phone })).Succeeded);
-        var newCode = _services.Sms.LastCodeFor(request.Phone);
+        Assert.True((await _services.AuthService().ResendOtpAsync(new ResendOtpRequest { Email = request.Email })).Succeeded);
+        var newCode = _services.Email.LastCodeFor(request.Email);
 
         if (oldCode != newCode)
         {
-            var withOld = await _services.AuthService().VerifyPhoneAsync(new VerifyPhoneRequest { Phone = request.Phone, Code = oldCode });
+            var withOld = await _services.AuthService().VerifyEmailAsync(new VerifyEmailRequest { Email = request.Email, Code = oldCode });
             Assert.False(withOld.Succeeded);
         }
 
         await using var context = _services.NewContext();
-        var otps = await context.PhoneOtps.Where(o => o.UserId == registered.Data.UserId).OrderBy(o => o.Id).ToListAsync();
+        var otps = await context.EmailOtps.Where(o => o.UserId == registered.Data.UserId).OrderBy(o => o.Id).ToListAsync();
         Assert.Equal(2, otps.Count);
         Assert.True(otps[0].ExpiresAt <= DateTimeOffset.UtcNow);
 
-        Assert.True((await _services.AuthService().VerifyPhoneAsync(new VerifyPhoneRequest { Phone = request.Phone, Code = newCode })).Succeeded);
+        Assert.True((await _services.AuthService().VerifyEmailAsync(new VerifyEmailRequest { Email = request.Email, Code = newCode })).Succeeded);
     }
 
     [Fact]
@@ -82,15 +82,15 @@ public class OtpTests : IClassFixture<TestDatabase>
     {
         var request = TestData.Donor();
         await _services.AuthService().RegisterAsync(request);
-        var correct = _services.Sms.LastCodeFor(request.Phone);
+        var correct = _services.Email.LastCodeFor(request.Email);
         var wrong = correct == "000000" ? "111111" : "000000";
 
         ServiceResult last = ServiceResult.Success();
         for (var i = 0; i < 5; i++)
-            last = await _services.AuthService().VerifyPhoneAsync(new VerifyPhoneRequest { Phone = request.Phone, Code = wrong });
+            last = await _services.AuthService().VerifyEmailAsync(new VerifyEmailRequest { Email = request.Email, Code = wrong });
 
         Assert.Equal(ErrorCodes.OtpTooManyAttempts, last.ErrorCode);
-        var withCorrect = await _services.AuthService().VerifyPhoneAsync(new VerifyPhoneRequest { Phone = request.Phone, Code = correct });
+        var withCorrect = await _services.AuthService().VerifyEmailAsync(new VerifyEmailRequest { Email = request.Email, Code = correct });
         Assert.Equal(ErrorCodes.OtpTooManyAttempts, withCorrect.ErrorCode);
     }
 
@@ -101,27 +101,27 @@ public class OtpTests : IClassFixture<TestDatabase>
         var registered = await _services.AuthService().RegisterAsync(request);
         await MoveOtpsBackAsync(registered.Data!.UserId, TimeSpan.FromMinutes(11));
 
-        var result = await _services.AuthService().VerifyPhoneAsync(new VerifyPhoneRequest { Phone = request.Phone, Code = _services.Sms.LastCodeFor(request.Phone) });
+        var result = await _services.AuthService().VerifyEmailAsync(new VerifyEmailRequest { Email = request.Email, Code = _services.Email.LastCodeFor(request.Email) });
 
         Assert.Equal(ErrorCodes.OtpExpired, result.ErrorCode);
     }
 
     [Fact]
-    public async Task Verify_AlreadyVerifiedPhone_IsConflict()
+    public async Task Verify_AlreadyVerifiedEmail_IsConflict()
     {
         var request = TestData.Donor();
         await _services.RegisterVerifiedAsync(request);
 
-        var again = await _services.AuthService().VerifyPhoneAsync(new VerifyPhoneRequest { Phone = request.Phone, Code = "123456" });
+        var again = await _services.AuthService().VerifyEmailAsync(new VerifyEmailRequest { Email = request.Email, Code = "123456" });
 
-        Assert.Equal(ErrorCodes.PhoneAlreadyVerified, again.ErrorCode);
+        Assert.Equal(ErrorCodes.EmailAlreadyVerified, again.ErrorCode);
     }
 
     // Moves the user's codes back in time (sent earlier, expiring earlier).
     private async Task MoveOtpsBackAsync(int userId, TimeSpan by)
     {
         await using var context = _services.NewContext();
-        foreach (var otp in await context.PhoneOtps.Where(o => o.UserId == userId).ToListAsync())
+        foreach (var otp in await context.EmailOtps.Where(o => o.UserId == userId).ToListAsync())
         {
             otp.CreatedAt -= by;
             otp.ExpiresAt -= by;

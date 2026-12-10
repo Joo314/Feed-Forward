@@ -5,23 +5,23 @@ using FeedForward.BLL.Helpers;
 using FeedForward.BLL.Interfaces;
 using FeedForward.DAL.Entities;
 using FeedForward.DAL.Enums;
-using FeedForward.DAL.External.Sms;
+using FeedForward.DAL.External.Email;
 using FeedForward.DAL.Repositories;
 
 namespace FeedForward.BLL.Services;
 
-// FR-01.2 / FR-01.4: 6-digit SMS codes, stored hashed, valid 10 minutes, max 5 wrong attempts,
+// FR-01.2 / FR-01.4: 6-digit email codes, stored hashed, valid 10 minutes, max 5 wrong attempts,
 // resend at most once per 60 s; a new code invalidates the older unused ones of the same purpose.
 public class OtpService : IOtpService
 {
-    private readonly IPhoneOtpRepository _otpRepository;
-    private readonly ISmsSender _smsSender;
+    private readonly IEmailOtpRepository _otpRepository;
+    private readonly IEmailSender _emailSender;
     private readonly AuthSettings _settings;
 
-    public OtpService(IPhoneOtpRepository otpRepository, ISmsSender smsSender, AuthSettings settings)
+    public OtpService(IEmailOtpRepository otpRepository, IEmailSender emailSender, AuthSettings settings)
     {
         _otpRepository = otpRepository;
-        _smsSender = smsSender;
+        _emailSender = emailSender;
         _settings = settings;
     }
 
@@ -45,7 +45,7 @@ public class OtpService : IOtpService
         }
 
         var code = SecretGenerator.NewOtpCode();
-        _otpRepository.Add(new PhoneOtp
+        _otpRepository.Add(new EmailOtp
         {
             UserId = user.Id,
             Purpose = purpose,
@@ -56,7 +56,9 @@ public class OtpService : IOtpService
         });
         await _otpRepository.SaveChangesAsync();
 
-        await _smsSender.SendAsync(user.Phone, $"كود Feed Forward: {code}. صالح لمدة {_settings.OtpMinutes} دقائق.");
+        var subject = purpose == OtpPurpose.ResetPassword ? "Feed Forward: كود تغيير كلمة المرور" : "Feed Forward: كود تأكيد الإيميل";
+        await _emailSender.SendAsync(user.Email, user.Name, subject,
+            $"كود Feed Forward: {code}\nصالح لمدة {_settings.OtpMinutes} دقائق. لو مش انت اللي طلبته تجاهل الرسالة دي.");
         return ServiceResult.Success();
     }
 

@@ -44,7 +44,7 @@ public class AuthService : IAuthService
     }
 
     // FR-01.1: one role per account; Restaurant / DeliveryProvider get a Pending profile (FR-02.1);
-    // Admin only with the secret registration code. The phone OTP is sent right after.
+    // Admin only with the secret registration code. The email OTP is sent right after.
     public async Task<ServiceResult<RegisterUserResponse>> RegisterAsync(RegisterUserRequest request)
     {
         var role = request.Role!.Value;
@@ -66,7 +66,7 @@ public class AuthService : IAuthService
             Email = email,
             Phone = phone,
             Role = role,
-            IsPhoneVerified = false,
+            IsEmailVerified = false,
             IsActive = true,
             CreatedAt = DateTimeOffset.UtcNow
         };
@@ -96,46 +96,46 @@ public class AuthService : IAuthService
         _userRepository.Add(user);
         await _userRepository.SaveChangesAsync();
 
-        // FR-01.2: login stays blocked until the phone is verified.
-        await _otpService.SendAsync(user, OtpPurpose.VerifyPhone);
+        // FR-01.2: login stays blocked until the email is verified.
+        await _otpService.SendAsync(user, OtpPurpose.VerifyEmail);
 
         return ServiceResult<RegisterUserResponse>.Success(new RegisterUserResponse
         {
             UserId = user.Id,
             Role = user.Role,
-            Phone = user.Phone,
-            IsPhoneVerified = user.IsPhoneVerified
+            Email = user.Email,
+            IsEmailVerified = user.IsEmailVerified
         });
     }
 
-    // Unknown or already verified phones get the same answer (no account discovery).
+    // Unknown or already verified emails get the same answer (no account discovery).
     public async Task<ServiceResult> ResendOtpAsync(ResendOtpRequest request)
     {
-        var user = await _userRepository.GetByPhoneAsync(request.Phone.Trim());
-        if (user == null || user.IsPhoneVerified)
+        var user = await _userRepository.GetByEmailAsync(NormalizeEmail(request.Email));
+        if (user == null || user.IsEmailVerified)
             return ServiceResult.Success();
 
-        return await _otpService.SendAsync(user, OtpPurpose.VerifyPhone);
+        return await _otpService.SendAsync(user, OtpPurpose.VerifyEmail);
     }
 
-    public async Task<ServiceResult> VerifyPhoneAsync(VerifyPhoneRequest request)
+    public async Task<ServiceResult> VerifyEmailAsync(VerifyEmailRequest request)
     {
-        var user = await _userRepository.GetByPhoneAsync(request.Phone.Trim());
+        var user = await _userRepository.GetByEmailAsync(NormalizeEmail(request.Email));
         if (user == null)
             return ServiceResult.Invalid(ErrorCodes.OtpInvalid);
-        if (user.IsPhoneVerified)
-            return ServiceResult.Conflict(ErrorCodes.PhoneAlreadyVerified);
+        if (user.IsEmailVerified)
+            return ServiceResult.Conflict(ErrorCodes.EmailAlreadyVerified);
 
-        var check = await _otpService.VerifyAsync(user, OtpPurpose.VerifyPhone, request.Code);
+        var check = await _otpService.VerifyAsync(user, OtpPurpose.VerifyEmail, request.Code);
         if (!check.Succeeded)
             return check;
 
-        user.IsPhoneVerified = true;
+        user.IsEmailVerified = true;
         await _userRepository.SaveChangesAsync();
         return ServiceResult.Success();
     }
 
-    // FR-01.3: email or phone + password. Refused when the phone is not verified or the account is inactive;
+    // FR-01.3: email or phone + password. Refused when the email is not verified or the account is inactive;
     // ApprovalStatus is not checked here (a Pending restaurant can log in).
     public async Task<ServiceResult<AuthResult>> LoginAsync(LoginRequest request)
     {
@@ -153,8 +153,8 @@ public class AuthService : IAuthService
         if (check == PasswordVerificationResult.SuccessRehashNeeded)
             user.PasswordHash = _passwordHasher.HashPassword(user, request.Password);
 
-        if (!user.IsPhoneVerified)
-            return ServiceResult<AuthResult>.Forbidden(ErrorCodes.PhoneNotVerified);
+        if (!user.IsEmailVerified)
+            return ServiceResult<AuthResult>.Forbidden(ErrorCodes.EmailNotVerified);
         if (!user.IsActive)
             return ServiceResult<AuthResult>.Forbidden(ErrorCodes.AccountInactive);
 
@@ -210,10 +210,10 @@ public class AuthService : IAuthService
         await _refreshTokenRepository.SaveChangesAsync();
     }
 
-    // FR-01.4: the reset code goes by SMS. Unknown phones get the same answer.
+    // FR-01.4: the reset code goes by email. Unknown emails get the same answer.
     public async Task<ServiceResult> ForgotPasswordAsync(ForgotPasswordRequest request)
     {
-        var user = await _userRepository.GetByPhoneAsync(request.Phone.Trim());
+        var user = await _userRepository.GetByEmailAsync(NormalizeEmail(request.Email));
         if (user == null || !user.IsActive)
             return ServiceResult.Success();
 
@@ -222,7 +222,7 @@ public class AuthService : IAuthService
 
     public async Task<ServiceResult> ResetPasswordAsync(ResetPasswordRequest request)
     {
-        var user = await _userRepository.GetByPhoneAsync(request.Phone.Trim());
+        var user = await _userRepository.GetByEmailAsync(NormalizeEmail(request.Email));
         if (user == null)
             return ServiceResult.Invalid(ErrorCodes.OtpInvalid);
 
@@ -231,8 +231,8 @@ public class AuthService : IAuthService
             return check;
 
         user.PasswordHash = _passwordHasher.HashPassword(user, request.NewPassword);
-        // The code reached this phone, so the phone is proven too.
-        user.IsPhoneVerified = true;
+        // The code reached this inbox, so the email is proven too.
+        user.IsEmailVerified = true;
         await RevokeAllAsync(user.Id, DateTimeOffset.UtcNow);
         await _userRepository.SaveChangesAsync();
         return ServiceResult.Success();

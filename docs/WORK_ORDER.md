@@ -35,7 +35,7 @@ Cross-cutting in every cycle: NFR-11 (clear status values and error codes), NFR-
   - DAL (dev only): synthetic test data: 30 restaurants with real Cairo/Giza locations, 100 meals (some after midnight), 20 donors, 10 providers, 200 orders in all states, 120 days of RestaurantDailyStats per restaurant, 2,000 delivery attempts with varied failure rates, a few multi-restaurant donations and donations to restaurants; one test account per role.
   - Test: seed runs once (idempotent).
 
-> **Auth cycle (F1–F4 + FR-01.5) — not started (the 2026-11-23 code was deleted on 2026-11-30). Decisions kept: OTP by SMS (verify phone, reset by phone; dev sender writes to the log); Tests project only when the owner asks.**
+> **Auth cycle (F1–F4 + FR-01.5) — not started (the 2026-11-23 code was deleted on 2026-11-30). Decisions kept: OTP by email since 2026-12-10 (verify email, reset by email; Gmail SMTP); Tests project only when the owner asks.**
 
 ### F1 Register — FR-01.1 · BR-12 · NFR-01, NFR-08 · needs: S1
 - **Cycle Add User (Register)**
@@ -45,15 +45,15 @@ Cross-cutting in every cycle: NFR-11 (clear status values and error codes), NFR-
   - Test: duplicate email or phone rejected · Admin without a valid code rejected (`ADMIN_CODE_INVALID`) · Restaurant / Provider profile created as Pending.
 
 ### F2 Phone verification — FR-01.2 · NFR-01 · needs: F1
-- **Cycle Add PhoneOtp (Send / Resend)**
-  - DAL: PhoneOtp repo query (latest unused by user + purpose); `ISmsSender` + `LogSmsSender` (dev: writes the SMS to the log).
+- **Cycle Add EmailOtp (Send / Resend)**
+  - DAL: EmailOtp repo query (latest unused by user + purpose); `IEmailSender` + `SmtpEmailSender` (Gmail SMTP).
   - BLL: `OtpService.SendAsync` (hash 6-digit code, 10 min, invalidate old, 60 s resend limit). Register calls it.
   - PL: `POST /auth/resend-otp`.
   - Test: old OTP invalidated · resend within 60 s rejected.
 - **Cycle Edit User (Verify phone)**
   - BLL: `VerifyPhoneRequest` + validator; `AuthService.VerifyPhoneAsync` (max 5 attempts, expiry).
-  - PL: `POST /auth/verify-phone`.
-  - Test: wrong code ×5 → invalid · expired → rejected · success sets IsPhoneVerified.
+  - PL: `POST /auth/verify-email`.
+  - Test: wrong code ×5 → invalid · expired → rejected · success sets IsEmailVerified.
 
 ### F3 Login & tokens — FR-01.3 · NFR-01, NFR-02 · needs: F2
 - **Cycle Login**
@@ -68,7 +68,7 @@ Cross-cutting in every cycle: NFR-11 (clear status values and error codes), NFR-
 
 ### F4 Reset password — FR-01.4 · BR-12 · needs: F2
 - **Cycle Forgot / Reset**
-  - BLL: `ForgotPasswordRequest`, `ResetPasswordRequest` + validators; reuse the SMS OTP with Purpose = ResetPassword; revoke refresh tokens on reset.
+  - BLL: `ForgotPasswordRequest`, `ResetPasswordRequest` + validators; reuse the email OTP with Purpose = ResetPassword; revoke refresh tokens on reset.
   - PL: `POST /auth/forgot-password`, `POST /auth/reset-password`.
   - Test: unknown phone returns the same 200 · reset revokes tokens.
 - **Cycle Change password (FR-01.5)** — PL `POST /auth/change-password` · Test: wrong current password rejected · all refresh tokens revoked.

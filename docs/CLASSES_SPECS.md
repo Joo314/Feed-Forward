@@ -15,7 +15,7 @@ Source: docs/SRS.md v1.3. Every entity here = one table in the report's ERD (sam
 - Times: `DateTimeOffset` in C#, `datetimeoffset` in SQL, set with `DateTimeOffset.UtcNow`; JSON ISO 8601 with offset. `date` → `DateOnly`.
 - Enums: stored as `nvarchar(30)` PascalCase strings (Fluent `HasConversion<string>()`); the Type column below names the C# enum. AI-contract UPPER_SNAKE / lower-case values are mapped only inside the AI clients.
 - Config: one `IEntityTypeConfiguration<T>` per entity (Fluent API only, no attributes on entities).
-- Delete: `Restrict` everywhere except owned children (OrderItems, RefreshTokens, PhoneOtps, DeviceTokens, ChatMessages → `Cascade`). Money and AI history tables are insert-only.
+- Delete: `Restrict` everywhere except owned children (OrderItems, RefreshTokens, EmailOtps, DeviceTokens, ChatMessages → `Cascade`). Money and AI history tables are insert-only.
 - `RowVersion` (`rowversion`) on **Meal** and **Order** for concurrency (NFR-07).
 - Validation = FluentValidation on request DTOs (NFR-08). "Validation" under an entity = rules for its DTOs.
 
@@ -35,7 +35,7 @@ Source: docs/SRS.md v1.3. Every entity here = one table in the report's ERD (sam
 | LedgerAccount | DeliveryFund, MealCredit, Advance | RestaurantLedgerEntry.Account |
 | ReportStatus | Pending, Confirmed, Rejected | Report.Status |
 | PayeeType | Restaurant, DeliveryProvider | Settlement.PayeeType |
-| OtpPurpose | VerifyPhone, ResetPassword | PhoneOtp.Purpose |
+| OtpPurpose | VerifyEmail, ResetPassword | EmailOtp.Purpose |
 | ModelType | Forecast, DeliveryRisk, ProofCheck, Ranking, Optimization, Chat | ModelVersion.ModelType |
 | ChatSessionStatus | Active, Closed | ChatSession.Status |
 | ChatSender | Donor, Assistant | ChatMessage.Sender |
@@ -63,15 +63,15 @@ Every account; one role per account.
 | Name | nvarchar(100) | Full name |
 | Email | nvarchar(150) | UQ; Login e-mail, unique; stored lower-case |
 | PasswordHash | nvarchar(255) | PasswordHasher<T> hash |
-| Phone | nvarchar(20) | UQ; Egyptian mobile, 11 digits starting 01; `^01[0-9]{9}$`; OTP by SMS, login by phone |
+| Phone | nvarchar(20) | UQ; Egyptian mobile, 11 digits starting 01; `^01[0-9]{9}$`; login by phone (not verified by a code) |
 | Role | UserRole | Donor, Restaurant, DeliveryProvider, Admin |
-| IsPhoneVerified | bit | Set after the OTP is confirmed; default false |
+| IsEmailVerified | bit | Set after the email OTP is confirmed; default false |
 | IsActive | bit | False when suspended by an administrator; default true |
 | CreatedAt | datetimeoffset | Registration time |
 
-Relations: 1–1 Restaurant (UserId, owns) · 1–1 DeliveryProvider (UserId, owns) · 1–n RefreshToken (UserId, holds) · 1–n PhoneOtp (UserId, verifies) · 1–n DeviceToken (UserId, registers) · 1–n Notification (UserId, receives) · 1–n FeeSetting (CreatedByAdminId, sets) · 1–n RecommendationSetting (CreatedByAdminId, sets) · 1–n Donation (DonorId, makes) · 1–n RestaurantDonation (DonorId, gives) · 1–n Order (DonorId, places) · 1–n Settlement (AdminId, records) · 1–n HandoverProof (ReviewedByAdminId, reviews) · 1–n Report (DonorId, files) · 1–n Report (ReviewedByAdminId, reviews) · 1–n RecommendationRequest (DonorId, asks).
+Relations: 1–1 Restaurant (UserId, owns) · 1–1 DeliveryProvider (UserId, owns) · 1–n RefreshToken (UserId, holds) · 1–n EmailOtp (UserId, verifies) · 1–n DeviceToken (UserId, registers) · 1–n Notification (UserId, receives) · 1–n FeeSetting (CreatedByAdminId, sets) · 1–n RecommendationSetting (CreatedByAdminId, sets) · 1–n Donation (DonorId, makes) · 1–n RestaurantDonation (DonorId, gives) · 1–n Order (DonorId, places) · 1–n Settlement (AdminId, records) · 1–n HandoverProof (ReviewedByAdminId, reviews) · 1–n Report (DonorId, files) · 1–n Report (ReviewedByAdminId, reviews) · 1–n RecommendationRequest (DonorId, asks).
 Validation: Register: Name 2-100 · Email valid, <= 150, unique · Password BR-12 · Phone `^01[0-9]{9}$`, unique · Role in UserRole; Role = Admin needs a valid admin registration code (`ADMIN_CODE_INVALID`) · Restaurant sends Name, Address, Latitude, Longitude · DeliveryProvider sends VehicleType and LocationConsent. Login: email or phone + password required.
-Rules: FR-01, FR-03 · one role per account: a donor or an administrator is a Users row with that Role (no Donors / Admins tables) · login refused if `!IsPhoneVerified` or `!IsActive` (ApprovalStatus is not checked at login) · ChangePassword revokes all refresh tokens (FR-01.5).
+Rules: FR-01, FR-03 · one role per account: a donor or an administrator is a Users row with that Role (no Donors / Admins tables) · login refused if `!IsEmailVerified` or `!IsActive` (ApprovalStatus is not checked at login) · ChangePassword revokes all refresh tokens (FR-01.5).
 
 ### Restaurant (table `Restaurants`)
 Restaurant profile of a user with Role = Restaurant.
@@ -122,8 +122,8 @@ Rotated refresh tokens (7 days), stored hashed.
 
 Rules: FR-01.3 · valid = `RevokedAt == null && ExpiresAt > now` · reuse of a revoked token revokes all tokens of that user.
 
-### PhoneOtp (table `PhoneOtps`)
-6-digit SMS codes for phone verification and password reset.
+### EmailOtp (table `EmailOtps`)
+6-digit email codes for email verification and password reset.
 
 | Property | Type | Rules |
 |---|---|---|
@@ -137,7 +137,7 @@ Rules: FR-01.3 · valid = `RevokedAt == null && ExpiresAt > now` · reuse of a r
 | CreatedAt | datetimeoffset | Send time |
 
 Validation: Code `^[0-9]{6}$`.
-Rules: FR-01.2, FR-01.4 · a new OTP invalidates older unused ones of the same Purpose · resend at most once per 60 s · sent through `ISmsSender` (dev: written to the log).
+Rules: FR-01.2, FR-01.4 · a new OTP invalidates older unused ones of the same Purpose · resend at most once per 60 s · sent through `IEmailSender` (Gmail SMTP; Development without SMTP settings: written to the log).
 
 ### DeviceToken (table `DeviceTokens`)
 Push notification tokens of a user's devices.
@@ -658,12 +658,12 @@ Rules: FR-35 · managed by the admin · only active entries are sent to the AI.
 ## 6. DAL — Repositories (no Unit of Work)
 - `IGenericRepository<T>`: `GetByIdAsync, GetAllAsync, Add, Update, Delete, SaveChangesAsync` (Add / Update / Delete only stage; SaveChangesAsync writes everything staged in the request). Paging: `PageData<T>` + `ToPageAsync`.
 - Specific: `IUserRepository` (GetByEmail, GetByPhone) · `IMealRepository` (GetAvailable, paged search) · `IOrderRepository` (GetWithDetails, GetDueForTimers) · `IDonationRepository` (GetWithChildren) · `IDeliveryRepository` (GetActiveByOrder) · `IHandoverProofRepository` (GetAttempts, GetNeedsReview) · `ILedgerRepository` (GetBalances, GetEntries) · `IFeeSettingRepository` (GetCurrent) · `IRecommendationSettingRepository` (GetCurrent) · `IRestaurantRepository` (GetRecentOrders7d) · `IAreaRepository` (GetActive) · `IModelVersionRepository` (GetActive(type)) · `IForecastRepository` (GetLatest(restaurant), RankBySurplus) · `IChatRepository` (GetSession, GetLastMessages(session, 10)) · `IFaqRepository` (GetActive).
-- No Unit of Work (owner decision 2026-12-09): all repositories share the scoped `AppDbContext`, so one `SaveChangesAsync()` is one transaction. Cycle 1 repositories: User, Restaurant, DeliveryProvider, RefreshToken, PhoneOtp, Seed, Health.
+- No Unit of Work (owner decision 2026-12-09): all repositories share the scoped `AppDbContext`, so one `SaveChangesAsync()` is one transaction. Cycle 1 repositories: User, Restaurant, DeliveryProvider, RefreshToken, EmailOtp, Seed, Health.
 
 ## 7. BLL — Services
 | Service | Uses | FRs |
 |---|---|---|
-| AuthService | `ISmsSender` | FR-01, FR-03 |
+| AuthService | `IEmailSender` (through OtpService) | FR-01, FR-03 |
 | AccountReviewService (admin) | | FR-02, FR-22.3 |
 | RestaurantService | | FR-04.1 |
 | DeliveryProviderService | | FR-04.2 |
@@ -690,7 +690,7 @@ Rules: FR-35 · managed by the admin · only active entries are sent to the AI.
 | NotificationService | `IEmailSender`, `IPushSender` | FR-20 |
 | OrderTimerWorker (BackgroundService, every 1 min) | `OrderService` | FR-19, BR-07 |
 
-External services (inside `FeedForward.DAL/External`): `IPaymentGateway`→PaymobGateway · `IFileStorage`→CloudinaryStorage · `ISmsSender`→LogSmsSender (dev) · `IEmailSender`→SmtpEmailSender · `IPushSender`→FcmPushSender.
+External services (inside `FeedForward.DAL/External`): `IPaymentGateway`→PaymobGateway · `IFileStorage`→CloudinaryStorage · `IEmailSender`→SmtpEmailSender (LogEmailSender in Development until SMTP is set) · `IPushSender`→FcmPushSender.
 
 AI clients (one per AI part, timeout 3 s except the photo check 5 s; fallback in SRS BR-19):
 | Interface → class | Endpoint | Fallback |

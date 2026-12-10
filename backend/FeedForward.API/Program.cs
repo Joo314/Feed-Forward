@@ -14,7 +14,7 @@ using FeedForward.BLL.Services;
 using FeedForward.BLL.Validators;
 using FeedForward.DAL;
 using FeedForward.DAL.Entities;
-using FeedForward.DAL.External.Sms;
+using FeedForward.DAL.External.Email;
 using FeedForward.DAL.Repositories;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -47,12 +47,19 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IRestaurantRepository, RestaurantRepository>();
 builder.Services.AddScoped<IDeliveryProviderRepository, DeliveryProviderRepository>();
 builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
-builder.Services.AddScoped<IPhoneOtpRepository, PhoneOtpRepository>();
+builder.Services.AddScoped<IEmailOtpRepository, EmailOtpRepository>();
 builder.Services.AddScoped<ISeedRepository, SeedRepository>();
 builder.Services.AddScoped<IHealthRepository, HealthRepository>();
 
-// ---------- External services (DAL/External). Dev SMS: written to the log only (cost rule). ----------
-builder.Services.AddScoped<ISmsSender, LogSmsSender>();
+// ---------- External services (DAL/External). OTP codes by email: Gmail SMTP (free). ----------
+var smtpSettings = config.GetSection("Smtp").Get<SmtpSettings>() ?? new SmtpSettings();
+builder.Services.AddSingleton(smtpSettings);
+if (smtpSettings.IsConfigured)
+    builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+else if (builder.Environment.IsDevelopment())
+    builder.Services.AddScoped<IEmailSender, LogEmailSender>();
+else
+    throw new InvalidOperationException("Smtp:Username and Smtp:Password are required outside Development.");
 
 // ---------- Business services (BLL) ----------
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
@@ -69,7 +76,7 @@ builder.Services.AddScoped<ISeedService, SeedService>();
 // ---------- Validators (FluentValidation, one per request DTO; run by ValidationFilter) ----------
 builder.Services.AddSingleton<IValidator<RegisterUserRequest>, RegisterUserRequestValidator>();
 builder.Services.AddSingleton<IValidator<ResendOtpRequest>, ResendOtpRequestValidator>();
-builder.Services.AddSingleton<IValidator<VerifyPhoneRequest>, VerifyPhoneRequestValidator>();
+builder.Services.AddSingleton<IValidator<VerifyEmailRequest>, VerifyEmailRequestValidator>();
 builder.Services.AddSingleton<IValidator<LoginRequest>, LoginRequestValidator>();
 builder.Services.AddSingleton<IValidator<ForgotPasswordRequest>, ForgotPasswordRequestValidator>();
 builder.Services.AddSingleton<IValidator<ResetPasswordRequest>, ResetPasswordRequestValidator>();

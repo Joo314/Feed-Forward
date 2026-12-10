@@ -31,8 +31,8 @@ public static class ErrorCodes
     public const string PhoneTaken = "PHONE_TAKEN";
     public const string AdminCodeInvalid = "ADMIN_CODE_INVALID";
     public const string InvalidCredentials = "INVALID_CREDENTIALS";
-    public const string PhoneNotVerified = "PHONE_NOT_VERIFIED";
-    public const string PhoneAlreadyVerified = "PHONE_ALREADY_VERIFIED";
+    public const string EmailNotVerified = "EMAIL_NOT_VERIFIED";
+    public const string EmailAlreadyVerified = "EMAIL_ALREADY_VERIFIED";
     public const string AccountInactive = "ACCOUNT_INACTIVE";
     public const string OtpInvalid = "OTP_INVALID";
     public const string OtpExpired = "OTP_EXPIRED";

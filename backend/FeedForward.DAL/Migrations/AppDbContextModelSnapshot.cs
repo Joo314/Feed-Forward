@@ -352,6 +352,46 @@ namespace FeedForward.DAL.Migrations
                     b.ToTable("Donations", (string)null);
                 });
 
+            modelBuilder.Entity("FeedForward.DAL.Entities.EmailOtp", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("EmailOtps", (string)null);
+                });
+
             modelBuilder.Entity("FeedForward.DAL.Entities.FaqEntry", b =>
                 {
                     b.Property<int>("Id")
@@ -915,46 +955,6 @@ namespace FeedForward.DAL.Migrations
                         {
                             t.HasCheckConstraint("CK_Payments_OneOwner", "(CASE WHEN [OrderId] IS NULL THEN 0 ELSE 1 END + CASE WHEN [DonationId] IS NULL THEN 0 ELSE 1 END + CASE WHEN [RestaurantDonationId] IS NULL THEN 0 ELSE 1 END) = 1");
                         });
-                });
-
-            modelBuilder.Entity("FeedForward.DAL.Entities.PhoneOtp", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("Attempts")
-                        .HasColumnType("int");
-
-                    b.Property<string>("CodeHash")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<DateTimeOffset>("ExpiresAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("Purpose")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<DateTimeOffset?>("UsedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("PhoneOtps", (string)null);
                 });
 
             modelBuilder.Entity("FeedForward.DAL.Entities.ProofCheck", b =>
@@ -1580,7 +1580,7 @@ namespace FeedForward.DAL.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("IsPhoneVerified")
+                    b.Property<bool>("IsEmailVerified")
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
@@ -1714,6 +1714,17 @@ namespace FeedForward.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("Donor");
+                });
+
+            modelBuilder.Entity("FeedForward.DAL.Entities.EmailOtp", b =>
+                {
+                    b.HasOne("FeedForward.DAL.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("FeedForward.DAL.Entities.FaqEntry", b =>
@@ -1868,17 +1879,6 @@ namespace FeedForward.DAL.Migrations
                     b.Navigation("Order");
 
                     b.Navigation("RestaurantDonation");
-                });
-
-            modelBuilder.Entity("FeedForward.DAL.Entities.PhoneOtp", b =>
-                {
-                    b.HasOne("FeedForward.DAL.Entities.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("FeedForward.DAL.Entities.ProofCheck", b =>

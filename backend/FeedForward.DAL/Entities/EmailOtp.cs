@@ -2,8 +2,8 @@ using FeedForward.DAL.Enums;
 
 namespace FeedForward.DAL.Entities;
 
-/// <summary>6-digit SMS codes for phone verification and password reset. Table: PhoneOtps.</summary>
-public class PhoneOtp
+/// <summary>6-digit email codes for email verification and password reset. Table: EmailOtps.</summary>
+public class EmailOtp
 {
     public int Id { get; set; }
     public int UserId { get; set; }

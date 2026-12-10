@@ -6,6 +6,6 @@ public class RegisterUserResponse
 {
     public int UserId { get; set; }
     public UserRole Role { get; set; }
-    public string Phone { get; set; } = string.Empty;
-    public bool IsPhoneVerified { get; set; }
+    public string Email { get; set; } = string.Empty;
+    public bool IsEmailVerified { get; set; }
 }

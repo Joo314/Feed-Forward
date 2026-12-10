@@ -13,6 +13,6 @@ public class DeliveryProviderRepository : GenericRepository<DeliveryProvider>, I
 
     public async Task<List<DeliveryProvider>> GetEligibleAsync() =>
         await _dbSet.AsNoTracking()
-            .Where(p => p.ApprovalStatus == ApprovalStatus.Approved && p.User.IsActive && p.User.IsPhoneVerified)
+            .Where(p => p.ApprovalStatus == ApprovalStatus.Approved && p.User.IsActive && p.User.IsEmailVerified)
             .ToListAsync();
 }

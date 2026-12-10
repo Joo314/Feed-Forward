@@ -60,6 +60,8 @@ dotnet user-secrets set "AdminRegistration:Code" "<secret code an admin types to
 dotnet user-secrets set "SeedAdmin:Email" "admin@feedforward.local"
 dotnet user-secrets set "SeedAdmin:Phone" "01000000000"
 dotnet user-secrets set "SeedAdmin:Password" "<at least 8 characters with a letter and a digit>"
+dotnet user-secrets set "Smtp:Username" "<your Gmail address>"
+dotnet user-secrets set "Smtp:Password" "<Gmail App Password, 16 letters>"
 cd ..
 ```
 
@@ -69,7 +71,7 @@ Create or update the database (`FeedForwardDb` on `(localdb)\MSSQLLocalDB`, conn
 dotnet ef database update --project FeedForward.DAL --startup-project FeedForward.API
 ```
 
-Run the API and open Swagger at `http://localhost:5031/swagger`. On start the seed adds the first admin, the fee and recommendation settings, the areas and the rule-based model versions (only what is missing). In development the phone OTP is written to the console log instead of being sent by SMS.
+Run the API and open Swagger at `http://localhost:5031/swagger`. On start the seed adds the first admin, the fee and recommendation settings, the areas and the rule-based model versions (only what is missing). Verification and reset codes are sent by email through Gmail SMTP (set `Smtp:Username` and `Smtp:Password` in User Secrets); in Development, until they are set, the email is written to the console log.
 
 ```powershell
 dotnet run --project FeedForward.API --launch-profile http

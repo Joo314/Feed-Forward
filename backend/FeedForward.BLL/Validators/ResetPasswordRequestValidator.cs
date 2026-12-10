@@ -7,7 +7,7 @@ public class ResetPasswordRequestValidator : AbstractValidator<ResetPasswordRequ
 {
     public ResetPasswordRequestValidator()
     {
-        RuleFor(x => x.Phone).ValidPhone();
+        RuleFor(x => x.Email).ValidEmail();
         RuleFor(x => x.Code).ValidOtp();
         RuleFor(x => x.NewPassword).ValidPassword();
     }

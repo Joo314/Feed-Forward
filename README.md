@@ -2,7 +2,7 @@
 
 Feed Forward turns restaurant surplus into donated meals. A donor pays a discounted price for surplus meals, a delivery provider hands them to people in need near the restaurant, and a photo of the handover (hands only) proves the donation arrived.
 
-This repository holds the **backend API** (ASP.NET Core, .NET 8, SQL Server), the project documents, and the UI design boards. The web app is React; the AI service (Python / FastAPI) is called only by the API.
+This repository holds the **backend API** (ASP.NET Core, .NET 8, SQL Server). Project documents and UI design boards are kept outside the repository. The web app is React; the AI service (Python / FastAPI) is called only by the API.
 
 ## Roles
 - **Donor**: picks meals within a budget (AI recommendations), pays, tracks the order, sees the handover photo.
@@ -100,12 +100,7 @@ dotnet test FeedForward.Tests
 ```
 
 ## Documents
-- [`docs/SRS.md`](docs/SRS.md): requirements (FR / BR / NFR)
-- [`docs/CLASSES_SPECS.md`](docs/CLASSES_SPECS.md): the 32 entities, types and validation
-- [`docs/WORK_ORDER.md`](docs/WORK_ORDER.md): order of work, cycle by cycle
-- [`docs/STATE.md`](docs/STATE.md): where the project is now
 - [`AGENTS.md`](AGENTS.md): coding rules for every contributor
-- [`ui/`](ui): logo, design boards and screens
 
 ## Contributing
 1. Pull the latest `main` and create a branch: `git checkout -b feature/<short-name>`.

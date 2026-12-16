@@ -142,6 +142,7 @@ builder.Services.AddHostedService<PayoutWorker>();
 
 // ---------- Validators (FluentValidation, one per request DTO; run by ValidationFilter) ----------
 builder.Services.AddSingleton<IValidator<RegisterUserRequest>, RegisterUserRequestValidator>();
+builder.Services.AddSingleton<IValidator<SettlePayeeRequest>, SettlePayeeRequestValidator>();
 builder.Services.AddSingleton<IValidator<ResendOtpRequest>, ResendOtpRequestValidator>();
 builder.Services.AddSingleton<IValidator<VerifyEmailRequest>, VerifyEmailRequestValidator>();
 builder.Services.AddSingleton<IValidator<LoginRequest>, LoginRequestValidator>();

@@ -14,5 +14,8 @@ public class OfferedOrderResponse
     public List<PickupItemResponse> Items { get; set; } = new();
     public DateTimeOffset PickupUntil { get; set; }
     public decimal DeliveryShare { get; set; }
+    // Delivery by distance: the points the provider earns and the road km to the drop-off area (null = no area).
+    public int DeliveryPoints { get; set; }
+    public decimal? DistanceKm { get; set; }
     public DateTimeOffset OfferedSince { get; set; }
 }

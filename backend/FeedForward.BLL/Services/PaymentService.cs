@@ -24,6 +24,7 @@ public class PaymentService : IPaymentService
     private readonly IOrderService _orderService;
     private readonly INotificationService _notificationService;
     private readonly ILedgerService _ledgerService;
+    private readonly IPayoutService _payoutService;
     private readonly IPaymentGateway _gateway;
     private readonly ILogger<PaymentService> _logger;
 
@@ -34,6 +35,7 @@ public class PaymentService : IPaymentService
         IOrderService orderService,
         INotificationService notificationService,
         ILedgerService ledgerService,
+        IPayoutService payoutService,
         IPaymentGateway gateway,
         ILogger<PaymentService> logger)
     {
@@ -43,6 +45,7 @@ public class PaymentService : IPaymentService
         _orderService = orderService;
         _notificationService = notificationService;
         _ledgerService = ledgerService;
+        _payoutService = payoutService;
         _gateway = gateway;
         _logger = logger;
     }
@@ -151,6 +154,8 @@ public class PaymentService : IPaymentService
         if (order.Status == OrderStatus.PendingPayment)
         {
             _orderService.ChangeStatus(order, OrderStatus.Paid, now);
+            // The restaurant's meal money is held for it now and becomes payable at pickup (BR-21).
+            await _payoutService.HoldRestaurantPayoutAsync(order, now);
             if (order.DonorId.HasValue)
                 _notificationService.Add(order.DonorId.Value, NotificationType.OrderPaid, order.Id);
             _notificationService.Add(order.Restaurant.UserId, NotificationType.OrderPaid, order.Id);
@@ -196,6 +201,8 @@ public class PaymentService : IPaymentService
         if (!await RefundAsync(payment, order, order.TotalAmount, $"refund-order-{order.Id}", "Order failed (BR-08)"))
             return ServiceResult.Unavailable();
 
+        // Failed before pickup: the restaurant's held money goes back to the donor with the refund.
+        await _payoutService.CancelHeldRestaurantPayoutAsync(order.Id);
         _orderService.ChangeStatus(order, OrderStatus.Refunded, DateTimeOffset.UtcNow);
         if (order.DonorId.HasValue)
             _notificationService.Add(order.DonorId.Value, NotificationType.OrderRefunded, order.Id);

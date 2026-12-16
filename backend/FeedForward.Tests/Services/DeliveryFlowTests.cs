@@ -44,14 +44,22 @@ public class DeliveryFlowTests : IClassFixture<TestDatabase>
     }
 
     [Fact]
-    public async Task OtherProvider_CannotTouchMyDelivery()
+    public async Task OtherRestaurant_CannotConfirmMyHandover()
     {
-        var mine = await _world.ProviderUserAsync();
-        var other = await _world.ProviderUserAsync();
+        var provider = await _world.ProviderUserAsync();
+        var otherRestaurant = await _world.RestaurantUserAsync();
         var (_, _, orderId) = await _world.ReadyOrderAsync();
-        var accepted = await _world.Flow().Deliveries.AcceptAsync(mine, orderId, new AcceptOrderRequest());
+        await _world.Flow().Deliveries.AcceptAsync(provider, orderId, new AcceptOrderRequest());
 
-        Assert.Equal(ErrorCodes.NotFound, (await _world.Flow().Deliveries.PickUpAsync(other, accepted.Data!.Id)).ErrorCode);
+        Assert.Equal(ErrorCodes.NotFound, (await _world.Flow().Deliveries.ConfirmHandoverAsync(otherRestaurant, orderId)).ErrorCode);
+    }
+
+    [Fact]
+    public async Task Handover_BeforeAProviderAccepts_IsRefused()
+    {
+        var (_, restaurant, orderId) = await _world.ReadyOrderAsync();
+
+        Assert.Equal(ErrorCodes.InvalidState, (await _world.Flow().Deliveries.ConfirmHandoverAsync(restaurant, orderId)).ErrorCode);
     }
 
     [Fact]

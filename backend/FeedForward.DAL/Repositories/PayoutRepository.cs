@@ -16,13 +16,49 @@ public class PayoutRepository : GenericRepository<Payout>, IPayoutRepository
             .Include(p => p.Order)
             .Include(p => p.Restaurant).ThenInclude(r => r!.User)
             .Include(p => p.Provider).ThenInclude(d => d!.User)
-            .Where(p => p.Status == PayoutStatus.Pending && p.DueAt <= now)
+            .Where(p => p.Status == PayoutStatus.Pending && p.DueAt <= now && p.Amount > 0)
             .OrderBy(p => p.DueAt).ThenBy(p => p.Id)
             .Take(take)
             .ToListAsync();
 
     public async Task<Payout?> GetPendingProviderPayoutAsync(int deliveryId) =>
         await _dbSet.FirstOrDefaultAsync(p => p.DeliveryId == deliveryId && p.PayeeType == PayeeType.DeliveryProvider && p.Status == PayoutStatus.Pending);
+
+    public async Task<Payout?> GetByKeyAsync(string idempotencyKey) =>
+        _dbSet.Local.FirstOrDefault(p => p.IdempotencyKey == idempotencyKey)
+        ?? await _dbSet.FirstOrDefaultAsync(p => p.IdempotencyKey == idempotencyKey);
+
+    public async Task<Payout?> GetRestaurantPayoutAsync(int orderId) =>
+        _dbSet.Local.FirstOrDefault(p => p.OrderId == orderId && p.PayeeType == PayeeType.Restaurant)
+        ?? await _dbSet.FirstOrDefaultAsync(p => p.OrderId == orderId && p.PayeeType == PayeeType.Restaurant);
+
+    public async Task<List<Payout>> GetDueForPayeeAsync(PayeeType payeeType, int payeeId, DateTimeOffset now) =>
+        await _dbSet
+            .Where(p => p.Status == PayoutStatus.Pending && p.DueAt <= now && p.PayeeType == payeeType
+                        && (payeeType == PayeeType.Restaurant ? p.RestaurantId == payeeId : p.ProviderId == payeeId)
+                        && !(p.PayeeType == PayeeType.DeliveryProvider && p.Order.Status == OrderStatus.UnderReview))
+            .OrderBy(p => p.DueAt).ThenBy(p => p.Id)
+            .ToListAsync();
+
+    public async Task<List<PayeeBalance>> GetDueBalancesAsync(DateTimeOffset now) =>
+        await _dbSet.AsNoTracking()
+            .Where(p => p.Status == PayoutStatus.Pending && p.DueAt <= now
+                        && !(p.PayeeType == PayeeType.DeliveryProvider && p.Order.Status == OrderStatus.UnderReview))
+            .GroupBy(p => new { p.PayeeType, p.RestaurantId, p.ProviderId })
+            .Select(g => new PayeeBalance
+            {
+                PayeeType = g.Key.PayeeType,
+                RestaurantId = g.Key.RestaurantId,
+                ProviderId = g.Key.ProviderId,
+                Amount = g.Sum(p => p.Amount),
+                Points = g.Sum(p => p.Points ?? 0),
+                Count = g.Count()
+            })
+            .OrderByDescending(b => b.Amount)
+            .ToListAsync();
+
+    public async Task<int> GetPointsAsync(int providerId, PayoutStatus status) =>
+        await _dbSet.Where(p => p.Status == status && p.ProviderId == providerId).SumAsync(p => (int?)p.Points) ?? 0;
 
     public async Task<PageData<Payout>> GetPageAsync(PayeeType? payeeType, int? restaurantId, int? providerId, PayoutStatus? status, int page, int pageSize)
     {

@@ -25,6 +25,7 @@ public class OrderTimerService : IOrderTimerService
     private readonly IOrderService _orderService;
     private readonly IOfferService _offerService;
     private readonly IPaymentService _paymentService;
+    private readonly IPayoutService _payoutService;
     private readonly INotificationService _notificationService;
     private readonly ILogger<OrderTimerService> _logger;
 
@@ -36,6 +37,7 @@ public class OrderTimerService : IOrderTimerService
         IOrderService orderService,
         IOfferService offerService,
         IPaymentService paymentService,
+        IPayoutService payoutService,
         INotificationService notificationService,
         ILogger<OrderTimerService> logger)
     {
@@ -46,6 +48,7 @@ public class OrderTimerService : IOrderTimerService
         _orderService = orderService;
         _offerService = offerService;
         _paymentService = paymentService;
+        _payoutService = payoutService;
         _notificationService = notificationService;
         _logger = logger;
     }
@@ -118,6 +121,8 @@ public class OrderTimerService : IOrderTimerService
                     provider.IsFlagged = true;
                     provider.FlagReason = $"Order {order.Id} not delivered within {settings.DeliveryTimeoutMin} minutes";
                 }
+                // Owner decision 2026-12-16: the provider took the meals; minus the order's points, no refund.
+                await _payoutService.AddProviderPenaltyAsync(order, activeDelivery, now);
                 return await FailAsync(order, now);
 
             case OrderStatus.Failed when order.Source != OrderSource.RestaurantSurplus:

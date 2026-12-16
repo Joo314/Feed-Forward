@@ -28,4 +28,10 @@ public class AdminProofsController : ApiControllerBase
     [ProducesResponseType(typeof(AdminProofResponse), StatusCodes.Status200OK)]
     public async Task<IActionResult> Review(int proofId, ReviewProofRequest request) =>
         OkOrFailure(await _proofReviewService.ReviewAsync(CurrentUserId, proofId, request));
+
+    // Appeal: the provider showed the rejected photo was genuine; its debt is cancelled and it earns the delivery.
+    [HttpPost("{proofId:int}/overturn")]
+    [ProducesResponseType(typeof(AdminProofResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> Overturn(int proofId) =>
+        OkOrFailure(await _proofReviewService.OverturnRejectionAsync(CurrentUserId, proofId));
 }

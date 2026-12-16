@@ -72,5 +72,7 @@ public static class ErrorCodes
     public const string ReportAlreadyExists = "REPORT_ALREADY_EXISTS";
     public const string AmountTooSmall = "AMOUNT_TOO_SMALL";
     public const string InsufficientCredit = "INSUFFICIENT_CREDIT";
+    public const string AreaNotAvailable = "AREA_NOT_AVAILABLE";
+    public const string ProviderHasDebt = "PROVIDER_HAS_DEBT";
     public const string WeightsMustSumToOne = "WEIGHTS_MUST_SUM_TO_ONE";
 }

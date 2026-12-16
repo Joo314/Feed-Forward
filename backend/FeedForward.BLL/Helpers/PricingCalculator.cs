@@ -15,6 +15,19 @@ public static class PricingCalculator
             throw new ArgumentOutOfRangeException(nameof(gatewayPercent));
 
         var deliveryShare = Math.Round(mealsTotal * deliveryPercent / 100m, 2, MidpointRounding.AwayFromZero);
+        return CalculateWithDeliveryShare(mealsTotal, deliveryShare, platformPercent, gatewayPercent, gatewayFixed);
+    }
+
+    // Same as Calculate, with the delivery share given as an amount (delivery by distance: points × point value).
+    public static PriceBreakdown CalculateWithDeliveryShare(decimal mealsTotal, decimal deliveryShare, decimal platformPercent, decimal gatewayPercent, decimal gatewayFixed)
+    {
+        if (mealsTotal < 0)
+            throw new ArgumentOutOfRangeException(nameof(mealsTotal));
+        if (deliveryShare < 0)
+            throw new ArgumentOutOfRangeException(nameof(deliveryShare));
+        if (gatewayPercent < 0 || gatewayPercent >= 100)
+            throw new ArgumentOutOfRangeException(nameof(gatewayPercent));
+
         var platformShare = Math.Round(mealsTotal * platformPercent / 100m, 2, MidpointRounding.AwayFromZero);
         var subtotal = mealsTotal + deliveryShare + platformShare;
 

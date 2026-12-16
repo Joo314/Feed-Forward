@@ -2,7 +2,9 @@ using FeedForward.DAL.Enums;
 
 namespace FeedForward.DAL.Entities;
 
-/// <summary>Automatic transfer to a restaurant or provider wallet through Paymob Payouts (BR-21). Table: Payouts.</summary>
+/// <summary>Money owed to a restaurant or provider (BR-21). OnHold = paid by the donor but not yet earned (restaurant
+/// until pickup); Pending = earned, waiting for transfer (Paymob Payouts, or the admin by hand with a transfer reference).
+/// Table: Payouts.</summary>
 public class Payout
 {
     public int Id { get; set; }
@@ -12,6 +14,8 @@ public class Payout
     public int OrderId { get; set; }
     public int? DeliveryId { get; set; }
     public decimal Amount { get; set; }
+    // Provider payouts: the delivery points earned (Amount = Points × the order's PointValue). Null for restaurants.
+    public int? Points { get; set; }
     public PayoutStatus Status { get; set; }
     public string IdempotencyKey { get; set; } = string.Empty;
     public string? WalletNumber { get; set; }

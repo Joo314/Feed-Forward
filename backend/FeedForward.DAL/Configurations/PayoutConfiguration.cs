@@ -12,7 +12,7 @@ public class PayoutConfiguration : IEntityTypeConfiguration<Payout>
         {
             t.HasCheckConstraint("CK_Payouts_PayeeMatchesType",
                 "([PayeeType] = 'Restaurant' AND [RestaurantId] IS NOT NULL AND [ProviderId] IS NULL) OR ([PayeeType] = 'DeliveryProvider' AND [ProviderId] IS NOT NULL AND [RestaurantId] IS NULL)");
-            t.HasCheckConstraint("CK_Payouts_AmountPositive", "[Amount] > 0");
+            t.HasCheckConstraint("CK_Payouts_AmountNotZero", "[Amount] <> 0");
         });
         builder.HasKey(x => x.Id);
         builder.Property(x => x.PayeeType).HasConversion<string>().HasMaxLength(30).IsRequired();

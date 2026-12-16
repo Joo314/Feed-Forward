@@ -5,5 +5,6 @@ public enum PayoutStatus
     Pending,
     Sent,
     Failed,
-    Cancelled
+    Cancelled,
+    OnHold
 }

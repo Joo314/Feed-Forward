@@ -16,10 +16,6 @@ public class DeliveriesController : ApiControllerBase
 
     public DeliveriesController(IDeliveryService deliveryService) => _deliveryService = deliveryService;
 
-    [HttpPost("{deliveryId:int}/pickup")]
-    [ProducesResponseType(typeof(DeliveryResponse), StatusCodes.Status200OK)]
-    public async Task<IActionResult> PickUp(int deliveryId) => OkOrFailure(await _deliveryService.PickUpAsync(CurrentUserId, deliveryId));
-
     // BR-11: one-time token for the in-app camera.
     [HttpPost("{deliveryId:int}/capture-token")]
     [ProducesResponseType(typeof(CaptureTokenResponse), StatusCodes.Status200OK)]

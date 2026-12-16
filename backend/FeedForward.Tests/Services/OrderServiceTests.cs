@@ -1,3 +1,4 @@
+using FeedForward.BLL.DTOs.Admin;
 using FeedForward.BLL.DTOs.Orders;
 using FeedForward.BLL.Errors;
 using FeedForward.BLL.Helpers;
@@ -23,7 +24,9 @@ public class OrderServiceTests : IClassFixture<TestDatabase>
 
         Assert.Equal(OrderStatus.PendingPayment, order.Status);
         Assert.Equal(400m, order.Breakdown.MealsTotal);
-        Assert.Equal(459.65m, order.Breakdown.TotalAmount);
+        // No drop-off area → the minimum 20 points (1 point = 1 EGP).
+        Assert.Equal(20m, order.Breakdown.DeliveryShare);
+        Assert.Equal(PricingCalculator.CalculateWithDeliveryShare(400m, 20m, 1, 2.75m, 3).TotalAmount, order.Breakdown.TotalAmount);
         Assert.NotNull(order.PaymentExpiresAt);
 
         var saved = await _world.LoadOrderAsync(order.Id);
@@ -57,7 +60,7 @@ public class OrderServiceTests : IClassFixture<TestDatabase>
 
         Assert.Equal(ErrorCodes.TotalChanged, result.ErrorCode);
         var breakdown = Assert.IsType<PriceBreakdownResponse>(result.Extensions!["newBreakdown"]);
-        Assert.Equal(PricingCalculator.Calculate(100m, 10, 1, 2.75m, 3).TotalAmount, breakdown.TotalAmount);
+        Assert.Equal(PricingCalculator.CalculateWithDeliveryShare(100m, 20m, 1, 2.75m, 3).TotalAmount, breakdown.TotalAmount);
         Assert.Equal(5, (await _world.LoadMealQuantityAsync(meal.Id)));
     }
 
@@ -129,5 +132,43 @@ public class OrderServiceTests : IClassFixture<TestDatabase>
         var result = await _world.Flow().Orders.MarkReadyAsync(restaurant, order.Id);
 
         Assert.Equal(ErrorCodes.InvalidState, result.ErrorCode);
+    }
+
+    [Fact]
+    public async Task Place_WithAnArea_PricesTheDeliveryByRoadDistance()
+    {
+        var meal = await _world.MealAsync(await _world.RestaurantUserAsync(), price: 100m);
+        var area = await _world.Flow().Monitoring.AddAreaAsync(new AreaRequest { NameAr = "منطقة", NameEn = "Area", Latitude = 30.00m, Longitude = 31.25m });
+
+        var quote = await _world.Flow().Orders.QuoteDeliveryAsync(meal.RestaurantId, area.Id);
+        var result = await _world.Flow().Orders.PlaceAsync(await _world.DonorAsync(), new PlaceOrderRequest
+        {
+            RestaurantId = meal.RestaurantId, AreaId = area.Id, Items = { new OrderItemRequest { MealId = meal.Id, Quantity = 1 } }
+        });
+
+        // Restaurant (29.96, 31.25) → area (30.00, 31.25): 5.78 road km → 15 + 29 = 44 points = 44 EGP.
+        Assert.Equal(5.78m, quote.Data!.DistanceKm);
+        Assert.Equal(44, quote.Data.DeliveryPoints);
+        Assert.Equal(44m, quote.Data.DeliveryFee);
+        Assert.Equal(44m, result.Data!.Breakdown.DeliveryShare);
+        Assert.Equal(44, result.Data.Breakdown.DeliveryPoints);
+        var saved = await _world.LoadOrderAsync(result.Data.Id);
+        Assert.Equal(area.Id, saved.DropoffAreaId);
+        Assert.Equal(44, saved.DeliveryPoints);
+        Assert.Equal(1m, saved.PointValue);
+    }
+
+    [Fact]
+    public async Task Place_WithAnUnknownArea_IsRefused_AndReservesNothing()
+    {
+        var meal = await _world.MealAsync(await _world.RestaurantUserAsync());
+
+        var result = await _world.Flow().Orders.PlaceAsync(await _world.DonorAsync(), new PlaceOrderRequest
+        {
+            RestaurantId = meal.RestaurantId, AreaId = int.MaxValue, Items = { new OrderItemRequest { MealId = meal.Id, Quantity = 1 } }
+        });
+
+        Assert.Equal(ErrorCodes.AreaNotAvailable, result.ErrorCode);
+        Assert.Equal(5, await _world.LoadMealQuantityAsync(meal.Id));
     }
 }

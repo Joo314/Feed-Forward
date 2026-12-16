@@ -123,6 +123,8 @@ public class ReportService : IReportService
             delivery.FailureReason = "Report confirmed by the administrator";
             // BR-21: the provider is not paid for a confirmed report.
             await _payoutService.CancelProviderPayoutAsync(delivery.Id);
+            // Owner decision 2026-12-16: the meals were handed over, so the provider loses the order's points.
+            await _payoutService.AddProviderPenaltyAsync(order, delivery, now);
         }
 
         _notificationService.Add(report.DonorId, NotificationType.ReportDecided, order.Id);

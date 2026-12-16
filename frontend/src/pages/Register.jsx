@@ -255,7 +255,7 @@ export default function Register() {
                 )}
 
                 {error && (
-                  <div className="form-error">{error}</div>
+                  <div className="form-error" dir="auto">{error}</div>
                 )}
 
                 {message && (
@@ -295,7 +295,7 @@ export default function Register() {
                 </label>
 
                 {error && (
-                  <div className="form-error">{error}</div>
+                  <div className="form-error" dir="auto">{error}</div>
                 )}
 
                 {message && (

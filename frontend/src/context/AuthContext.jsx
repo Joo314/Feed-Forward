@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { authApi } from "../services/api";
+import { authApi, SESSION_EXPIRED_EVENT } from "../services/api";
 
 const AuthContext = createContext(null);
 function normalizeRole(role) {
@@ -23,12 +23,18 @@ export function AuthProvider({ children }) {
       const token = localStorage.getItem("ff_access_token");
       if (token) {
         try { const me = await authApi.me(); if (alive) setUser(mapUser(me)); }
-        catch { localStorage.removeItem("ff_access_token"); localStorage.removeItem("ff_user"); }
+        catch (error) { if (error.status === 401) localStorage.removeItem("ff_access_token"); }
       }
       if (alive) setAuthReady(true);
     }
     restore();
     return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    const expire = () => setUser(null);
+    window.addEventListener(SESSION_EXPIRED_EVENT, expire);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, expire);
   }, []);
 
   useEffect(() => { if (user) localStorage.setItem("ff_user", JSON.stringify(user)); else localStorage.removeItem("ff_user"); }, [user]);

@@ -8,16 +8,21 @@ public class FakeFileStorage : IFileStorage
     private int _counter;
 
     public bool IsConfigured { get; set; } = true;
+    public bool RejectsImages { get; set; }
     public List<string> PrivateUploads { get; } = new();
 
     public Task<StoredFile> UploadPublicImageAsync(Stream content, string fileName, string folder, CancellationToken cancellationToken = default)
     {
+        if (RejectsImages)
+            throw new InvalidImageException("Invalid image file");
         var id = $"{folder}/pub-{Interlocked.Increment(ref _counter)}";
         return Task.FromResult(new StoredFile($"https://img.test/{id}.jpg", id));
     }
 
     public Task<StoredFile> UploadPrivateImageAsync(Stream content, string fileName, string folder, CancellationToken cancellationToken = default)
     {
+        if (RejectsImages)
+            throw new InvalidImageException("Invalid image file");
         var id = $"{folder}/priv-{Interlocked.Increment(ref _counter)}";
         PrivateUploads.Add(id);
         return Task.FromResult(new StoredFile($"https://img.test/private/{id}.jpg", id));

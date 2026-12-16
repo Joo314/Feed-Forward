@@ -196,6 +196,10 @@ public class DeliveryService : IDeliveryService
         {
             stored = await _fileStorage.UploadPrivateImageAsync(photo!.Content, photo.FileName, "handover-proofs");
         }
+        catch (InvalidImageException)
+        {
+            return ServiceResult<ProofResponse>.Invalid(ErrorCodes.ImageInvalid);
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Handover photo upload failed for delivery {DeliveryId}.", delivery.Id);

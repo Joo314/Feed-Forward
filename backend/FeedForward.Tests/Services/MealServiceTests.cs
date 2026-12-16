@@ -58,6 +58,30 @@ public class MealServiceTests : IClassFixture<TestDatabase>
     }
 
     [Fact]
+    public async Task DamagedImage_IsRejected_AsInvalidImage()
+    {
+        var userId = await _world.RestaurantUserAsync();
+        _world.Storage.RejectsImages = true;
+
+        var result = await _world.Flow().Meals.CreateAsync(userId, Request(), FakeFileStorage.Jpeg());
+
+        Assert.Equal(ErrorCodes.ImageInvalid, result.ErrorCode);
+    }
+
+    [Fact]
+    public async Task Search_HidesMealsThatEndBeforeTheLeadTime()
+    {
+        var restaurant = await _world.RestaurantUserAsync();
+        var orderable = await _world.MealAsync(restaurant);
+        var tooSoon = await _world.Flow().Meals.CreateAsync(restaurant, Request(minutesOpen: 30), null);
+        Assert.True(tooSoon.Succeeded);
+
+        var page = await _world.Flow().Meals.SearchAvailableAsync(new ListMealsRequest { RestaurantId = orderable.RestaurantId });
+
+        Assert.Equal(orderable.Id, Assert.Single(page.Items).Id);
+    }
+
+    [Fact]
     public async Task AnotherRestaurant_CannotEditMyMeal()
     {
         var owner = await _world.RestaurantUserAsync();

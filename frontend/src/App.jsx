@@ -15,6 +15,8 @@ import DeliveryOrders from "./pages/DeliveryOrders";
 import Handover from "./pages/Handover";
 import Earnings from "./pages/Earnings";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminProofs from "./pages/AdminProofs";
+import PaymentResult from "./pages/PaymentResult";
 import NotFound from "./pages/NotFound";
 
 function ProtectedRoute({ children }) {
@@ -43,6 +45,8 @@ export default function App() {
         <Route path="delivery/handover" element={<Handover />} />
         <Route path="delivery/earnings" element={<Earnings />} />
         <Route path="admin" element={<AdminDashboard />} />
+        <Route path="admin/proofs" element={<AdminProofs />} />
+        <Route path="payment/result" element={<PaymentResult />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

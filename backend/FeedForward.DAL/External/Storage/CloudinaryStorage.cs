@@ -47,6 +47,8 @@ public class CloudinaryStorage : IFileStorage
         };
 
         var result = await _cloudinary.Value.UploadAsync(uploadParams, cancellationToken);
+        if (result.Error != null && result.Error.Message.Contains("Invalid image file", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidImageException(result.Error.Message);
         if (result.Error != null)
             throw new InvalidOperationException($"Cloudinary upload failed: {result.Error.Message}");
 

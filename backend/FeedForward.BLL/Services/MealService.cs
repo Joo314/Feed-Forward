@@ -126,7 +126,11 @@ public class MealService : IMealService
 
     public async Task<PagedResult<MealResponse>> SearchAvailableAsync(ListMealsRequest request)
     {
-        var page = await _mealRepository.SearchAvailableAsync(request.Search, request.RestaurantId, DateTimeOffset.UtcNow, request.Page, request.PageSize);
+        // Place Order refuses a meal that ends before the lead time (PICKUP_TOO_SOON), so donors do not see it.
+        var now = DateTimeOffset.UtcNow;
+        var settings = await _settingsRepository.GetCurrentRecommendationAsync(now);
+        var orderableUntil = now.AddMinutes(settings.MinLeadMinutes);
+        var page = await _mealRepository.SearchAvailableAsync(request.Search, request.RestaurantId, orderableUntil, request.Page, request.PageSize);
         return PagedResult<MealResponse>.From(page, request.PageSize, m => m.ToResponse());
     }
 
@@ -179,6 +183,10 @@ public class MealService : IMealService
         {
             var stored = await _fileStorage.UploadPublicImageAsync(image.Content, image.FileName, "meals");
             return ServiceResult<string?>.Success(stored.Url);
+        }
+        catch (InvalidImageException)
+        {
+            return ServiceResult<string?>.Invalid(ErrorCodes.ImageInvalid);
         }
         catch (Exception ex)
         {

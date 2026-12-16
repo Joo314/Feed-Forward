@@ -114,7 +114,7 @@ export default function Login() {
               </div>
             </label>
 
-            {error && <div className="form-error">{error}</div>}
+            {error && <div className="form-error" dir="auto">{error}</div>}
 
             <button
               className="button button-primary button-full"

@@ -18,10 +18,10 @@ public class MealRepository : GenericRepository<Meal>, IMealRepository
         await _dbContext.Set<OrderItem>().AnyAsync(i => i.MealId == mealId);
 
     // FR-08: only meals a donor can buy now (approved, active restaurant; available; stock left; pickup not over).
-    public async Task<PageData<Meal>> SearchAvailableAsync(string? search, int? restaurantId, DateTimeOffset now, int page, int pageSize)
+    public async Task<PageData<Meal>> SearchAvailableAsync(string? search, int? restaurantId, DateTimeOffset pickupEndsAfter, int page, int pageSize)
     {
         var query = _dbSet.AsNoTracking().Include(m => m.Restaurant)
-            .Where(m => m.Status == MealStatus.Available && m.QuantityAvailable > 0 && m.PickupUntil > now
+            .Where(m => m.Status == MealStatus.Available && m.QuantityAvailable > 0 && m.PickupUntil >= pickupEndsAfter
                         && m.Restaurant.ApprovalStatus == ApprovalStatus.Approved && m.Restaurant.User.IsActive);
 
         if (restaurantId.HasValue)

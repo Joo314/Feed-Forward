@@ -222,7 +222,7 @@ export default function DonorHome() {
             Loading available meals...
           </p>
         ) : mealsError ? (
-          <div className="form-error">
+          <div className="form-error" dir="auto">
             {mealsError}
           </div>
         ) : visible.length === 0 ? (

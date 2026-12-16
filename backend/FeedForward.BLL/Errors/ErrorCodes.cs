@@ -66,6 +66,7 @@ public static class ErrorCodes
     public const string FileRequired = "FILE_REQUIRED";
     public const string FileTypeNotAllowed = "FILE_TYPE_NOT_ALLOWED";
     public const string FileTooLarge = "FILE_TOO_LARGE";
+    public const string ImageInvalid = "IMAGE_INVALID";
     public const string ProofAlreadyAccepted = "PROOF_ALREADY_ACCEPTED";
     public const string ReportWindowClosed = "REPORT_WINDOW_CLOSED";
     public const string ReportAlreadyExists = "REPORT_ALREADY_EXISTS";

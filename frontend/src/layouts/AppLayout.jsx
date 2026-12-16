@@ -8,7 +8,7 @@ const navByRole = {
   donor: [{ label: "Overview", to: "/donor", icon: LayoutDashboard }, { label: "Smart donate", to: "/donor/smart-donate", icon: Sparkles }, { label: "Order tracking", to: "/donor/tracking", icon: Truck }, { label: "Ask Feedie", to: "/donor/chat", icon: MessageCircle }],
   restaurant: [{ label: "Dashboard", to: "/restaurant", icon: LayoutDashboard }, { label: "Add a meal", to: "/restaurant/add-meal", icon: PlusCircle }, { label: "Orders", to: "/restaurant", icon: ClipboardList }, { label: "Financial ledger", to: "/restaurant/ledger", icon: Wallet }],
   delivery: [{ label: "Available orders", to: "/delivery", icon: ClipboardList }, { label: "Handover proof", to: "/delivery/handover", icon: Camera }, { label: "My earnings", to: "/delivery/earnings", icon: Wallet }],
-  admin: [{ label: "Overview", to: "/admin", icon: LayoutDashboard }, { label: "Users", to: "/admin", icon: Users }, { label: "Orders", to: "/admin", icon: ClipboardList }, { label: "Platform settings", to: "/admin", icon: Settings }]
+  admin: [{ label: "Overview", to: "/admin", icon: LayoutDashboard }, { label: "Users", to: "/admin", icon: Users }, { label: "Handover photos", to: "/admin/proofs", icon: Camera }, { label: "Orders", to: "/admin", icon: ClipboardList }, { label: "Platform settings", to: "/admin", icon: Settings }]
 };
 const roleLabels = { donor: "Donor account", restaurant: "Restaurant portal", delivery: "Delivery partner", admin: "Administrator" };
 

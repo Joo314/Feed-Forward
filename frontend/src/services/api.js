@@ -1,24 +1,52 @@
+import { errorMessage, NETWORK_ERROR } from "../utils/errors";
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:5031/api/v1").replace(/\/$/, "");
 
 export class ApiError extends Error {
   constructor(message, status, data) { super(message); this.name = "ApiError"; this.status = status; this.data = data; }
 }
 
-export async function apiRequest(path, options = {}) {
-  const token = localStorage.getItem("ff_access_token");
+const TOKEN_KEY = "ff_access_token";
+export const SESSION_EXPIRED_EVENT = "ff:session-expired";
+
+async function send(url, options) {
+  try { return await fetch(url, options); }
+  catch { throw new ApiError(NETWORK_ERROR, 0, null); }
+}
+
+// The access token lives 15 minutes. The refresh cookie is rotated and reusing an old one signs the user out everywhere,
+// so only one refresh runs at a time, across tabs too. Returns false only when the session has really ended.
+async function refreshSession(usedToken) {
+  const run = async () => {
+    const current = localStorage.getItem(TOKEN_KEY);
+    if (current && current !== usedToken) return true;
+    const response = await send(`${API_BASE_URL}/auth/refresh`, { method: "POST", credentials: "include", headers: { Accept: "application/json" } });
+    const data = await response.json().catch(() => null);
+    if (response.ok) { localStorage.setItem(TOKEN_KEY, data.accessToken); return true; }
+    if (response.status !== 401) throw new ApiError(errorMessage(data, response.status), response.status, data);
+    localStorage.removeItem(TOKEN_KEY);
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+    return false;
+  };
+  return navigator.locks ? navigator.locks.request("ff-refresh", run) : run();
+}
+
+export async function apiRequest(path, options = {}, retried = false) {
+  const token = localStorage.getItem(TOKEN_KEY);
   const isForm = options.body instanceof FormData;
   const headers = { Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers };
   if (options.body && !isForm && typeof options.body !== "string") headers["Content-Type"] = "application/json";
-  const response = await fetch(`${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`, {
+  const response = await send(`${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`, {
     ...options, credentials: "include", headers,
     body: options.body && !isForm && typeof options.body !== "string" ? JSON.stringify(options.body) : options.body
   });
+  if (response.status === 401 && token && !retried && !path.startsWith("/auth/") && await refreshSession(token))
+    return apiRequest(path, options, true);
   const raw = response.status === 204 ? "" : await response.text();
   let data = null;
   if (raw) { try { data = JSON.parse(raw); } catch { data = raw; } }
   if (!response.ok) {
-    const message = data?.detail || data?.title || data?.message || (typeof data === "string" ? data : `Request failed (${response.status})`);
-    throw new ApiError(message, response.status, data);
+    throw new ApiError(errorMessage(data, response.status), response.status, data);
   }
   return data;
 }
@@ -53,6 +81,7 @@ export const ordersApi = {
   get: id => apiRequest(`/orders/${id}`),
   cancel: id => apiRequest(`/orders/${id}/cancel`, { method: "POST" }),
   payment: id => apiRequest(`/orders/${id}/payment`, { method: "POST" }),
+  proof: id => apiRequest(`/orders/${id}/proof`),
   markReady: id => apiRequest(`/orders/${id}/ready`, { method: "POST" }),
   offered: () => apiRequest("/orders/offered"),
   accept: (id, payload = {}) => apiRequest(`/orders/${id}/accept`, { method: "POST", body: payload })
@@ -76,5 +105,8 @@ export const deliveryApi = {
 
 export const adminApi = {
   accounts: params => apiRequest(`/admin/accounts${query({ Page: 1, PageSize: 50, ...params })}`),
-  updateAccount: (id, payload) => apiRequest(`/admin/accounts/${id}/status`, { method: "PUT", body: payload })
+  updateAccount: (id, payload) => apiRequest(`/admin/accounts/${id}/status`, { method: "PUT", body: payload }),
+  proofs: params => apiRequest(`/admin/proofs${query(params)}`),
+  proof: id => apiRequest(`/admin/proofs/${id}`),
+  reviewProof: (id, status) => apiRequest(`/admin/proofs/${id}/review`, { method: "PUT", body: { status } })
 };

@@ -66,7 +66,7 @@ dotnet user-secrets set "Paymob:SecretKey" "<Paymob test secret key, egy_sk_test
 dotnet user-secrets set "Paymob:PublicKey" "<Paymob test public key, egy_pk_test_...>"
 dotnet user-secrets set "Paymob:HmacSecret" "<Paymob HMAC secret>"
 dotnet user-secrets set "Paymob:CardIntegrationId" "<online card integration id (test)>"
-dotnet user-secrets set "Paymob:NotificationUrl" "https://<your tunnel>/api/v1/payments/paymob/webhook"
+dotnet user-secrets set "Paymob:NotificationUrl" "https://<your tunnel>/api/v1/payments/paymob/webhook"   # start-tunnel.ps1 sets this for you
 dotnet user-secrets set "Paymob:RedirectionUrl" "http://localhost:5173/payment/result"
 dotnet user-secrets set "Cloudinary:CloudName" "<cloud name>"
 dotnet user-secrets set "Cloudinary:ApiKey" "<api key>"
@@ -92,6 +92,15 @@ Run the API and open Swagger at `http://localhost:5031/swagger`. On start the se
 ```powershell
 dotnet run --project FeedForward.API --launch-profile http
 ```
+
+To test payments, open the tunnel in a second terminal from `backend` and keep it running. The script creates your own free Dev Tunnel the first time (GitHub sign-in) and saves `Paymob:NotificationUrl` for you; restart the API after the first run:
+
+```powershell
+winget install Microsoft.devtunnel   # once
+powershell -ExecutionPolicy Bypass -File .\start-tunnel.ps1
+```
+
+The other Paymob keys are still needed in User Secrets: ask the owner for them, they are never in git.
 
 Run the tests (they create their own database `FeedForward_Test`):
 

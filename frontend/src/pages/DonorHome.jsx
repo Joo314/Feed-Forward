@@ -3,11 +3,11 @@ import { useEffect, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
-  Heart,
+  CheckCircle2,
   Leaf,
   Sparkles,
   Utensils,
-  Users,
+  Truck,
   Wallet
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -15,65 +15,63 @@ import { useNavigate } from "react-router-dom";
 import StatCard from "../components/StatCard";
 import MealCard from "../components/MealCard";
 import StatusBadge from "../components/StatusBadge";
-import { apiRequest, ordersApi } from "../services/api";
+import { mealsApi, ordersApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
+import { toMealCard } from "../utils/meals";
+import { loadAll } from "../utils/paging";
+
+const MEALS_PER_PAGE = 20;
+const IN_PROGRESS = ["Paid", "ReadyForPickup", "Assigned", "Reassigned", "PickedUp"];
+
+function greeting() {
+  const hour = new Date().getHours();
+  return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+}
 
 export default function DonorHome() {
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  const [filter, setFilter] = useState("All meals");
   const [meals, setMeals] = useState([]);
-  const [activity, setActivity] = useState([]);
+  const [mealsTotal, setMealsTotal] = useState(0);
+  const [orders, setOrders] = useState(null);
+  const [ordersError, setOrdersError] = useState("");
   const [mealsLoading, setMealsLoading] = useState(true);
   const [mealsError, setMealsError] = useState("");
 
-  useEffect(() => {
-    async function loadMeals() {
-      try {
-        setMealsLoading(true);
-        setMealsError("");
-
-        const response = await apiRequest(
-          "/meals?Page=1&PageSize=20"
-        );
-
-        const mealsList = (response?.items || response?.data?.items || []).map((meal) => ({
-          id: meal.id,
-          restaurantId: meal.restaurantId,
-          name: meal.name,
-          description: meal.description,
-          image: meal.imageUrl,
-          price: meal.discountedPrice,
-          oldPrice: meal.originalPrice,
-          restaurant: meal.restaurantName,
-          area: meal.restaurantAddress,
-          time: meal.pickupUntil,
-          category: "Meals",
-          quantityAvailable: meal.quantityAvailable
-        }));
-
-        setMeals(mealsList);
-        try {
-          const orderResponse = await ordersApi.mine({ Page: 1, PageSize: 5 });
-          setActivity((orderResponse?.items || []).map(o => ({ id: `#${o.id}`, title: (o.items || []).map(i => `${i.quantity} × ${i.mealName}`).join(", "), place: o.restaurantName, date: new Date(o.createdAt).toLocaleDateString(), amount: `EGP ${o.breakdown?.totalAmount ?? 0}`, status: o.status })));
-        } catch (orderError) { console.warn("Could not load donor order history", orderError); }
-      } catch (error) {
-        console.error("Failed to load meals:", error);
-        setMealsError(error.message || "Could not load meals.");
-      } finally {
-        setMealsLoading(false);
-      }
+  async function loadMeals(page) {
+    try {
+      setMealsLoading(true);
+      setMealsError("");
+      const response = await mealsApi.list({ Page: page, PageSize: MEALS_PER_PAGE });
+      const items = (response?.items || []).map(toMealCard);
+      setMeals(shown => page === 1 ? items : [...shown, ...items.filter(m => !shown.some(x => x.id === m.id))]);
+      setMealsTotal(response?.totalCount || 0);
+    } catch (error) {
+      setMealsError(error.message || "Could not load meals.");
+    } finally {
+      setMealsLoading(false);
     }
+  }
 
-    loadMeals();
+  useEffect(() => {
+    loadMeals(1);
+    loadAll(ordersApi.mine).then(setOrders).catch(error => setOrdersError(error.message));
   }, []);
 
-  const visible = filter === "All meals"
-    ? meals
-    : meals.filter(
-        meal => meal.category === filter
-      );
+  const delivered = (orders || []).filter(o => o.status === "Delivered");
+  const mealsShared = delivered.reduce((sum, o) => sum + (o.items || []).reduce((n, i) => n + i.quantity, 0), 0);
+  const totalGiven = delivered.reduce((sum, o) => sum + Number(o.breakdown?.totalAmount || 0), 0);
+  const inProgress = (orders || []).filter(o => IN_PROGRESS.includes(o.status)).length;
+  const stat = value => orders ? value : "—";
+  const activity = (orders || []).slice(0, 5).map(o => ({
+    id: `#${o.id}`,
+    title: (o.items || []).map(i => `${i.quantity} × ${i.mealName}`).join(", "),
+    place: o.restaurantName,
+    date: new Date(o.createdAt).toLocaleDateString(),
+    amount: `EGP ${o.breakdown?.totalAmount ?? 0}`,
+    status: o.status
+  }));
 
   return (
     <div className="page-stack">
@@ -85,7 +83,7 @@ export default function DonorHome() {
           </span>
 
           <h1>
-            Good afternoon, {user?.name || "there"} <span>✦</span>
+            {greeting()}, {user?.name || "there"} <span>✦</span>
           </h1>
 
           <p className="muted">
@@ -135,7 +133,7 @@ export default function DonorHome() {
           <div className="hero-food">🥗</div>
 
           <div className="hero-stat">
-            <b>24</b>
+            <b>{stat(mealsShared)}</b>
             <small>
               meals shared
               <br />
@@ -146,37 +144,10 @@ export default function DonorHome() {
       </section>
 
       <section className="stats-grid">
-        <StatCard
-          icon={Utensils}
-          label="Meals donated"
-          value={activity.length ? String(activity.length) : "0"}
-          change="+6 this month"
-          tone="green"
-        />
-
-        <StatCard
-          icon={Users}
-          label="People supported"
-          value="—"
-          change="Making a difference"
-          tone="orange"
-        />
-
-        <StatCard
-          icon={Wallet}
-          label="Total given"
-          value="—"
-          change="Across 8 donations"
-          tone="purple"
-        />
-
-        <StatCard
-          icon={Heart}
-          label="Impact score"
-          value="—"
-          change="You're doing amazing"
-          tone="pink"
-        />
+        <StatCard icon={Utensils} label="Meals donated" value={stat(String(mealsShared))} change="Handed over" tone="green" />
+        <StatCard icon={CheckCircle2} label="Completed donations" value={stat(String(delivered.length))} change="Delivered orders" tone="orange" />
+        <StatCard icon={Wallet} label="Total given" value={stat(`EGP ${totalGiven.toFixed(2)}`)} change="Completed donations, fees included" tone="purple" />
+        <StatCard icon={Truck} label="In progress" value={stat(String(inProgress))} change="Paid, on the way" tone="pink" />
       </section>
 
       <section className="section-block">
@@ -197,35 +168,19 @@ export default function DonorHome() {
             className="text-button"
             onClick={() => navigate("/donor/smart-donate")}
           >
-            View all meals <ArrowUpRight size={16} />
+            Find by budget <ArrowUpRight size={16} />
           </button>
         </div>
 
-        <div className="filter-row">
-          {["All meals", "Healthy", "Italian", "Vegan", "Egyptian"].map((f) => (
-            <button
-              key={f}
-              className={
-                filter === f
-                  ? "filter-chip selected"
-                  : "filter-chip"
-              }
-              onClick={() => setFilter(f)}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
-
-        {mealsLoading ? (
+        {mealsLoading && !meals.length ? (
           <p className="muted">
             Loading available meals...
           </p>
-        ) : mealsError ? (
+        ) : mealsError && !meals.length ? (
           <div className="form-error" dir="auto">
             {mealsError}
           </div>
-        ) : visible.length === 0 ? (
+        ) : meals.length === 0 ? (
           <div className="empty-state">
             <Utensils size={32} />
 
@@ -237,8 +192,9 @@ export default function DonorHome() {
             </p>
           </div>
         ) : (
+          <>
           <div className="meal-grid">
-            {visible.map((meal) => (
+            {meals.map((meal) => (
               <MealCard
                 key={meal.id}
                 meal={meal}
@@ -250,6 +206,13 @@ export default function DonorHome() {
               />
             ))}
           </div>
+          {mealsError && <div className="form-error" dir="auto">{mealsError}</div>}
+          {meals.length < mealsTotal && (
+            <button className="button button-outline" disabled={mealsLoading} onClick={() => loadMeals(Math.floor(meals.length / MEALS_PER_PAGE) + 1)}>
+              {mealsLoading ? "Loading..." : "Show more meals"}
+            </button>
+          )}
+          </>
         )}
       </section>
 
@@ -271,6 +234,8 @@ export default function DonorHome() {
           </button>
         </div>
 
+        {ordersError && <div className="form-error" dir="auto">{ordersError}</div>}
+
         <div className="table-card">
           <table>
             <thead>
@@ -287,7 +252,7 @@ export default function DonorHome() {
               {activity.length === 0 ? (
                 <tr>
                   <td colSpan="5">
-                    No recent activity yet.
+                    {orders ? "No recent activity yet." : ordersError ? "—" : "Loading..."}
                   </td>
                 </tr>
               ) : (

@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import AppLayout from "./layouts/AppLayout";
 import Login from "./pages/Login";
@@ -19,9 +19,14 @@ import AdminProofs from "./pages/AdminProofs";
 import PaymentResult from "./pages/PaymentResult";
 import NotFound from "./pages/NotFound";
 
+const AREAS = ["donor", "restaurant", "delivery", "admin"];
+
 function ProtectedRoute({ children }) {
   const { user } = useAuth();
-  return user ? children : <Navigate to="/login" replace />;
+  const area = useLocation().pathname.split("/")[1];
+  if (!user) return <Navigate to="/login" replace />;
+  if (AREAS.includes(area) && area !== user.role) return <Navigate to="/" replace />;
+  return children;
 }
 
 export default function App() {

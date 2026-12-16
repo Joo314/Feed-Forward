@@ -23,4 +23,14 @@ public class AdminPayoutsController : ApiControllerBase
     [HttpPost("{payoutId:int}/retry")]
     [ProducesResponseType(typeof(AdminPayoutResponse), StatusCodes.Status200OK)]
     public async Task<IActionResult> Retry(int payoutId) => OkOrFailure(await _payoutService.RetryAsync(payoutId));
+
+    // Manual settlement: what each restaurant / provider can be paid now, with their wallet.
+    [HttpGet("balances")]
+    [ProducesResponseType(typeof(List<PayeeBalanceResponse>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> Balances() => Ok(await _payoutService.GetDueBalancesAsync());
+
+    // Manual settlement: the admin sent the money by InstaPay / wallet; all due payouts of that payee become Sent.
+    [HttpPost("settle")]
+    [ProducesResponseType(typeof(SettlementResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> Settle(SettlePayeeRequest request) => OkOrFailure(await _payoutService.SettleAsync(request));
 }

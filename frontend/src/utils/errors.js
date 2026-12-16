@@ -33,6 +33,8 @@ const messages = {
   TOTAL_CHANGED: "السعر اتغيّر. راجع الإجمالي الجديد.",
   PAYMENT_WINDOW_CLOSED: "وقت الدفع للطلب ده خلص. اعمل طلب جديد.",
   ORDER_ALREADY_TAKEN: "مندوب تاني أخد الطلب ده.",
+  AREA_NOT_AVAILABLE: "منطقة التوزيع دي مش متاحة. اختار منطقة تانية.",
+  PROVIDER_HAS_DEBT: "عليك مبلغ للمنصة من توصيلة فشلت. سدّده للإدارة الأول عشان تقدر تقبل طلبات.",
   CAPTURE_TOKEN_INVALID: "حصلت مشكلة في تأكيد الصورة. حاول تاني.",
   CAPTURE_TOKEN_EXPIRED: "وقت رفع الصورة خلص. حاول تاني.",
   TOO_MANY_PHOTO_ATTEMPTS: "وصلت لأقصى عدد محاولات لرفع الصورة.",

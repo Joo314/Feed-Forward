@@ -25,8 +25,15 @@ public class SettingsService : ISettingsService
 
     public async Task<FeeSettingsResponse> SaveFeesAsync(int adminId, FeeSettingsRequest request)
     {
+        var current = await _settingsRepository.GetCurrentFeesAsync(DateTimeOffset.UtcNow);
+        var minPoints = request.DeliveryMinPoints ?? current.DeliveryMinPoints;
         var row = new FeeSetting
         {
+            DeliveryBasePoints = request.DeliveryBasePoints ?? current.DeliveryBasePoints,
+            DeliveryPointsPerKm = request.DeliveryPointsPerKm ?? current.DeliveryPointsPerKm,
+            DeliveryMinPoints = minPoints,
+            DeliveryMaxPoints = Math.Max(minPoints, request.DeliveryMaxPoints ?? current.DeliveryMaxPoints),
+            PointValue = request.PointValue ?? current.PointValue,
             DeliveryPercent = request.DeliveryPercent!.Value,
             PlatformPercent = request.PlatformPercent!.Value,
             GatewayPercent = request.GatewayPercent!.Value,
@@ -78,6 +85,11 @@ public class SettingsService : ISettingsService
         PlatformPercent = f.PlatformPercent,
         GatewayPercent = f.GatewayPercent,
         GatewayFixed = f.GatewayFixed,
+        DeliveryBasePoints = f.DeliveryBasePoints,
+        DeliveryPointsPerKm = f.DeliveryPointsPerKm,
+        DeliveryMinPoints = f.DeliveryMinPoints,
+        DeliveryMaxPoints = f.DeliveryMaxPoints,
+        PointValue = f.PointValue,
         MaxReassignAttempts = f.MaxReassignAttempts,
         PaymentTimeoutMin = f.PaymentTimeoutMin,
         AcceptTimeoutMin = f.AcceptTimeoutMin,

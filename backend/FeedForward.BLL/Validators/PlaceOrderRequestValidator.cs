@@ -11,6 +11,7 @@ public class PlaceOrderRequestValidator : AbstractValidator<PlaceOrderRequest>
     public PlaceOrderRequestValidator()
     {
         RuleFor(x => x.RestaurantId).GreaterThan(0).WithErrorCode(ErrorCodes.Required);
+        RuleFor(x => x.AreaId).NotNull().WithErrorCode(ErrorCodes.Required).GreaterThan(0).WithErrorCode(ErrorCodes.Required);
         RuleFor(x => x.Items).NotEmpty().WithErrorCode(ErrorCodes.Required)
             .Must(items => items.Select(i => i.MealId).Distinct().Count() == items.Count).WithErrorCode(ErrorCodes.DuplicateItem)
             .Must(items => items.Sum(i => (long)i.Quantity) <= 100).WithErrorCode(ErrorCodes.OutOfRange);

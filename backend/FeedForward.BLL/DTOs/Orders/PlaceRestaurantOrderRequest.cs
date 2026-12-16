@@ -6,5 +6,7 @@ namespace FeedForward.BLL.DTOs.Orders;
 public class PlaceRestaurantOrderRequest
 {
     public OrderSource? Source { get; set; }
+    // Optional drop-off area; without it the delivery is priced at the minimum points.
+    public int? AreaId { get; set; }
     public List<OrderItemRequest> Items { get; set; } = new();
 }

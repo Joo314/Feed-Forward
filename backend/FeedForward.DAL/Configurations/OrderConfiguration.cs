@@ -21,6 +21,9 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(x => x.GatewayPercent).HasPrecision(6, 4);
         builder.Property(x => x.GatewayFixed).HasPrecision(10, 2);
         builder.Property(x => x.DeliveryShare).HasPrecision(10, 2);
+        builder.HasOne(x => x.DropoffArea).WithMany().HasForeignKey(x => x.DropoffAreaId).OnDelete(DeleteBehavior.Restrict);
+        builder.Property(x => x.DistanceKm).HasPrecision(6, 2);
+        builder.Property(x => x.PointValue).HasPrecision(10, 2);
         builder.Property(x => x.PlatformShare).HasPrecision(10, 2);
         builder.Property(x => x.GatewayFee).HasPrecision(10, 2);
         builder.Property(x => x.TotalAmount).HasPrecision(10, 2);

@@ -7,6 +7,13 @@ public class FeeSettingsRequest
     public decimal? PlatformPercent { get; set; }
     public decimal? GatewayPercent { get; set; }
     public decimal? GatewayFixed { get; set; }
+    // Delivery by distance (optional: left out = keep the current value). DeliveryPercent now only splits
+    // donations to a restaurant (BR-16).
+    public int? DeliveryBasePoints { get; set; }
+    public decimal? DeliveryPointsPerKm { get; set; }
+    public int? DeliveryMinPoints { get; set; }
+    public int? DeliveryMaxPoints { get; set; }
+    public decimal? PointValue { get; set; }
     public int? MaxReassignAttempts { get; set; }
     public int? PaymentTimeoutMin { get; set; }
     public int? AcceptTimeoutMin { get; set; }

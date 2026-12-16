@@ -40,6 +40,13 @@ public class OrdersController : ApiControllerBase
         return result.Succeeded ? CreatedAtAction(nameof(Get), new { orderId = result.Data!.Id }, result.Data) : Failure(result);
     }
 
+    // Delivery by distance: the fee from a restaurant to a drop-off area, shown before the order is placed.
+    [HttpGet("delivery-quote")]
+    [Authorize(Roles = $"{nameof(UserRole.Donor)},{nameof(UserRole.Restaurant)}")]
+    [ProducesResponseType(typeof(DeliveryQuoteResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> DeliveryQuote([FromQuery] int restaurantId, [FromQuery] int areaId) =>
+        OkOrFailure(await _orderService.QuoteDeliveryAsync(restaurantId, areaId));
+
     [HttpGet]
     [Authorize(Roles = nameof(UserRole.Donor))]
     [ProducesResponseType(typeof(PagedResult<OrderResponse>), StatusCodes.Status200OK)]
@@ -54,6 +61,12 @@ public class OrdersController : ApiControllerBase
     [Authorize(Roles = nameof(UserRole.Donor))]
     [ProducesResponseType(typeof(OrderResponse), StatusCodes.Status200OK)]
     public async Task<IActionResult> Cancel(int orderId) => OkOrFailure(await _orderService.CancelAsync(CurrentUserId, orderId));
+
+    // T10: the restaurant handed the order to the assigned provider; its held money becomes payable.
+    [HttpPost("{orderId:int}/handover")]
+    [Authorize(Roles = nameof(UserRole.Restaurant))]
+    [ProducesResponseType(typeof(OrderResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ConfirmHandover(int orderId) => OkOrFailure(await _deliveryService.ConfirmHandoverAsync(CurrentUserId, orderId));
 
     // FR-10.2: returns the Paymob payment page URL.
     [HttpPost("{orderId:int}/payment")]

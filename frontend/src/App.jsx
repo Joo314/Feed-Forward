@@ -16,6 +16,7 @@ import Handover from "./pages/Handover";
 import Earnings from "./pages/Earnings";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminProofs from "./pages/AdminProofs";
+import AdminPayouts from "./pages/AdminPayouts";
 import PaymentResult from "./pages/PaymentResult";
 import NotFound from "./pages/NotFound";
 
@@ -51,6 +52,7 @@ export default function App() {
         <Route path="delivery/earnings" element={<Earnings />} />
         <Route path="admin" element={<AdminDashboard />} />
         <Route path="admin/proofs" element={<AdminProofs />} />
+        <Route path="admin/payouts" element={<AdminPayouts />} />
         <Route path="payment/result" element={<PaymentResult />} />
         <Route path="*" element={<NotFound />} />
       </Route>

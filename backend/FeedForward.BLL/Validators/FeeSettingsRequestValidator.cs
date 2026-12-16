@@ -13,6 +13,13 @@ public class FeeSettingsRequestValidator : AbstractValidator<FeeSettingsRequest>
         RuleFor(x => x.PlatformPercent).NotNull().WithErrorCode(ErrorCodes.Required).InclusiveBetween(0m, 20m).WithErrorCode(ErrorCodes.OutOfRange);
         RuleFor(x => x.GatewayPercent).NotNull().WithErrorCode(ErrorCodes.Required).InclusiveBetween(0m, 2.75m).WithErrorCode(ErrorCodes.OutOfRange);
         RuleFor(x => x.GatewayFixed).NotNull().WithErrorCode(ErrorCodes.Required).InclusiveBetween(0m, 3m).WithErrorCode(ErrorCodes.OutOfRange);
+        RuleFor(x => x.DeliveryBasePoints).InclusiveBetween(0, 500).When(x => x.DeliveryBasePoints.HasValue).WithErrorCode(ErrorCodes.OutOfRange);
+        RuleFor(x => x.DeliveryPointsPerKm).InclusiveBetween(0m, 100m).When(x => x.DeliveryPointsPerKm.HasValue).WithErrorCode(ErrorCodes.OutOfRange);
+        RuleFor(x => x.DeliveryMinPoints).InclusiveBetween(0, 1000).When(x => x.DeliveryMinPoints.HasValue).WithErrorCode(ErrorCodes.OutOfRange);
+        RuleFor(x => x.DeliveryMaxPoints).InclusiveBetween(1, 1000).When(x => x.DeliveryMaxPoints.HasValue).WithErrorCode(ErrorCodes.OutOfRange);
+        RuleFor(x => x).Must(x => x.DeliveryMinPoints == null || x.DeliveryMaxPoints == null || x.DeliveryMinPoints <= x.DeliveryMaxPoints)
+            .WithName("DeliveryMaxPoints").WithErrorCode(ErrorCodes.OutOfRange);
+        RuleFor(x => x.PointValue).InclusiveBetween(0.01m, 100m).When(x => x.PointValue.HasValue).WithErrorCode(ErrorCodes.OutOfRange);
         RuleFor(x => x.MaxReassignAttempts).NotNull().WithErrorCode(ErrorCodes.Required).InclusiveBetween(1, 10).WithErrorCode(ErrorCodes.OutOfRange);
         RuleFor(x => x.PaymentTimeoutMin).NotNull().WithErrorCode(ErrorCodes.Required).InclusiveBetween(5, 60).WithErrorCode(ErrorCodes.OutOfRange);
         RuleFor(x => x.AcceptTimeoutMin).NotNull().WithErrorCode(ErrorCodes.Required).InclusiveBetween(5, 120).WithErrorCode(ErrorCodes.OutOfRange);

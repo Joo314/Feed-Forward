@@ -131,6 +131,9 @@ public class ProofReviewService : IProofReviewService
         proof.Status = ProofStatus.RejectedByAdmin;
         proof.Delivery.Status = DeliveryStatus.Failed;
         proof.Delivery.FailureReason = "Handover photo rejected by the administrator";
+        // Owner decision 2026-12-16: the donor is refunded, the restaurant keeps its money, and the provider owes the
+        // meals' value (it can appeal; see OverturnRejectionAsync).
+        await _payoutService.AddProviderPenaltyAsync(order, proof.Delivery, now);
         if (order.DonorId.HasValue)
             _notificationService.Add(order.DonorId.Value, NotificationType.OrderFailed, order.Id);
         await _proofRepository.SaveChangesAsync();
@@ -140,6 +143,37 @@ public class ProofReviewService : IProofReviewService
         if (!refund.Succeeded)
             _logger.LogWarning("Refund of order {OrderId} will be retried by the timer.", order.Id);
 
+        return ServiceResult<AdminProofResponse>.Success(ToAdminResponse(proof));
+    }
+
+    // Owner decision 2026-12-16: the provider appealed and the admin found the rejected photo genuine. The photo
+    // becomes approved, the provider's debt is cancelled (or given back) and it earns the delivery. The donor's refund
+    // stays: the platform carries it.
+    public async Task<ServiceResult<AdminProofResponse>> OverturnRejectionAsync(int adminId, int proofId)
+    {
+        var proof = await _proofRepository.GetWithDeliveryAsync(proofId);
+        if (proof == null)
+            return ServiceResult<AdminProofResponse>.NotFound();
+        if (proof.Status != ProofStatus.RejectedByAdmin)
+            return ServiceResult<AdminProofResponse>.Conflict(ErrorCodes.InvalidState);
+
+        var now = DateTimeOffset.UtcNow;
+        var order = (await _orderRepository.GetWithDetailsAsync(proof.Delivery.OrderId))!;
+        proof.Status = ProofStatus.ApprovedByAdmin;
+        proof.ReviewedByAdminId = adminId;
+        proof.ReviewedAt = now;
+        proof.Delivery.Status = DeliveryStatus.Completed;
+        proof.Delivery.FailureReason = null;
+        await _payoutService.ReverseProviderPenaltyAsync(proof.Delivery.Id, now);
+        await _payoutService.AddProviderPayoutAsync(order, proof.Delivery, now);
+        try
+        {
+            await _proofRepository.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return ServiceResult<AdminProofResponse>.Conflict(ErrorCodes.ProofAlreadyAccepted);
+        }
         return ServiceResult<AdminProofResponse>.Success(ToAdminResponse(proof));
     }
 

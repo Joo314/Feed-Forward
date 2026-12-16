@@ -9,6 +9,7 @@ public interface IOrderService
 {
     Task<ServiceResult<OrderResponse>> PlaceAsync(int donorId, PlaceOrderRequest request);
     Task<ServiceResult<OrderResponse>> PlaceForRestaurantAsync(int userId, PlaceRestaurantOrderRequest request);
+    Task<ServiceResult<DeliveryQuoteResponse>> QuoteDeliveryAsync(int restaurantId, int areaId);
     Task<ServiceResult<OrderResponse>> CancelAsync(int donorId, int orderId);
     Task<ServiceResult<OrderDetailsResponse>> GetAsync(int userId, UserRole role, int orderId);
     Task<PagedResult<OrderResponse>> ListMineAsync(int donorId, ListOrdersRequest request);

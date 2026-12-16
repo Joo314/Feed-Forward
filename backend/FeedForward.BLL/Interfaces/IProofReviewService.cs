@@ -19,6 +19,9 @@ public interface IProofReviewService
     // FR-27.2: ApprovedByAdmin → visible; RejectedByAdmin → order Failed (T18) and refunded (BR-08).
     Task<ServiceResult<AdminProofResponse>> ReviewAsync(int adminId, int proofId, ReviewProofRequest request);
 
+    // Appeal: the admin reverses a rejected photo.
+    Task<ServiceResult<AdminProofResponse>> OverturnRejectionAsync(int adminId, int proofId);
+
     // FR-13: temporary link to the visible photo (Accepted / ApprovedByAdmin), for the donor of the order or an admin.
     Task<ServiceResult<ProofImageResponse>> GetVisibleImageAsync(int userId, UserRole role, int orderId);
 }

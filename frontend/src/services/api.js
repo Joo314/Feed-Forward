@@ -83,8 +83,14 @@ export const ordersApi = {
   payment: id => apiRequest(`/orders/${id}/payment`, { method: "POST" }),
   proof: id => apiRequest(`/orders/${id}/proof`),
   markReady: id => apiRequest(`/orders/${id}/ready`, { method: "POST" }),
+  handover: id => apiRequest(`/orders/${id}/handover`, { method: "POST" }),
+  deliveryQuote: (restaurantId, areaId) => apiRequest(`/orders/delivery-quote${query({ restaurantId, areaId })}`),
   offered: () => apiRequest("/orders/offered"),
   accept: (id, payload = {}) => apiRequest(`/orders/${id}/accept`, { method: "POST", body: payload })
+};
+
+export const areasApi = {
+  list: () => apiRequest(`/areas${query({ Page: 1, PageSize: 50 })}`)
 };
 
 export const restaurantApi = {
@@ -97,7 +103,6 @@ export const restaurantApi = {
 
 export const deliveryApi = {
   list: params => apiRequest(`/providers/me/deliveries${query({ Page: 1, PageSize: 30, ...params })}`),
-  pickup: id => apiRequest(`/deliveries/${id}/pickup`, { method: "POST" }),
   captureToken: id => apiRequest(`/deliveries/${id}/capture-token`, { method: "POST" }),
   uploadProof: (id, captureToken, photo) => { const form = new FormData(); form.append("captureToken", captureToken); form.append("photo", photo); return apiRequest(`/deliveries/${id}/proof`, { method: "POST", body: form }); },
   earnings: params => apiRequest(`/providers/me/earnings${query({ Page: 1, PageSize: 30, ...params })}`)
@@ -108,5 +113,8 @@ export const adminApi = {
   updateAccount: (id, payload) => apiRequest(`/admin/accounts/${id}/status`, { method: "PUT", body: payload }),
   proofs: params => apiRequest(`/admin/proofs${query(params)}`),
   proof: id => apiRequest(`/admin/proofs/${id}`),
-  reviewProof: (id, status) => apiRequest(`/admin/proofs/${id}/review`, { method: "PUT", body: { status } })
+  reviewProof: (id, status) => apiRequest(`/admin/proofs/${id}/review`, { method: "PUT", body: { status } }),
+  overturnProof: id => apiRequest(`/admin/proofs/${id}/overturn`, { method: "POST" }),
+  payoutBalances: () => apiRequest("/admin/payouts/balances"),
+  settlePayee: payload => apiRequest("/admin/payouts/settle", { method: "POST", body: payload })
 };

@@ -463,9 +463,22 @@ namespace FeedForward.DAL.Migrations
                     b.Property<int?>("CreatedByAdminId")
                         .HasColumnType("int");
 
+                    b.Property<int>("DeliveryBasePoints")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DeliveryMaxPoints")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DeliveryMinPoints")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("DeliveryPercent")
                         .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("DeliveryPointsPerKm")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
 
                     b.Property<int>("DeliveryTimeoutMin")
                         .HasColumnType("int");
@@ -493,6 +506,10 @@ namespace FeedForward.DAL.Migrations
                     b.Property<decimal>("PlatformPercent")
                         .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("PointValue")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
 
                     b.HasKey("Id");
 
@@ -776,14 +793,24 @@ namespace FeedForward.DAL.Migrations
                         .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
 
+                    b.Property<int>("DeliveryPoints")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("DeliveryShare")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal?>("DistanceKm")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
 
                     b.Property<int?>("DonationId")
                         .HasColumnType("int");
 
                     b.Property<int?>("DonorId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DropoffAreaId")
                         .HasColumnType("int");
 
                     b.Property<decimal>("GatewayFee")
@@ -810,6 +837,10 @@ namespace FeedForward.DAL.Migrations
                         .HasColumnType("decimal(5,2)");
 
                     b.Property<decimal>("PlatformShare")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("PointValue")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
@@ -847,6 +878,8 @@ namespace FeedForward.DAL.Migrations
                     b.HasIndex("DonationId");
 
                     b.HasIndex("DonorId");
+
+                    b.HasIndex("DropoffAreaId");
 
                     b.HasIndex("RestaurantId", "CreatedAt")
                         .HasDatabaseName("IX_Orders_RestaurantId_CreatedAt");
@@ -1010,6 +1043,9 @@ namespace FeedForward.DAL.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
+                    b.Property<int?>("Points")
+                        .HasColumnType("int");
+
                     b.Property<int?>("ProviderId")
                         .HasColumnType("int");
 
@@ -1047,7 +1083,7 @@ namespace FeedForward.DAL.Migrations
 
                     b.ToTable("Payouts", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Payouts_AmountPositive", "[Amount] > 0");
+                            t.HasCheckConstraint("CK_Payouts_AmountNotZero", "[Amount] <> 0");
 
                             t.HasCheckConstraint("CK_Payouts_PayeeMatchesType", "([PayeeType] = 'Restaurant' AND [RestaurantId] IS NOT NULL AND [ProviderId] IS NULL) OR ([PayeeType] = 'DeliveryProvider' AND [ProviderId] IS NOT NULL AND [RestaurantId] IS NULL)");
                         });
@@ -1882,6 +1918,11 @@ namespace FeedForward.DAL.Migrations
                         .HasForeignKey("DonorId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("FeedForward.DAL.Entities.Area", "DropoffArea")
+                        .WithMany()
+                        .HasForeignKey("DropoffAreaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("FeedForward.DAL.Entities.Restaurant", "Restaurant")
                         .WithMany()
                         .HasForeignKey("RestaurantId")
@@ -1891,6 +1932,8 @@ namespace FeedForward.DAL.Migrations
                     b.Navigation("Donation");
 
                     b.Navigation("Donor");
+
+                    b.Navigation("DropoffArea");
 
                     b.Navigation("Restaurant");
                 });

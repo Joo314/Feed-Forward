@@ -130,7 +130,8 @@ public class FlowWorld
         var accepted = await Flow().Deliveries.AcceptAsync(providerUserId, orderId, new AcceptOrderRequest());
         if (!accepted.Succeeded)
             throw new InvalidOperationException(accepted.ErrorCode);
-        var picked = await Flow().Deliveries.PickUpAsync(providerUserId, accepted.Data!.Id);
+        var restaurantUserId = (await LoadOrderAsync(orderId)).Restaurant.UserId;
+        var picked = await Flow().Deliveries.ConfirmHandoverAsync(restaurantUserId, orderId);
         if (!picked.Succeeded)
             throw new InvalidOperationException(picked.ErrorCode);
         return accepted.Data.Id;
@@ -178,6 +179,7 @@ public class FlowWorld
     {
         using var context = _services.NewContext();
         return await context.Orders.AsNoTracking()
+            .Include(o => o.Restaurant)
             .Include(o => o.OrderItems).ThenInclude(i => i.Meal)
             .Include(o => o.Deliveries)
             .SingleAsync(o => o.Id == orderId);

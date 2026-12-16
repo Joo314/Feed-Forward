@@ -1,0 +1,56 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { useAuth } from "./context/AuthContext";
+import AppLayout from "./layouts/AppLayout";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import DonorHome from "./pages/DonorHome";
+import SmartDonate from "./pages/SmartDonate";
+import Checkout from "./pages/Checkout";
+import Tracking from "./pages/Tracking";
+import Chatbot from "./pages/Chatbot";
+import RestaurantDashboard from "./pages/RestaurantDashboard";
+import AddMeal from "./pages/AddMeal";
+import Ledger from "./pages/Ledger";
+import DeliveryOrders from "./pages/DeliveryOrders";
+import Handover from "./pages/Handover";
+import Earnings from "./pages/Earnings";
+import AdminDashboard from "./pages/AdminDashboard";
+import NotFound from "./pages/NotFound";
+
+function ProtectedRoute({ children }) {
+  const { user } = useAuth();
+  return user ? children : <Navigate to="/login" replace />;
+}
+
+export default function App() {
+  const { user, authReady } = useAuth();
+  if (!authReady) return <div className="loading-screen">Loading your Feed Forward workspace...</div>;
+  return (
+    <Routes>
+      <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
+      <Route path="/register" element={user ? <Navigate to="/" /> : <Register />} />
+      <Route path="/" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+        <Route index element={<RoleHome />} />
+        <Route path="donor" element={<DonorHome />} />
+        <Route path="donor/smart-donate" element={<SmartDonate />} />
+        <Route path="donor/checkout" element={<Checkout />} />
+        <Route path="donor/tracking" element={<Tracking />} />
+        <Route path="donor/chat" element={<Chatbot />} />
+        <Route path="restaurant" element={<RestaurantDashboard />} />
+        <Route path="restaurant/add-meal" element={<AddMeal />} />
+        <Route path="restaurant/ledger" element={<Ledger />} />
+        <Route path="delivery" element={<DeliveryOrders />} />
+        <Route path="delivery/handover" element={<Handover />} />
+        <Route path="delivery/earnings" element={<Earnings />} />
+        <Route path="admin" element={<AdminDashboard />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
+}
+
+function RoleHome() {
+  const { user } = useAuth();
+  const paths = { donor: "/donor", restaurant: "/restaurant", delivery: "/delivery", admin: "/admin" };
+  return <Navigate to={paths[user?.role] || "/donor"} replace />;
+}

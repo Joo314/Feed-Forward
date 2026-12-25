@@ -63,7 +63,10 @@ export const authApi = {
   verifyEmail: payload => apiRequest("/auth/verify-email", { method: "POST", body: payload }),
   resendOtp: payload => apiRequest("/auth/resend-otp", { method: "POST", body: payload }),
   logout: () => apiRequest("/auth/logout", { method: "POST" }),
-  me: () => apiRequest("/users/me")
+  me: () => apiRequest("/users/me"),
+  forgotPassword: payload => apiRequest("/auth/forgot-password", { method: "POST", body: payload }),
+  resetPassword: payload => apiRequest("/auth/reset-password", { method: "POST", body: payload }),
+  changePassword: payload => apiRequest("/auth/change-password", { method: "POST", body: payload })
 };
 
 export const mealsApi = {
@@ -82,6 +85,7 @@ export const ordersApi = {
   cancel: id => apiRequest(`/orders/${id}/cancel`, { method: "POST" }),
   payment: id => apiRequest(`/orders/${id}/payment`, { method: "POST" }),
   proof: id => apiRequest(`/orders/${id}/proof`),
+  report: (id, reason) => apiRequest(`/orders/${id}/report`, { method: "POST", body: { reason } }),
   markReady: id => apiRequest(`/orders/${id}/ready`, { method: "POST" }),
   handover: id => apiRequest(`/orders/${id}/handover`, { method: "POST" }),
   deliveryQuote: (restaurantId, areaId) => apiRequest(`/orders/delivery-quote${query({ restaurantId, areaId })}`),
@@ -93,8 +97,18 @@ export const areasApi = {
   list: () => apiRequest(`/areas${query({ Page: 1, PageSize: 50 })}`)
 };
 
+// Restaurants a donor can give money to (FR-32).
+export const restaurantsApi = {
+  list: params => apiRequest(`/restaurants${query({ Page: 1, PageSize: 50, ...params })}`),
+  donate: (id, payload) => apiRequest(`/restaurants/${id}/donations`, { method: "POST", body: payload })
+};
+
 export const restaurantApi = {
   me: () => apiRequest("/restaurants/me"),
+  update: payload => apiRequest("/restaurants/me", { method: "PUT", body: payload }),
+  wallet: () => apiRequest("/restaurants/me/payout-wallet"),
+  saveWallet: payload => apiRequest("/restaurants/me/payout-wallet", { method: "PUT", body: payload }),
+  sendMeals: payload => apiRequest("/restaurants/me/orders", { method: "POST", body: payload }),
   meals: params => apiRequest(`/restaurants/me/meals${query({ Page: 1, PageSize: 30, ...params })}`),
   orders: params => apiRequest(`/restaurants/me/orders${query({ Page: 1, PageSize: 30, ...params })}`),
   ledger: params => apiRequest(`/restaurants/me/ledger${query({ Page: 1, PageSize: 30, ...params })}`),
@@ -102,6 +116,10 @@ export const restaurantApi = {
 };
 
 export const deliveryApi = {
+  me: () => apiRequest("/providers/me"),
+  update: payload => apiRequest("/providers/me", { method: "PUT", body: payload }),
+  wallet: () => apiRequest("/providers/me/payout-wallet"),
+  saveWallet: payload => apiRequest("/providers/me/payout-wallet", { method: "PUT", body: payload }),
   list: params => apiRequest(`/providers/me/deliveries${query({ Page: 1, PageSize: 30, ...params })}`),
   captureToken: id => apiRequest(`/deliveries/${id}/capture-token`, { method: "POST" }),
   uploadProof: (id, captureToken, photo) => { const form = new FormData(); form.append("captureToken", captureToken); form.append("photo", photo); return apiRequest(`/deliveries/${id}/proof`, { method: "POST", body: form }); },
@@ -130,6 +148,10 @@ export const adminApi = {
   proof: id => apiRequest(`/admin/proofs/${id}`),
   reviewProof: (id, status) => apiRequest(`/admin/proofs/${id}/review`, { method: "PUT", body: { status } }),
   overturnProof: id => apiRequest(`/admin/proofs/${id}/overturn`, { method: "POST" }),
+  reports: params => apiRequest(`/admin/reports${query(params)}`),
+  decideReport: (id, payload) => apiRequest(`/admin/reports/${id}`, { method: "PUT", body: payload }),
+  flaggedProviders: params => apiRequest(`/admin/providers/flagged${query(params)}`),
+  flagProvider: (id, payload) => apiRequest(`/admin/providers/${id}/flag`, { method: "PUT", body: payload }),
   payoutBalances: () => apiRequest("/admin/payouts/balances"),
   settlePayee: payload => apiRequest("/admin/payouts/settle", { method: "POST", body: payload })
 };

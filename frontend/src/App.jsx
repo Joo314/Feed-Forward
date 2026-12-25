@@ -21,6 +21,13 @@ import AdminOrders from "./pages/AdminOrders";
 import AdminSettings from "./pages/AdminSettings";
 import AdminAreas from "./pages/AdminAreas";
 import PaymentResult from "./pages/PaymentResult";
+import Account from "./pages/Account";
+import ForgotPassword from "./pages/ForgotPassword";
+import AdminReports from "./pages/AdminReports";
+import AdminFlagged from "./pages/AdminFlagged";
+import MyMeals from "./pages/MyMeals";
+import SendMeals from "./pages/SendMeals";
+import SupportRestaurant from "./pages/SupportRestaurant";
 import Notifications from "./pages/Notifications";
 import NotFound from "./pages/NotFound";
 
@@ -36,20 +43,26 @@ function ProtectedRoute({ children }) {
 
 export default function App() {
   const { user, authReady } = useAuth();
+  const { key } = useLocation(); // Opening the meal form again starts it clean.
   if (!authReady) return <div className="loading-screen">Loading your Feed Forward workspace...</div>;
   return (
     <Routes>
       <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
       <Route path="/register" element={user ? <Navigate to="/" /> : <Register />} />
+      <Route path="/forgot-password" element={user ? <Navigate to="/" /> : <ForgotPassword />} />
       <Route path="/" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
         <Route index element={<RoleHome />} />
         <Route path="donor" element={<DonorHome />} />
         <Route path="donor/smart-donate" element={<SmartDonate />} />
         <Route path="donor/checkout" element={<Checkout />} />
+        <Route path="donor/restaurants" element={<SupportRestaurant />} />
         <Route path="donor/tracking" element={<Tracking />} />
         <Route path="donor/chat" element={<Chatbot />} />
         <Route path="restaurant" element={<RestaurantDashboard />} />
-        <Route path="restaurant/add-meal" element={<AddMeal />} />
+        <Route path="restaurant/add-meal" element={<AddMeal key={key} />} />
+        <Route path="restaurant/meals" element={<MyMeals />} />
+        <Route path="restaurant/edit-meal" element={<AddMeal key={key} />} />
+        <Route path="restaurant/send-meals" element={<SendMeals />} />
         <Route path="restaurant/ledger" element={<Ledger />} />
         <Route path="delivery" element={<DeliveryOrders />} />
         <Route path="delivery/handover" element={<Handover />} />
@@ -59,7 +72,10 @@ export default function App() {
         <Route path="admin/areas" element={<AdminAreas />} />
         <Route path="admin/settings" element={<AdminSettings />} />
         <Route path="admin/proofs" element={<AdminProofs />} />
+        <Route path="admin/reports" element={<AdminReports />} />
+        <Route path="admin/marked-partners" element={<AdminFlagged />} />
         <Route path="admin/payouts" element={<AdminPayouts />} />
+        <Route path="account" element={<Account />} />
         <Route path="notifications" element={<Notifications />} />
         <Route path="payment/result" element={<PaymentResult />} />
         <Route path="*" element={<NotFound />} />

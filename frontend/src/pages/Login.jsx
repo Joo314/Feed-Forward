@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowRight, Eye, EyeOff, Leaf,
   ShieldCheck, HeartHandshake
@@ -18,6 +18,7 @@ export default function Login() {
 
   const { login } = useAuth();
   const navigate = useNavigate();
+  const notice = useLocation().state?.notice;
 
   async function submit(e) {
     e.preventDefault();
@@ -114,6 +115,9 @@ export default function Login() {
               </div>
             </label>
 
+            <Link className="forgot-link" to="/forgot-password">Forgot your password?</Link>
+
+            {notice && !error && <p className="inline-success">{notice}</p>}
             {error && <div className="form-error" dir="auto">{error}</div>}
 
             <button

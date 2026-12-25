@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { CheckCircle2, Clock, XCircle } from "lucide-react";
 import { ordersApi } from "../services/api";
-import { payOrder, returnedOrderId } from "../utils/payment";
+import { payOrder, returnedFromDonation, returnedOrderId } from "../utils/payment";
 
 const POLL_MS = 3000;
 const MAX_POLLS = 10;
@@ -11,7 +11,8 @@ const MAX_POLLS = 10;
 export default function PaymentResult() {
   const navigate = useNavigate();
   const { search } = useLocation();
-  const [orderId] = useState(() => returnedOrderId(search));
+  const [donation] = useState(() => returnedFromDonation(search));
+  const [orderId] = useState(() => donation ? null : returnedOrderId(search));
   const [order, setOrder] = useState(null);
   const [waiting, setWaiting] = useState(Boolean(orderId));
   const [paying, setPaying] = useState(false);
@@ -48,6 +49,12 @@ export default function PaymentResult() {
     : unpaid ? [Clock, "Payment not confirmed yet.", "If you already paid, check Order tracking in a minute before paying again."]
     : closed ? [XCircle, "This order is closed.", "It was not completed. Any amount taken for it is refunded."]
     : [XCircle, "We could not check this payment.", "Open Order tracking to see the status of your order."];
+
+  if (donation) return <div className="success-screen">
+    <div className="success-mark"><Clock size={42}/></div>
+    <h1>Thank you for your support.</h1><p className="muted">When your payment is confirmed, a thank-you message appears in your notifications.</p>
+    <div className="form-actions"><button className="button button-primary" onClick={() => navigate("/notifications")}>Open notifications</button></div>
+  </div>;
 
   return <div className="success-screen">
     <div className="success-mark"><Icon size={42}/></div>

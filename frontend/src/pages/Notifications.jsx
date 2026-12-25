@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { Bell, CheckCheck, ChevronLeft, ChevronRight } from "lucide-react";
+import { Bell, CheckCheck } from "lucide-react";
+import Pager from "../components/Pager";
 import { notificationsApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 
@@ -63,11 +64,7 @@ export default function Notifications() {
         {!n.isRead && <span className="type-pill">New</span>}
       </button>)}
       {!result.items.length && !error && <div className="empty-state">No notifications yet.</div>}
-      {pages > 1 && <div className="form-actions">
-        <button className="button button-outline button-small" disabled={page <= 1} onClick={() => setPage(page - 1)}><ChevronLeft size={14}/> Previous</button>
-        <span className="type-pill">Page {page} of {pages}</span>
-        <button className="button button-outline button-small" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next <ChevronRight size={14}/></button>
-      </div>}
+      <Pager page={page} pages={pages} onChange={setPage}/>
     </section>}
   </div>;
 }

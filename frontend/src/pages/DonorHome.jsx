@@ -1,16 +1,17 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
   Leaf,
+  Search,
   Sparkles,
   Utensils,
   Truck,
   Wallet
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import StatCard from "../components/StatCard";
 import MealCard from "../components/MealCard";
@@ -31,6 +32,10 @@ function greeting() {
 export default function DonorHome() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { state } = useLocation();
+  const searchBox = useRef(null);
+  const latest = useRef(0);
+  const [search, setSearch] = useState("");
 
   const [meals, setMeals] = useState([]);
   const [mealsTotal, setMealsTotal] = useState(0);
@@ -40,24 +45,37 @@ export default function DonorHome() {
   const [mealsError, setMealsError] = useState("");
 
   async function loadMeals(page) {
+    const request = ++latest.current; // only the newest answer is shown
     try {
       setMealsLoading(true);
       setMealsError("");
-      const response = await mealsApi.list({ Page: page, PageSize: MEALS_PER_PAGE });
+      const response = await mealsApi.list({ Page: page, PageSize: MEALS_PER_PAGE, Search: search.trim() });
+      if (request !== latest.current) return;
       const items = (response?.items || []).map(toMealCard);
       setMeals(shown => page === 1 ? items : [...shown, ...items.filter(m => !shown.some(x => x.id === m.id))]);
       setMealsTotal(response?.totalCount || 0);
     } catch (error) {
-      setMealsError(error.message || "Could not load meals.");
+      if (request === latest.current) setMealsError(error.message || "Could not load meals.");
     } finally {
-      setMealsLoading(false);
+      if (request === latest.current) setMealsLoading(false);
     }
   }
 
   useEffect(() => {
-    loadMeals(1);
     loadAll(ordersApi.mine).then(setOrders).catch(error => setOrdersError(error.message));
   }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => loadMeals(1), search ? 250 : 0);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // The search button of the top bar.
+  useEffect(() => {
+    if (!state?.search) return;
+    searchBox.current.scrollIntoView({ block: "center" });
+    searchBox.current.focus();
+  }, [state?.search]);
 
   const delivered = (orders || []).filter(o => o.status === "Delivered");
   const mealsShared = delivered.reduce((sum, o) => sum + (o.items || []).reduce((n, i) => n + i.quantity, 0), 0);
@@ -172,6 +190,8 @@ export default function DonorHome() {
           </button>
         </div>
 
+        <div className="search-field"><Search size={16}/><input ref={searchBox} aria-label="Search meals" placeholder="Search by meal or restaurant..." value={search} onChange={e => setSearch(e.target.value)}/></div>
+
         {mealsLoading && !meals.length ? (
           <p className="muted">
             Loading available meals...
@@ -184,11 +204,10 @@ export default function DonorHome() {
           <div className="empty-state">
             <Utensils size={32} />
 
-            <h3>No meals available right now</h3>
+            <h3>{search.trim() ? "No meals match your search" : "No meals available right now"}</h3>
 
             <p className="muted">
-              There are currently no available meals.
-              Please check again later.
+              {search.trim() ? "Try another meal or restaurant name." : "There are currently no available meals. Please check again later."}
             </p>
           </div>
         ) : (

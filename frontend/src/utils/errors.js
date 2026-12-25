@@ -69,6 +69,8 @@ const fields = {
   name: "الاسم", email: "الإيميل", password: "كلمة السر", phone: "رقم الموبايل", code: "الكود",
   nameAr: "الاسم العربي", nameEn: "الاسم الإنجليزي", restaurantName: "اسم المطعم", address: "العنوان", latitude: "خط العرض", longitude: "خط الطول",
   description: "الوصف", originalPrice: "السعر الأصلي", discountedPrice: "السعر المخفّض",
+  currentPassword: "كلمة السر الحالية", newPassword: "كلمة السر الجديدة", walletNumber: "رقم المحفظة", issuer: "نوع المحفظة",
+  reason: "السبب", adminNote: "الملاحظة", amount: "المبلغ", vehicleType: "وسيلة التوصيل",
   quantity: "الكمية", pickupFrom: "بداية الاستلام", pickupUntil: "نهاية الاستلام", search: "البحث"
 };
 

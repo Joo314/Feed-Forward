@@ -95,7 +95,7 @@ export default function Checkout() {
         <h3>Do you want to track this donation?</h3>
         <div className="choice-list" role="radiogroup" aria-label="Track this donation">
           <TrackChoice icon={Bell} checked={track} disabled={locked} onChange={() => setTrack(true)} title="Yes, keep me posted" text="You get a notification at every delivery step. If the meals do not arrive, your money is refunded."/>
-          <TrackChoice icon={HandHeart} checked={!track} disabled={locked} onChange={() => setTrack(false)} title="No, I trust you with it" text="You only hear the final result. If the meals do not arrive, your money is not refunded: the platform uses it for another donation."/>
+          <TrackChoice icon={HandHeart} checked={!track} disabled={locked} onChange={() => setTrack(false)} title="No, I trust you with it" text="You only hear the final result. If the meals do not arrive, your money is not refunded: it is kept for another donation."/>
         </div>
 
         <div className="divider"/>
@@ -111,7 +111,6 @@ export default function Checkout() {
           : <>
             <PriceLine label={`Meals (${order ? order.items[0].quantity : quote.quantity})`} value={breakdown.mealsTotal}/>
             <PriceLine label={`Delivery${breakdown.distanceKm != null ? ` (${Number(breakdown.distanceKm).toFixed(1)} km)` : ""}`} value={breakdown.deliveryShare}/>
-            <PriceLine label="Platform" value={breakdown.platformShare}/>
             <PriceLine label="Payment gateway" value={breakdown.gatewayFee}/>
             <div className="divider"/>
             <PriceLine total label="You pay" value={breakdown.totalAmount}/>

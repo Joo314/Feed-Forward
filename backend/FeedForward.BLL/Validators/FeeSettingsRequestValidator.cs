@@ -10,7 +10,6 @@ public class FeeSettingsRequestValidator : AbstractValidator<FeeSettingsRequest>
     public FeeSettingsRequestValidator()
     {
         RuleFor(x => x.DeliveryPercent).NotNull().WithErrorCode(ErrorCodes.Required).InclusiveBetween(0m, 50m).WithErrorCode(ErrorCodes.OutOfRange);
-        RuleFor(x => x.PlatformPercent).NotNull().WithErrorCode(ErrorCodes.Required).InclusiveBetween(0m, 20m).WithErrorCode(ErrorCodes.OutOfRange);
         RuleFor(x => x.GatewayPercent).NotNull().WithErrorCode(ErrorCodes.Required).InclusiveBetween(0m, 2.75m).WithErrorCode(ErrorCodes.OutOfRange);
         RuleFor(x => x.GatewayFixed).NotNull().WithErrorCode(ErrorCodes.Required).InclusiveBetween(0m, 3m).WithErrorCode(ErrorCodes.OutOfRange);
         RuleFor(x => x.DeliveryBasePoints).InclusiveBetween(0, 500).When(x => x.DeliveryBasePoints.HasValue).WithErrorCode(ErrorCodes.OutOfRange);

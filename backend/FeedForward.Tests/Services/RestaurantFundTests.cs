@@ -32,6 +32,7 @@ public class RestaurantFundTests : IClassFixture<TestDatabase>
         var started = await _world.Flow().Donations.StartAsync(donor, await RestaurantIdAsync(restaurantUserId),
             new CreateRestaurantDonationRequest { Amount = amount });
         Assert.True(started.Succeeded, started.ErrorCode);
+        Assert.Equal(0m, started.Data!.PlatformAmount);
         var body = _world.Gateway.QueueWebhook(started.Data!.PaymentUrl.Split('/').Last(), amount);
         var result = await _world.Flow().Payments.HandleWebhookAsync(body, FakePaymentGateway.ValidHmac);
         Assert.Equal(WebhookOutcome.DonationPaid, result.Data);
@@ -68,7 +69,7 @@ public class RestaurantFundTests : IClassFixture<TestDatabase>
         Assert.Equal(WebhookOutcome.DuplicateIgnored, replay.Data);
 
         var ledger = await LedgerAsync(restaurant);
-        var split = PricingCalculator.SplitDonation(500m, 10m, 1m, 2.75m, 3m);
+        var split = PricingCalculator.SplitDonation(500m, 10m, 0m, 2.75m, 3m);
         Assert.Equal(split.DeliveryAmount, ledger.DeliveryFund);
         Assert.Equal(split.MealsAmount, ledger.MealCredit);
         Assert.Equal(2, ledger.Entries.TotalCount);
@@ -95,7 +96,7 @@ public class RestaurantFundTests : IClassFixture<TestDatabase>
         Assert.Equal(OrderStatus.Paid, placed.Data!.Status);
         Assert.Equal(0m, placed.Data.Breakdown.PlatformShare);
         Assert.Equal(0m, placed.Data.Breakdown.GatewayFee);
-        Assert.Equal(PricingCalculator.SplitDonation(500m, 10m, 1m, 2.75m, 3m).MealsAmount - 200m, (await LedgerAsync(restaurant)).MealCredit);
+        Assert.Equal(PricingCalculator.SplitDonation(500m, 10m, 0m, 2.75m, 3m).MealsAmount - 200m, (await LedgerAsync(restaurant)).MealCredit);
     }
 
     [Fact]
@@ -169,7 +170,7 @@ public class RestaurantFundTests : IClassFixture<TestDatabase>
         await DonateAsync(await _world.DonorAsync(), restaurant, 500m);
         ledger = await LedgerAsync(restaurant);
         Assert.Equal(0m, ledger.Advance);
-        Assert.Equal(PricingCalculator.SplitDonation(500m, 10m, 1m, 2.75m, 3m).DeliveryAmount - 20m, ledger.DeliveryFund);
+        Assert.Equal(PricingCalculator.SplitDonation(500m, 10m, 0m, 2.75m, 3m).DeliveryAmount - 20m, ledger.DeliveryFund);
     }
 
     private async Task EndPickupWindowAsync(int mealId)

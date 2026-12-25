@@ -27,7 +27,7 @@ public class SettingsAndNotificationTests : IClassFixture<TestDatabase>
 
         var saved = await _world.Flow().Settings.SaveFeesAsync(admin, new FeeSettingsRequest
         {
-            DeliveryPercent = 12m, PlatformPercent = 1m, GatewayPercent = 2.75m, GatewayFixed = 3m,
+            DeliveryPercent = 12m, GatewayPercent = 2.75m, GatewayFixed = 3m,
             MaxReassignAttempts = 3, PaymentTimeoutMin = 30, AcceptTimeoutMin = 15, PickupTimeoutMin = 30, DeliveryTimeoutMin = 60
         });
 

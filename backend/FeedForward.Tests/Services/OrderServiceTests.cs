@@ -26,7 +26,7 @@ public class OrderServiceTests : IClassFixture<TestDatabase>
         Assert.Equal(400m, order.Breakdown.MealsTotal);
         // No drop-off area → the minimum 20 points (1 point = 1 EGP).
         Assert.Equal(20m, order.Breakdown.DeliveryShare);
-        Assert.Equal(PricingCalculator.CalculateWithDeliveryShare(400m, 20m, 1, 2.75m, 3).TotalAmount, order.Breakdown.TotalAmount);
+        Assert.Equal(PricingCalculator.CalculateWithDeliveryShare(400m, 20m, 0, 2.75m, 3).TotalAmount, order.Breakdown.TotalAmount);
         Assert.NotNull(order.PaymentExpiresAt);
 
         var saved = await _world.LoadOrderAsync(order.Id);
@@ -60,7 +60,7 @@ public class OrderServiceTests : IClassFixture<TestDatabase>
 
         Assert.Equal(ErrorCodes.TotalChanged, result.ErrorCode);
         var breakdown = Assert.IsType<PriceBreakdownResponse>(result.Extensions!["newBreakdown"]);
-        Assert.Equal(PricingCalculator.CalculateWithDeliveryShare(100m, 20m, 1, 2.75m, 3).TotalAmount, breakdown.TotalAmount);
+        Assert.Equal(PricingCalculator.CalculateWithDeliveryShare(100m, 20m, 0, 2.75m, 3).TotalAmount, breakdown.TotalAmount);
         Assert.Equal(5, (await _world.LoadMealQuantityAsync(meal.Id)));
     }
 

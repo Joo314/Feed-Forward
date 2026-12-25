@@ -35,7 +35,7 @@ export default function OrderDetails({ id }) {
       {order.items.map(i => <Row key={i.mealId} label={<>{i.quantity} × <bdi>{i.mealName}</bdi></>} value={money(i.quantity * i.unitPrice)}/>)}
       <Row label="Meals total" value={money(b.mealsTotal)}/>
       <Row label={`Delivery · ${b.deliveryPoints} points${b.distanceKm != null ? ` · ${b.distanceKm} km` : ""}`} value={money(b.deliveryShare)}/>
-      <Row label="Platform" value={money(b.platformShare)}/>
+      {b.platformShare > 0 && <Row label="Platform (older orders)" value={money(b.platformShare)}/>}
       <Row label="Payment gateway" value={money(b.gatewayFee)}/>
       <Row label="Total" value={money(b.totalAmount)}/>
     </div>
@@ -43,7 +43,7 @@ export default function OrderDetails({ id }) {
       <h3>Timeline</h3>
       <Row label="Donor" value={order.donorName || "—"}/>
       <Row label="Donor tracks it" value={order.trackDelivery ? "Yes" : "No"}/>
-      {order.keptByPlatformAt && <Row label="Money kept by the platform" value={time(order.keptByPlatformAt)}/>}
+      {order.keptByPlatformAt && <Row label="Money kept for another donation" value={time(order.keptByPlatformAt)}/>}
       <Row label="Created" value={time(order.createdAt)}/>
       <Row label="Paid" value={time(order.paidAt)}/>
       <Row label="Ready" value={time(order.readyAt)}/>

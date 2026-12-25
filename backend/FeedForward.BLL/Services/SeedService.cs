@@ -52,13 +52,13 @@ public class SeedService : ISeedService
 
         await SeedAdminAsync(now);
 
-        // BR-04 seed: 10 / 1 / 2.75 / 3.00 / 3 / 10 / 15 / 30 / 60.
+        // BR-04 seed: 10 / 0 (the platform takes nothing) / 2.75 / 3.00 / 3 / 10 / 15 / 30 / 60.
         if (!await _seedRepository.AnyFeeSettingAsync())
         {
             _feeSettingRepository.Add(new FeeSetting
             {
                 DeliveryPercent = 10.00m,
-                PlatformPercent = 1.00m,
+                PlatformPercent = 0m,
                 GatewayPercent = 2.7500m,
                 GatewayFixed = 3.00m,
                 // Delivery by distance: 15 points + 5 per road km, between 20 and 80 points, 1 point = 1 EGP.

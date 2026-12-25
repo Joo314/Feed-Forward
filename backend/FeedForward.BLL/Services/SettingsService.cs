@@ -35,7 +35,8 @@ public class SettingsService : ISettingsService
             DeliveryMaxPoints = Math.Max(minPoints, request.DeliveryMaxPoints ?? current.DeliveryMaxPoints),
             PointValue = request.PointValue ?? current.PointValue,
             DeliveryPercent = request.DeliveryPercent!.Value,
-            PlatformPercent = request.PlatformPercent!.Value,
+            // Owner decision 2026-12-25: the platform takes nothing from donations.
+            PlatformPercent = 0m,
             GatewayPercent = request.GatewayPercent!.Value,
             GatewayFixed = request.GatewayFixed!.Value,
             MaxReassignAttempts = request.MaxReassignAttempts!.Value,
@@ -82,7 +83,6 @@ public class SettingsService : ISettingsService
     {
         Id = f.Id,
         DeliveryPercent = f.DeliveryPercent,
-        PlatformPercent = f.PlatformPercent,
         GatewayPercent = f.GatewayPercent,
         GatewayFixed = f.GatewayFixed,
         DeliveryBasePoints = f.DeliveryBasePoints,

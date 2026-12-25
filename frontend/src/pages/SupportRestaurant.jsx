@@ -44,7 +44,7 @@ export default function SupportRestaurant() {
           <label>Amount (EGP)<input type="number" required min={1} max={100000} step={0.01} value={amount} onChange={e => { setAmount(e.target.value); setDonation(null); }}/></label>
           <Feedback {...action}/>
           {!donation ? <button className="button button-primary button-full" disabled={action.busy}><HeartHandshake size={16}/> {action.busy ? "Please wait..." : "Continue"}</button> : <>
-            <Line label="Meals" value={donation.mealsAmount}/><Line label="Delivery" value={donation.deliveryAmount}/><Line label="Platform" value={donation.platformAmount}/><Line label="Payment gateway" value={donation.gatewayFee}/><Line label="You pay" value={donation.amount}/>
+            <Line label="Meals" value={donation.mealsAmount}/><Line label="Delivery" value={donation.deliveryAmount}/><Line label="Payment gateway" value={donation.gatewayFee}/><Line label="You pay" value={donation.amount}/>
             <button type="button" className="button button-primary button-full" onClick={() => openDonationPayment(donation)}>Pay {money(donation.amount)} <ArrowRight size={16}/></button>
           </>}
         </form>}

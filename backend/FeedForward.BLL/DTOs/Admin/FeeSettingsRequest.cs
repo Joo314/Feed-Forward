@@ -4,7 +4,6 @@ namespace FeedForward.BLL.DTOs.Admin;
 public class FeeSettingsRequest
 {
     public decimal? DeliveryPercent { get; set; }
-    public decimal? PlatformPercent { get; set; }
     public decimal? GatewayPercent { get; set; }
     public decimal? GatewayFixed { get; set; }
     // Delivery by distance (optional: left out = keep the current value). DeliveryPercent now only splits

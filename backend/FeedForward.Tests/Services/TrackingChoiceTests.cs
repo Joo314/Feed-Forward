@@ -83,7 +83,7 @@ public class TrackingChoiceTests : IClassFixture<TestDatabase>
 
         var after = await _world.Flow().Monitoring.GetPlatformFundAsync();
         Assert.Equal(before.Orders + 1, after.Orders);
-        Assert.Equal(order.DeliveryShare + order.PlatformShare, after.Amount - before.Amount);
+        Assert.Equal(order.DeliveryShare, after.Amount - before.Amount);
     }
 
     [Fact]
@@ -124,6 +124,7 @@ public class TrackingChoiceTests : IClassFixture<TestDatabase>
         var quote = (await _world.Flow().Orders.QuotePriceAsync(new PriceQuoteRequest { MealId = meal.Id, Amount = 500m })).Data!;
         var oneMore = (await _world.Flow().Orders.QuotePriceAsync(new PriceQuoteRequest { MealId = meal.Id, Quantity = quote.Quantity + 1 })).Data!;
 
+        Assert.Equal(0m, quote.Breakdown.PlatformShare);
         Assert.True(quote.Breakdown.TotalAmount <= 500m);
         Assert.True(oneMore.Breakdown.TotalAmount > 500m);
         Assert.Equal(500m, quote.Breakdown.TotalAmount + quote.Unspent);

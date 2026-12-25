@@ -4,8 +4,7 @@ import { adminApi } from "../services/api";
 
 // [key, label, min, max, step]: the ranges and decimals the API accepts and stores.
 const FEE_GROUPS = [
-  ["Order fees", "Added to the meals' price on every new order.", [
-    ["platformPercent", "Platform (%)", 0, 20, 0.01],
+  ["Order fees", "Taken out of the donor's amount on every new order. The platform takes nothing.", [
     ["gatewayPercent", "Payment gateway (%)", 0, 2.75, 0.0001],
     ["gatewayFixed", "Payment gateway fixed (EGP)", 0, 3, 0.01],
     ["deliveryPercent", "Delivery share of restaurant donations (%)", 0, 50, 0.01]]],

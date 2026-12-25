@@ -2,6 +2,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Bell, ChevronDown, CircleHelp, LayoutDashboard, Utensils, Wallet, Truck, Camera, Users, MessageCircle, Sparkles, PlusCircle, LogOut, Menu, X, HeartHandshake, Search, ClipboardList, Settings, MapPin } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { useUnread } from "../utils/useUnread";
 import Brand from "../components/Brand";
 
 const navByRole = {
@@ -16,6 +17,7 @@ export default function AppLayout() {
   const { user, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const notifications = useUnread();
   const navigate = useNavigate();
   const nav = navByRole[user?.role] || navByRole.donor;
   const pageTitle = location.pathname.split("/").filter(Boolean).pop()?.replaceAll("-", " ") || "Overview";
@@ -39,9 +41,9 @@ export default function AppLayout() {
       <header className="topbar">
         <button className="mobile-menu" onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X/> : <Menu/>}</button>
         <div className="breadcrumb">Workspace <span>/</span> <b>{pageTitle}</b></div>
-        <div className="topbar-actions"><button className="icon-button"><Search size={18}/></button><button className="icon-button notification"><Bell size={18}/><i/></button><div className="top-user"><span className="top-avatar">{user?.name?.[0] || "F"}</span><span><b>{user?.name}</b><small>{roleLabels[user?.role]}</small></span></div></div>
+        <div className="topbar-actions"><button className="icon-button"><Search size={18}/></button><button className="icon-button notification" aria-label={notifications.unread ? `Notifications, ${notifications.unread} unread` : "Notifications"} onClick={() => navigate("/notifications")}><Bell size={18}/>{notifications.unread > 0 && <i/>}</button><div className="top-user"><span className="top-avatar">{user?.name?.[0] || "F"}</span><span><b>{user?.name}</b><small>{roleLabels[user?.role]}</small></span></div></div>
       </header>
-      <div className="page-content"><Outlet/></div>
+      <div className="page-content"><Outlet context={notifications}/></div>
       <footer className="footer"><span>© 2026 Feed Forward</span><span><CircleHelp size={14}/> Need help? <b>Contact support</b></span></footer>
     </main>
   </div>;

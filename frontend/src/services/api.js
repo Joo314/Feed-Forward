@@ -108,6 +108,12 @@ export const deliveryApi = {
   earnings: params => apiRequest(`/providers/me/earnings${query({ Page: 1, PageSize: 30, ...params })}`)
 };
 
+export const notificationsApi = {
+  list: params => apiRequest(`/notifications${query(params)}`),
+  markRead: id => apiRequest(`/notifications/${id}/read`, { method: "PUT" }),
+  markAllRead: () => apiRequest("/notifications/read", { method: "PUT" })
+};
+
 export const adminApi = {
   accounts: params => apiRequest(`/admin/accounts${query({ Page: 1, PageSize: 50, ...params })}`),
   updateAccount: (id, payload) => apiRequest(`/admin/accounts/${id}/status`, { method: "PUT", body: payload }),

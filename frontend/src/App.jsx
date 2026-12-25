@@ -21,6 +21,7 @@ import AdminOrders from "./pages/AdminOrders";
 import AdminSettings from "./pages/AdminSettings";
 import AdminAreas from "./pages/AdminAreas";
 import PaymentResult from "./pages/PaymentResult";
+import Notifications from "./pages/Notifications";
 import NotFound from "./pages/NotFound";
 
 const AREAS = ["donor", "restaurant", "delivery", "admin"];
@@ -59,6 +60,7 @@ export default function App() {
         <Route path="admin/settings" element={<AdminSettings />} />
         <Route path="admin/proofs" element={<AdminProofs />} />
         <Route path="admin/payouts" element={<AdminPayouts />} />
+        <Route path="notifications" element={<Notifications />} />
         <Route path="payment/result" element={<PaymentResult />} />
         <Route path="*" element={<NotFound />} />
       </Route>

@@ -22,8 +22,11 @@ public class AdminAreasController : ApiControllerBase
 
     [HttpPost]
     [ProducesResponseType(typeof(AreaResponse), StatusCodes.Status201Created)]
-    public async Task<IActionResult> Add(AreaRequest request) =>
-        StatusCode(StatusCodes.Status201Created, await _monitoringService.AddAreaAsync(request));
+    public async Task<IActionResult> Add(AreaRequest request)
+    {
+        var result = await _monitoringService.AddAreaAsync(request);
+        return result.Succeeded ? StatusCode(StatusCodes.Status201Created, result.Data) : Failure(result);
+    }
 
     [HttpPut("{areaId:int}")]
     [ProducesResponseType(typeof(AreaResponse), StatusCodes.Status200OK)]

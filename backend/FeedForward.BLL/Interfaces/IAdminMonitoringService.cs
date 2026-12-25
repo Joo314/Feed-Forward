@@ -13,7 +13,7 @@ public interface IAdminMonitoringService
     Task<PagedResult<FlaggedProviderResponse>> ListFlaggedProvidersAsync(PageRequest request);
     Task<ServiceResult<FlaggedProviderResponse>> UpdateProviderFlagAsync(int providerId, UpdateProviderFlagRequest request);
     Task<PagedResult<AreaResponse>> ListAreasAsync(ListAreasRequest request);
-    Task<AreaResponse> AddAreaAsync(AreaRequest request);
+    Task<ServiceResult<AreaResponse>> AddAreaAsync(AreaRequest request);
     Task<ServiceResult<AreaResponse>> UpdateAreaAsync(int areaId, AreaRequest request);
     Task<PagedResult<RestaurantSummaryResponse>> ListRestaurantsAsync(ListRestaurantsRequest request);
 }

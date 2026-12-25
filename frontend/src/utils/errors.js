@@ -34,6 +34,7 @@ const messages = {
   PAYMENT_WINDOW_CLOSED: "وقت الدفع للطلب ده خلص. اعمل طلب جديد.",
   ORDER_ALREADY_TAKEN: "مندوب تاني أخد الطلب ده.",
   AREA_NOT_AVAILABLE: "منطقة التوزيع دي مش متاحة. اختار منطقة تانية.",
+  AREA_NAME_TAKEN: "فيه منطقة تانية بنفس الاسم العربي أو الإنجليزي.",
   PROVIDER_HAS_DEBT: "عليك مبلغ للمنصة من توصيلة فشلت. سدّده للإدارة الأول عشان تقدر تقبل طلبات.",
   CAPTURE_TOKEN_INVALID: "حصلت مشكلة في تأكيد الصورة. حاول تاني.",
   CAPTURE_TOKEN_EXPIRED: "وقت رفع الصورة خلص. حاول تاني.",
@@ -66,7 +67,7 @@ const messages = {
 
 const fields = {
   name: "الاسم", email: "الإيميل", password: "كلمة السر", phone: "رقم الموبايل", code: "الكود",
-  restaurantName: "اسم المطعم", address: "العنوان", latitude: "خط العرض", longitude: "خط الطول",
+  nameAr: "الاسم العربي", nameEn: "الاسم الإنجليزي", restaurantName: "اسم المطعم", address: "العنوان", latitude: "خط العرض", longitude: "خط الطول",
   description: "الوصف", originalPrice: "السعر الأصلي", discountedPrice: "السعر المخفّض",
   quantity: "الكمية", pickupFrom: "بداية الاستلام", pickupUntil: "نهاية الاستلام", search: "البحث"
 };

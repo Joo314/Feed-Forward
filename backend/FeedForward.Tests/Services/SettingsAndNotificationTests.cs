@@ -39,6 +39,26 @@ public class SettingsAndNotificationTests : IClassFixture<TestDatabase>
     }
 
     [Fact]
+    public async Task Areas_DuplicateNameIsRefused_AndTurnedOffAreasAreHidden()
+    {
+        var first = (await _world.Flow().Monitoring.AddAreaAsync(Area("منطقة أولى", "First area"))).Data!;
+        var second = (await _world.Flow().Monitoring.AddAreaAsync(Area("منطقة تانية", "Second area"))).Data!;
+
+        Assert.Equal(ErrorCodes.AreaNameTaken, (await _world.Flow().Monitoring.AddAreaAsync(Area("منطقة تالتة", " First area "))).ErrorCode);
+        Assert.Equal(ErrorCodes.AreaNameTaken, (await _world.Flow().Monitoring.UpdateAreaAsync(second.Id, Area("منطقة أولى", "Second area"))).ErrorCode);
+
+        // An area may keep its own name, and once off donors no longer see it.
+        var off = Area("منطقة أولى", "First area");
+        off.IsActive = false;
+        Assert.True((await _world.Flow().Monitoring.UpdateAreaAsync(first.Id, off)).Succeeded);
+        var active = await _world.Flow().Monitoring.ListAreasAsync(new ListAreasRequest { IsActive = true, PageSize = 50 });
+        Assert.DoesNotContain(active.Items, a => a.Id == first.Id);
+        Assert.Contains(active.Items, a => a.Id == second.Id);
+    }
+
+    private static AreaRequest Area(string nameAr, string nameEn) => new() { NameAr = nameAr, NameEn = nameEn, Latitude = 30m, Longitude = 31m };
+
+    [Fact]
     public void RecommendationWeights_MustSumToOne()
     {
         var request = new RecommendationSettingsRequest

@@ -138,7 +138,7 @@ public class OrderServiceTests : IClassFixture<TestDatabase>
     public async Task Place_WithAnArea_PricesTheDeliveryByRoadDistance()
     {
         var meal = await _world.MealAsync(await _world.RestaurantUserAsync(), price: 100m);
-        var area = await _world.Flow().Monitoring.AddAreaAsync(new AreaRequest { NameAr = "منطقة", NameEn = "Area", Latitude = 30.00m, Longitude = 31.25m });
+        var area = (await _world.Flow().Monitoring.AddAreaAsync(new AreaRequest { NameAr = "منطقة", NameEn = "Area", Latitude = 30.00m, Longitude = 31.25m })).Data!;
 
         var quote = await _world.Flow().Orders.QuoteDeliveryAsync(meal.RestaurantId, area.Id);
         var result = await _world.Flow().Orders.PlaceAsync(await _world.DonorAsync(), new PlaceOrderRequest

@@ -19,6 +19,7 @@ import AdminProofs from "./pages/AdminProofs";
 import AdminPayouts from "./pages/AdminPayouts";
 import AdminOrders from "./pages/AdminOrders";
 import AdminSettings from "./pages/AdminSettings";
+import AdminAreas from "./pages/AdminAreas";
 import PaymentResult from "./pages/PaymentResult";
 import NotFound from "./pages/NotFound";
 
@@ -54,6 +55,7 @@ export default function App() {
         <Route path="delivery/earnings" element={<Earnings />} />
         <Route path="admin" element={<AdminDashboard />} />
         <Route path="admin/orders" element={<AdminOrders />} />
+        <Route path="admin/areas" element={<AdminAreas />} />
         <Route path="admin/settings" element={<AdminSettings />} />
         <Route path="admin/proofs" element={<AdminProofs />} />
         <Route path="admin/payouts" element={<AdminPayouts />} />

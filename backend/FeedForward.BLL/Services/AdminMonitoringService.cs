@@ -3,6 +3,7 @@ using FeedForward.BLL.DTOs.Common;
 using FeedForward.BLL.DTOs.Orders;
 using FeedForward.BLL.DTOs.Profiles;
 using FeedForward.BLL.DTOs.Proofs;
+using FeedForward.BLL.Errors;
 using FeedForward.BLL.Interfaces;
 using FeedForward.BLL.Mapping;
 using FeedForward.DAL.Entities;
@@ -95,13 +96,16 @@ public class AdminMonitoringService : IAdminMonitoringService
         return PagedResult<AreaResponse>.From(page, request.PageSize, ToResponse);
     }
 
-    public async Task<AreaResponse> AddAreaAsync(AreaRequest request)
+    public async Task<ServiceResult<AreaResponse>> AddAreaAsync(AreaRequest request)
     {
+        if (await _areaRepository.NameTakenAsync(request.NameAr!.Trim(), request.NameEn!.Trim(), 0))
+            return ServiceResult<AreaResponse>.Conflict(ErrorCodes.AreaNameTaken);
+
         var area = new Area();
         Apply(area, request);
         _areaRepository.Add(area);
         await _areaRepository.SaveChangesAsync();
-        return ToResponse(area);
+        return ServiceResult<AreaResponse>.Success(ToResponse(area));
     }
 
     public async Task<ServiceResult<AreaResponse>> UpdateAreaAsync(int areaId, AreaRequest request)
@@ -109,6 +113,9 @@ public class AdminMonitoringService : IAdminMonitoringService
         var area = await _areaRepository.GetByIdAsync(areaId);
         if (area == null)
             return ServiceResult<AreaResponse>.NotFound();
+
+        if (await _areaRepository.NameTakenAsync(request.NameAr!.Trim(), request.NameEn!.Trim(), areaId))
+            return ServiceResult<AreaResponse>.Conflict(ErrorCodes.AreaNameTaken);
 
         Apply(area, request);
         await _areaRepository.SaveChangesAsync();

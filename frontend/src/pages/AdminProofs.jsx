@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, X } from "lucide-react";
 import { adminApi } from "../services/api";
 
@@ -12,10 +12,13 @@ export default function AdminProofs() {
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("NeedsReview");
+  // The tab open now: a review that ends after the admin switched tabs reloads that tab, not the old one.
+  const statusRef = useRef(status);
+  statusRef.current = status;
 
   async function load() {
     try {
-      const page = await adminApi.proofs({ Status: status, Page: 1, PageSize: PAGE_SIZE });
+      const page = await adminApi.proofs({ Status: statusRef.current, Page: 1, PageSize: PAGE_SIZE });
       const details = await Promise.all((page?.items || []).map(p => adminApi.proof(p.id)));
       setProofs(details); setTotal(page?.totalCount || 0);
     } catch (e) { setError(e.message); }

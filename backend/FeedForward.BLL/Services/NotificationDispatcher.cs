@@ -16,7 +16,8 @@ public class NotificationDispatcher : INotificationDispatcher
     {
         NotificationType.OrderPaid, NotificationType.OrderDelivered, NotificationType.OrderFailed, NotificationType.OrderRefunded,
         NotificationType.DonationThanks, NotificationType.PhotoNeedsReview, NotificationType.AccountApproved,
-        NotificationType.AccountRejected, NotificationType.ReportDecided, NotificationType.PayoutSent, NotificationType.PayoutFailed
+        NotificationType.AccountRejected, NotificationType.ReportDecided, NotificationType.PayoutSent, NotificationType.PayoutFailed,
+        NotificationType.RefundFailed
     };
 
     private readonly IUserRepository _userRepository;

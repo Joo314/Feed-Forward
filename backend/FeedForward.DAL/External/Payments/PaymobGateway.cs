@@ -139,8 +139,10 @@ public class PaymobGateway : IPaymentGateway
         var json = await response.Content.ReadAsStringAsync(cancellationToken);
         if (!response.IsSuccessStatusCode)
         {
+            // A 4xx is Paymob's answer (refused); a 5xx says nothing about the refund, so it is retried like an outage.
+            var refused = (int)response.StatusCode < 500;
             _logger.LogError("Paymob refund failed with {Status}: {Body}", (int)response.StatusCode, json);
-            return new GatewayRefundResult(false, null);
+            return new GatewayRefundResult(false, null, refused);
         }
 
         using var document = JsonDocument.Parse(json);
@@ -149,7 +151,7 @@ public class PaymobGateway : IPaymentGateway
         var refundRef = root.TryGetProperty("id", out var id) ? ReadAsString(id) : null;
         if (!succeeded)
             _logger.LogError("Paymob refund was not successful: {Body}", json);
-        return new GatewayRefundResult(succeeded, refundRef);
+        return new GatewayRefundResult(succeeded, refundRef, Refused: !succeeded);
     }
 
     private static long ToCents(decimal amount) => (long)decimal.Round(amount * 100m, 0, MidpointRounding.AwayFromZero);

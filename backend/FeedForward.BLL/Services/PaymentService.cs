@@ -17,6 +17,10 @@ namespace FeedForward.BLL.Services;
 public class PaymentService : IPaymentService
 {
     private const int MinimumSecondsToPay = 60;
+    // Refusals from Paymob before the timer stops retrying a refund and asks an administrator.
+    public const int MaxRefundRefusals = 5;
+    // Wait after a refund got no answer (network error, timeout, 5xx) before the timer tries again.
+    public static readonly TimeSpan OutageRetryDelay = TimeSpan.FromMinutes(15);
 
     private readonly IPaymentRepository _paymentRepository;
     private readonly IOrderRepository _orderRepository;
@@ -170,7 +174,22 @@ public class PaymentService : IPaymentService
         return saved;
     }
 
-    public async Task<ServiceResult> RefundOrderAsync(int orderId)
+    public async Task<ServiceResult> RefundOrderAsync(int orderId, DateTimeOffset? now = null) =>
+        await RefundOrderAsync(orderId, now ?? DateTimeOffset.UtcNow, manual: false);
+
+    // An administrator retries a refund the timer gave up on (or any failed one) after fixing its cause.
+    // Same idempotency key as the timer's attempts, so the money can never be refunded twice.
+    public async Task<ServiceResult> RetryRefundAsync(int orderId)
+    {
+        var order = await _orderRepository.GetWithDetailsAsync(orderId);
+        if (order == null)
+            return ServiceResult.NotFound();
+        if (order.Status != OrderStatus.Failed || order.Source != OrderSource.DonorPurchase)
+            return ServiceResult.Conflict(ErrorCodes.InvalidState);
+        return await RefundOrderAsync(orderId, DateTimeOffset.UtcNow, manual: true);
+    }
+
+    private async Task<ServiceResult> RefundOrderAsync(int orderId, DateTimeOffset now, bool manual)
     {
         var order = await _orderRepository.GetWithDetailsAsync(orderId);
         if (order == null)
@@ -198,7 +217,10 @@ public class PaymentService : IPaymentService
             return ServiceResult.Conflict(ErrorCodes.InvalidState);
         }
 
-        if (!await RefundAsync(payment, order, order.TotalAmount, $"refund-order-{order.Id}", "Order failed (BR-08)"))
+        var outcome = await RefundAsync(payment, order, order.TotalAmount, $"refund-order-{order.Id}", "Order failed (BR-08)", now, manual);
+        if (outcome == RefundOutcome.Refused)
+            return ServiceResult.Conflict(ErrorCodes.RefundRefused);
+        if (outcome != RefundOutcome.Succeeded)
             return ServiceResult.Unavailable();
 
         // Failed before pickup: the restaurant's held money goes back to the donor with the refund.
@@ -210,19 +232,27 @@ public class PaymentService : IPaymentService
         return ServiceResult.Success();
     }
 
+    private enum RefundOutcome { Succeeded, Refused, Unavailable, Waiting }
+
     // One Refund row per key; a failed attempt is retried later with the same row. Never more than what was captured.
-    private async Task<bool> RefundAsync(Payment payment, Order order, decimal amount, string key, string reason)
+    // Paymob's refusals are counted: after MaxRefundRefusals the timer stops and every administrator is told once.
+    // A network error or timeout is not an answer, so it is not counted; the timer waits OutageRetryDelay instead.
+    private async Task<RefundOutcome> RefundAsync(Payment payment, Order order, decimal amount, string key, string reason,
+        DateTimeOffset? now = null, bool manual = false)
     {
+        var at = now ?? DateTimeOffset.UtcNow;
         var refund = await _paymentRepository.GetRefundByKeyAsync(key);
         if (refund?.Status == RefundStatus.Succeeded)
-            return true;
+            return RefundOutcome.Succeeded;
+        if (refund != null && !manual && (refund.Status == RefundStatus.NeedsAdmin || refund.NextAttemptAt > at))
+            return RefundOutcome.Waiting;
 
         var alreadyRefunded = payment.Refunds.Where(r => r.Status == RefundStatus.Succeeded && r.IdempotencyKey != key).Sum(r => r.Amount);
         var toRefund = Math.Min(amount, payment.Amount - alreadyRefunded);
         if (toRefund <= 0)
         {
             _logger.LogError("Nothing left to refund on payment {PaymentId}.", payment.Id);
-            return false;
+            return RefundOutcome.Unavailable;
         }
 
         if (refund == null)
@@ -241,27 +271,55 @@ public class PaymentService : IPaymentService
             await _paymentRepository.SaveChangesAsync();
         }
 
-        var succeeded = false;
+        GatewayRefundResult? result = null;
         if (_gateway.IsConfigured && payment.TransactionRef != null)
         {
             try
             {
-                var result = await _gateway.RefundAsync(payment.TransactionRef, refund.Amount);
-                succeeded = result.Succeeded;
+                result = await _gateway.RefundAsync(payment.TransactionRef, refund.Amount);
                 refund.RefundRef = result.RefundRef;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Refund {Key} failed; it will be retried.", key);
+                _logger.LogError(ex, "Refund {Key} got no answer from the gateway; it will be retried later.", key);
             }
         }
 
-        refund.Status = succeeded ? RefundStatus.Succeeded : RefundStatus.Failed;
-        if (succeeded)
+        RefundOutcome outcome;
+        if (result?.Succeeded == true)
+        {
+            refund.Status = RefundStatus.Succeeded;
+            refund.NextAttemptAt = null;
             payment.Status = alreadyRefunded + refund.Amount >= payment.Amount ? PaymentStatus.Refunded : PaymentStatus.PartiallyRefunded;
+            outcome = RefundOutcome.Succeeded;
+        }
+        else if (result?.Refused == true)
+        {
+            refund.Attempts++;
+            refund.NextAttemptAt = null;
+            if (refund.Status != RefundStatus.NeedsAdmin && refund.Attempts >= MaxRefundRefusals)
+            {
+                refund.Status = RefundStatus.NeedsAdmin;
+                _logger.LogError("Refund {Key} was refused {Attempts} times; an administrator must retry it.", key, refund.Attempts);
+                await _notificationService.AddForAdminsAsync(NotificationType.RefundFailed, order.Id);
+            }
+            else if (refund.Status != RefundStatus.NeedsAdmin)
+            {
+                refund.Status = RefundStatus.Failed;
+            }
+            outcome = RefundOutcome.Refused;
+        }
+        else
+        {
+            // No answer (network error, timeout, 5xx) or no gateway: not counted, retried after a pause.
+            if (refund.Status != RefundStatus.NeedsAdmin)
+                refund.Status = RefundStatus.Failed;
+            refund.NextAttemptAt = at.Add(OutageRetryDelay);
+            outcome = RefundOutcome.Unavailable;
+        }
 
         await _paymentRepository.SaveChangesAsync();
-        return succeeded;
+        return outcome;
     }
 
     // The filtered unique index on TransactionRef stops a second save of the same transaction (two webhooks at once).

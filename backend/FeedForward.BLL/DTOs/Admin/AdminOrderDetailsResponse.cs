@@ -7,4 +7,5 @@ public class AdminOrderDetailsResponse : OrderResponse
 {
     public string? DonorName { get; set; }
     public List<AdminDeliveryResponse> Deliveries { get; set; } = new();
+    public List<AdminRefundResponse> Refunds { get; set; } = new();
 }

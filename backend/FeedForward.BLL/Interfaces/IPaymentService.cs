@@ -12,5 +12,7 @@ public interface IPaymentService
     Task<ServiceResult<WebhookOutcome>> HandleWebhookAsync(string body, string? hmac);
 
     // BR-08 / T19: refunds everything the donor paid for a Failed order (gateway fee included). Safe to call again.
-    Task<ServiceResult> RefundOrderAsync(int orderId);
+    // now: the timer's clock (defaults to the current time); used to space out retries after an outage.
+    Task<ServiceResult> RefundOrderAsync(int orderId, DateTimeOffset? now = null);
+    Task<ServiceResult> RetryRefundAsync(int orderId);
 }

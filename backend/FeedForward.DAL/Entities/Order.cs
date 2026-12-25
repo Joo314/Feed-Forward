@@ -41,4 +41,5 @@ public class Order
     public Area? DropoffArea { get; set; }
     public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
     public ICollection<Delivery> Deliveries { get; set; } = new List<Delivery>();
+    public ICollection<Refund> Refunds { get; set; } = new List<Refund>();
 }

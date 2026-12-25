@@ -126,7 +126,7 @@ public class OrderTimerService : IOrderTimerService
                 return await FailAsync(order, now);
 
             case OrderStatus.Failed when order.Source != OrderSource.RestaurantSurplus:
-                return (await _paymentService.RefundOrderAsync(order.Id)).Succeeded && order.Status == OrderStatus.Refunded;
+                return (await _paymentService.RefundOrderAsync(order.Id, now)).Succeeded && order.Status == OrderStatus.Refunded;
 
             default:
                 return false;
@@ -161,7 +161,7 @@ public class OrderTimerService : IOrderTimerService
         await _orderRepository.SaveChangesAsync();
 
         if (order.Source != OrderSource.RestaurantSurplus)
-            await _paymentService.RefundOrderAsync(order.Id);
+            await _paymentService.RefundOrderAsync(order.Id, now);
         return true;
     }
 }

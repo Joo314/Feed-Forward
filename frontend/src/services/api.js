@@ -137,6 +137,7 @@ export const adminApi = {
   updateAccount: (id, payload) => apiRequest(`/admin/accounts/${id}/status`, { method: "PUT", body: payload }),
   orders: params => apiRequest(`/admin/orders${query(params)}`),
   order: id => apiRequest(`/admin/orders/${id}`),
+  retryRefund: id => apiRequest(`/admin/orders/${id}/refund`, { method: "POST" }),
   areas: params => apiRequest(`/admin/areas${query(params)}`),
   addArea: payload => apiRequest("/admin/areas", { method: "POST", body: payload }),
   updateArea: (id, payload) => apiRequest(`/admin/areas/${id}`, { method: "PUT", body: payload }),

@@ -72,7 +72,7 @@ public class OrderTimerServiceTests : IClassFixture<TestDatabase>
     }
 
     [Fact]
-    public async Task FailedRefund_IsRetriedOnTheNextRun()
+    public async Task FailedRefund_AfterAnOutage_IsRetriedAfterThePause()
     {
         var provider = await _world.ProviderUserAsync();
         var (_, _, orderId) = await _world.ReadyOrderAsync();
@@ -89,7 +89,7 @@ public class OrderTimerServiceTests : IClassFixture<TestDatabase>
             _world.Gateway.FailRefunds = false;
         }
 
-        await _world.Flow().Timers.RunAsync(DateTimeOffset.UtcNow.AddMinutes(62));
+        await _world.Flow().Timers.RunAsync(DateTimeOffset.UtcNow.AddMinutes(61 + FeedForward.BLL.Services.PaymentService.OutageRetryDelay.TotalMinutes + 1));
         Assert.Equal(OrderStatus.Refunded, (await _world.LoadOrderAsync(orderId)).Status);
     }
 }

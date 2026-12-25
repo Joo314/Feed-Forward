@@ -52,7 +52,10 @@ public class OrderRepository : GenericRepository<Order>, IOrderRepository
                 || (o.Status == OrderStatus.PickedUp
                     && o.Deliveries.Any(d => d.Status == DeliveryStatus.Active && d.PickedUpAt <= deliveryDue))
                 || (o.Status == OrderStatus.Failed && (o.Source == OrderSource.DonorPurchase
-                    || (o.Source == OrderSource.RestaurantCredit && !o.Deliveries.Any(d => d.PickedUpAt != null)))))
+                    || (o.Source == OrderSource.RestaurantCredit && !o.Deliveries.Any(d => d.PickedUpAt != null)))
+                    // A refund waiting for an administrator, or pausing after an outage, is not retried by the timer.
+                    && !o.Refunds.Any(r => r.IdempotencyKey.StartsWith("refund-order-")
+                                           && (r.Status == RefundStatus.NeedsAdmin || r.NextAttemptAt > now))))
             .OrderBy(o => o.Id)
             .Select(o => o.Id)
             .ToListAsync();
@@ -89,6 +92,7 @@ public class OrderRepository : GenericRepository<Order>, IOrderRepository
             .Include(o => o.Donor)
             .Include(o => o.Deliveries).ThenInclude(d => d.Provider).ThenInclude(p => p.User)
             .Include(o => o.Deliveries).ThenInclude(d => d.HandoverProofs)
+            .Include(o => o.Refunds)
             .AsSplitQuery()
             .FirstOrDefaultAsync(o => o.Id == orderId);
 }

@@ -24,6 +24,8 @@ public static class OrderMapping
             UnitPrice = i.UnitPrice
         }).ToList();
         response.Breakdown = order.ToBreakdown();
+        response.TrackDelivery = order.TrackDelivery;
+        response.KeptByPlatformAt = order.KeptByPlatformAt;
         response.AttemptCount = order.AttemptCount;
         response.CreatedAt = order.CreatedAt;
         response.StatusChangedAt = order.StatusChangedAt;

@@ -42,6 +42,8 @@ export default function OrderDetails({ id }) {
     <div>
       <h3>Timeline</h3>
       <Row label="Donor" value={order.donorName || "—"}/>
+      <Row label="Donor tracks it" value={order.trackDelivery ? "Yes" : "No"}/>
+      {order.keptByPlatformAt && <Row label="Money kept by the platform" value={time(order.keptByPlatformAt)}/>}
       <Row label="Created" value={time(order.createdAt)}/>
       <Row label="Paid" value={time(order.paidAt)}/>
       <Row label="Ready" value={time(order.readyAt)}/>

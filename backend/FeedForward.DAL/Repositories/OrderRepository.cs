@@ -51,7 +51,7 @@ public class OrderRepository : GenericRepository<Order>, IOrderRepository
                     && (o.Deliveries.Any(d => d.Status == DeliveryStatus.Active && d.AssignedAt <= pickupDue) || o.OrderItems.Min(i => i.Meal.PickupUntil) <= now))
                 || (o.Status == OrderStatus.PickedUp
                     && o.Deliveries.Any(d => d.Status == DeliveryStatus.Active && d.PickedUpAt <= deliveryDue))
-                || (o.Status == OrderStatus.Failed && (o.Source == OrderSource.DonorPurchase
+                || (o.Status == OrderStatus.Failed && ((o.Source == OrderSource.DonorPurchase && o.KeptByPlatformAt == null)
                     || (o.Source == OrderSource.RestaurantCredit && !o.Deliveries.Any(d => d.PickedUpAt != null)))
                     // A refund waiting for an administrator, or pausing after an outage, is not retried by the timer.
                     && !o.Refunds.Any(r => r.IdempotencyKey.StartsWith("refund-order-")
@@ -95,4 +95,16 @@ public class OrderRepository : GenericRepository<Order>, IOrderRepository
             .Include(o => o.Refunds)
             .AsSplitQuery()
             .FirstOrDefaultAsync(o => o.Id == orderId);
+
+    public async Task<(int Orders, decimal Amount)> GetPlatformFundAsync()
+    {
+        var kept = _dbSet.AsNoTracking().Where(o => o.KeptByPlatformAt != null);
+        var count = await kept.CountAsync();
+        var received = await kept.SumAsync(o => o.TotalAmount - o.GatewayFee);
+        // A provider's debt (negative amount) is not counted: it is not collected yet.
+        var owed = await _dbContext.Set<Payout>().AsNoTracking()
+            .Where(p => p.Order.KeptByPlatformAt != null && p.Status != PayoutStatus.Cancelled && p.Amount > 0)
+            .SumAsync(p => p.Amount);
+        return (count, received - owed);
+    }
 }

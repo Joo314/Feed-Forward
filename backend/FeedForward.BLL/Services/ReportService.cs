@@ -129,7 +129,7 @@ public class ReportService : IReportService
         }
 
         _notificationService.Add(report.DonorId, NotificationType.ReportDecided, order.Id);
-        if (confirmed)
+        if (confirmed && order.TrackDelivery)
             _notificationService.Add(report.DonorId, NotificationType.OrderFailed, order.Id);
         await _reportRepository.SaveChangesAsync();
 

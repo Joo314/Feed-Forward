@@ -825,6 +825,9 @@ namespace FeedForward.DAL.Migrations
                         .HasPrecision(6, 4)
                         .HasColumnType("decimal(6,4)");
 
+                    b.Property<DateTimeOffset?>("KeptByPlatformAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<decimal>("MealsTotal")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
@@ -872,6 +875,11 @@ namespace FeedForward.DAL.Migrations
                     b.Property<decimal>("TotalAmount")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
+
+                    b.Property<bool>("TrackDelivery")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.HasKey("Id");
 

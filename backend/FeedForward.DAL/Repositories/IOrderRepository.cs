@@ -17,4 +17,7 @@ public interface IOrderRepository : IGenericRepository<Order>
 
     // FR-22.1: one order with deliveries and every photo attempt (admin).
     Task<Order?> GetAdminDetailsAsync(int orderId);
+
+    // Money of failed orders kept by the platform: paid − gateway fee − what the restaurant or provider still earned.
+    Task<(int Orders, decimal Amount)> GetPlatformFundAsync();
 }

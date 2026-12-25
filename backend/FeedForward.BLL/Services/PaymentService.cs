@@ -184,7 +184,7 @@ public class PaymentService : IPaymentService
         var order = await _orderRepository.GetWithDetailsAsync(orderId);
         if (order == null)
             return ServiceResult.NotFound();
-        if (order.Status != OrderStatus.Failed || order.Source != OrderSource.DonorPurchase)
+        if (order.Status != OrderStatus.Failed || order.Source != OrderSource.DonorPurchase || !order.TrackDelivery)
             return ServiceResult.Conflict(ErrorCodes.InvalidState);
         return await RefundOrderAsync(orderId, DateTimeOffset.UtcNow, manual: true);
     }
@@ -217,6 +217,10 @@ public class PaymentService : IPaymentService
             return ServiceResult.Conflict(ErrorCodes.InvalidState);
         }
 
+        // Owner decision 2026-12-25: a donor who chose not to track leaves the money of a failed order to the platform.
+        if (!order.TrackDelivery)
+            return await KeepForPlatformAsync(order);
+
         var outcome = await RefundAsync(payment, order, order.TotalAmount, $"refund-order-{order.Id}", "Order failed (BR-08)", now, manual);
         if (outcome == RefundOutcome.Refused)
             return ServiceResult.Conflict(ErrorCodes.RefundRefused);
@@ -233,6 +237,19 @@ public class PaymentService : IPaymentService
     }
 
     private enum RefundOutcome { Succeeded, Refused, Unavailable, Waiting }
+
+    // The order stays Failed. Before pickup the restaurant's held money is kept too; after pickup it has earned it.
+    private async Task<ServiceResult> KeepForPlatformAsync(Order order)
+    {
+        if (order.KeptByPlatformAt.HasValue)
+            return ServiceResult.Success();
+        order.KeptByPlatformAt = DateTimeOffset.UtcNow;
+        await _payoutService.CancelHeldRestaurantPayoutAsync(order.Id);
+        if (order.DonorId.HasValue)
+            _notificationService.Add(order.DonorId.Value, NotificationType.OrderMoneyKept, order.Id);
+        await _orderRepository.SaveChangesAsync();
+        return ServiceResult.Success();
+    }
 
     // One Refund row per key; a failed attempt is retried later with the same row. Never more than what was captured.
     // Paymob's refusals are counted: after MaxRefundRefusals the timer stops and every administrator is told once.

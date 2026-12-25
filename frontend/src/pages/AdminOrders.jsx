@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { HandHeart, X } from "lucide-react";
 import OrderDetails from "../components/OrderDetails";
 import Pager from "../components/Pager";
+import StatCard from "../components/StatCard";
 import StatusBadge from "../components/StatusBadge";
 import { adminApi } from "../services/api";
 import { money, time, words } from "../utils/format";
@@ -25,6 +26,9 @@ export default function AdminOrders() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [openId, setOpenId] = useState(null);
+  const [fund, setFund] = useState(null);
+
+  useEffect(() => { adminApi.platformFund().then(setFund).catch(e => setError(e.message)); }, []);
 
   const badRange = filters.from && filters.to && filters.from > filters.to;
 
@@ -48,6 +52,7 @@ export default function AdminOrders() {
 
   return <div className="page-stack">
     <div className="welcome-row"><div><span className="eyebrow">PLATFORM CONTROL CENTER</span><h1>Orders</h1><p className="muted">Follow every order. Open one to see its price, delivery attempts and handover photos.</p></div><span className="type-pill">{result.totalCount} orders</span></div>
+    {fund && <div className="stats-grid platform-fund"><StatCard icon={HandHeart} label="Kept for new donations" value={money(fund.amount)} change={`From ${fund.orders} failed ${fund.orders === 1 ? "order" : "orders"} the donors did not track`}/></div>}
     <section className="panel">
       <div className="form-grid admin-filters">
         <label>Status<select value={filters.status} onChange={e => change({ status: e.target.value })}><option value="">All statuses</option>{STATUSES.map(s => <option key={s} value={s}>{words(s)}</option>)}</select></label>

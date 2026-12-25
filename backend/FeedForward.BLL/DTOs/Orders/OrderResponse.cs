@@ -11,6 +11,8 @@ public class OrderResponse
     public OrderStatus Status { get; set; }
     public List<OrderItemResponse> Items { get; set; } = new();
     public PriceBreakdownResponse Breakdown { get; set; } = new();
+    public bool TrackDelivery { get; set; }
+    public DateTimeOffset? KeptByPlatformAt { get; set; }
     public int AttemptCount { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset StatusChangedAt { get; set; }

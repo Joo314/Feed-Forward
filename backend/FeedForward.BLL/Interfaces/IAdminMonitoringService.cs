@@ -10,6 +10,7 @@ public interface IAdminMonitoringService
 {
     Task<PagedResult<OrderResponse>> ListOrdersAsync(ListAdminOrdersRequest request);
     Task<ServiceResult<AdminOrderDetailsResponse>> GetOrderAsync(int orderId);
+    Task<PlatformFundResponse> GetPlatformFundAsync();
     Task<PagedResult<FlaggedProviderResponse>> ListFlaggedProvidersAsync(PageRequest request);
     Task<ServiceResult<FlaggedProviderResponse>> UpdateProviderFlagAsync(int providerId, UpdateProviderFlagRequest request);
     Task<PagedResult<AreaResponse>> ListAreasAsync(ListAreasRequest request);

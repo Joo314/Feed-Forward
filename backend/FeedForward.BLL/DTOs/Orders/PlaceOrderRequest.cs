@@ -7,6 +7,8 @@ public class PlaceOrderRequest
     // The drop-off area (Areas); the delivery fee is priced by the road distance to it.
     public int? AreaId { get; set; }
     public List<OrderItemRequest> Items { get; set; } = new();
+    // False: no delivery notifications, and if the order fails the money goes to the platform instead of back to the donor.
+    public bool TrackDelivery { get; set; } = true;
     public decimal? ExpectedTotal { get; set; }
     public int? RecommendationEventId { get; set; }
 }

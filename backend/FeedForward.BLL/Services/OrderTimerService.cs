@@ -14,7 +14,8 @@ namespace FeedForward.BLL.Services;
 //   Assigned, not picked up > PickupTimeout or window over   → Reassigned, attempt + 1 (T6)
 //   Reassigned with attempts = Max or window over            → Failed (T9)
 //   PickedUp, not delivered > DeliveryTimeout                → Failed, provider flagged, no reassign (T13)
-//   Failed donor purchase not refunded yet                   → refund (BR-08, T19), retried every run
+//   Failed donor purchase not refunded yet                   → refund (BR-08, T19), retried every run;
+//                                                              an untracked order's money stays with the platform
 // Meals whose pickup window is over become Expired.
 public class OrderTimerService : IOrderTimerService
 {
@@ -146,7 +147,7 @@ public class OrderTimerService : IOrderTimerService
             return await FailAsync(order, now);
 
         await _offerService.StartRoundAsync(order, now);
-        if (order.DonorId.HasValue)
+        if (order.DonorId.HasValue && order.TrackDelivery)
             _notificationService.Add(order.DonorId.Value, NotificationType.OrderReassigned, order.Id);
         await _orderRepository.SaveChangesAsync();
         return true;
@@ -156,7 +157,7 @@ public class OrderTimerService : IOrderTimerService
     private async Task<bool> FailAsync(Order order, DateTimeOffset now)
     {
         _orderService.ChangeStatus(order, OrderStatus.Failed, now);
-        if (order.DonorId.HasValue)
+        if (order.DonorId.HasValue && order.TrackDelivery)
             _notificationService.Add(order.DonorId.Value, NotificationType.OrderFailed, order.Id);
         await _orderRepository.SaveChangesAsync();
 

@@ -81,6 +81,12 @@ public class AdminMonitoringService : IAdminMonitoringService
         return ServiceResult<AdminOrderDetailsResponse>.Success(response);
     }
 
+    public async Task<PlatformFundResponse> GetPlatformFundAsync()
+    {
+        var (orders, amount) = await _orderRepository.GetPlatformFundAsync();
+        return new PlatformFundResponse { Orders = orders, Amount = amount };
+    }
+
     public async Task<PagedResult<FlaggedProviderResponse>> ListFlaggedProvidersAsync(PageRequest request)
     {
         var page = await _providerRepository.GetFlaggedPageAsync(request.Page, request.PageSize);

@@ -26,6 +26,11 @@ public class Order
     public decimal PlatformShare { get; set; }
     public decimal GatewayFee { get; set; }
     public decimal TotalAmount { get; set; }
+    // The donor's choice at checkout (owner decision 2026-12-25). True: delivery notifications, and a refund if the order fails.
+    // False: no delivery steps, and the money of a failed order stays with the platform for another donation.
+    public bool TrackDelivery { get; set; } = true;
+    // Set when a failed order's money stayed with the platform (TrackDelivery = false) instead of being refunded.
+    public DateTimeOffset? KeptByPlatformAt { get; set; }
     public int AttemptCount { get; set; }
     public DateTimeOffset StatusChangedAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; }

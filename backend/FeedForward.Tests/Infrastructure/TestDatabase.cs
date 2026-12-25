@@ -7,8 +7,11 @@ namespace FeedForward.Tests.Infrastructure;
 // (AGENTS: Tests). The development database FeedForwardDb is never touched.
 public class TestDatabase
 {
-    private const string ConnectionString =
-        @"Server=(localdb)\MSSQLLocalDB;Database=FeedForward_Test;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True";
+    // FEEDFORWARD_TEST_DB: another database name, so two checkouts can run the tests at the same time.
+    private static readonly string DatabaseName = Environment.GetEnvironmentVariable("FEEDFORWARD_TEST_DB") is { Length: > 0 } name ? name : "FeedForward_Test";
+
+    private static readonly string ConnectionString =
+        $@"Server=(localdb)\MSSQLLocalDB;Database={DatabaseName};Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True";
 
     public TestDatabase()
     {

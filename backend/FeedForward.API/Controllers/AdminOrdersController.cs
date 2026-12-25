@@ -26,6 +26,11 @@ public class AdminOrdersController : ApiControllerBase
     [ProducesResponseType(typeof(PagedResult<OrderResponse>), StatusCodes.Status200OK)]
     public async Task<IActionResult> List([FromQuery] ListAdminOrdersRequest request) => Ok(await _monitoringService.ListOrdersAsync(request));
 
+    // Money of failed orders whose donors chose not to track; the platform uses it for another donation.
+    [HttpGet("platform-fund")]
+    [ProducesResponseType(typeof(PlatformFundResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> PlatformFund() => Ok(await _monitoringService.GetPlatformFundAsync());
+
     [HttpGet("{orderId:int}")]
     [ProducesResponseType(typeof(AdminOrderDetailsResponse), StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(int orderId) => OkOrFailure(await _monitoringService.GetOrderAsync(orderId));

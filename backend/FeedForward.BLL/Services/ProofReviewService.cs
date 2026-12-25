@@ -134,7 +134,7 @@ public class ProofReviewService : IProofReviewService
         // Owner decision 2026-12-16: the donor is refunded, the restaurant keeps its money, and the provider owes the
         // meals' value (it can appeal; see OverturnRejectionAsync).
         await _payoutService.AddProviderPenaltyAsync(order, proof.Delivery, now);
-        if (order.DonorId.HasValue)
+        if (order.DonorId.HasValue && order.TrackDelivery)
             _notificationService.Add(order.DonorId.Value, NotificationType.OrderFailed, order.Id);
         await _proofRepository.SaveChangesAsync();
 

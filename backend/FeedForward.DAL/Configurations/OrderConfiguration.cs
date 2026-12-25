@@ -27,6 +27,8 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(x => x.PlatformShare).HasPrecision(10, 2);
         builder.Property(x => x.GatewayFee).HasPrecision(10, 2);
         builder.Property(x => x.TotalAmount).HasPrecision(10, 2);
+        // Orders placed before the choice existed keep their refund.
+        builder.Property(x => x.TrackDelivery).HasDefaultValue(true).HasSentinel(true);
         builder.Property(x => x.RowVersion).IsRowVersion();
         builder.HasIndex(x => new { x.RestaurantId, x.CreatedAt }).HasDatabaseName("IX_Orders_RestaurantId_CreatedAt");
         builder.HasIndex(x => new { x.Status, x.StatusChangedAt }).HasDatabaseName("IX_Orders_Status_StatusChangedAt");

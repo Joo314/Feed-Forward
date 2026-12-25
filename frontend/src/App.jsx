@@ -29,6 +29,7 @@ import MyMeals from "./pages/MyMeals";
 import SendMeals from "./pages/SendMeals";
 import SupportRestaurant from "./pages/SupportRestaurant";
 import Notifications from "./pages/Notifications";
+import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
 
 const AREAS = ["donor", "restaurant", "delivery", "admin"];
@@ -49,6 +50,7 @@ export default function App() {
     <Routes>
       <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
       <Route path="/register" element={user ? <Navigate to="/" /> : <Register />} />
+      <Route path="/terms" element={<Terms />} />
       <Route path="/forgot-password" element={user ? <Navigate to="/" /> : <ForgotPassword />} />
       <Route path="/" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
         <Route index element={<RoleHome />} />

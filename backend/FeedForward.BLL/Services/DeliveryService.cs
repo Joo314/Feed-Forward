@@ -113,7 +113,7 @@ public class DeliveryService : IDeliveryService
             AssignedAt = now
         };
         order.Deliveries.Add(delivery);
-        if (order.DonorId.HasValue)
+        if (order.DonorId.HasValue && order.TrackDelivery)
             _notificationService.Add(order.DonorId.Value, NotificationType.OrderAssigned, order.Id);
 
         try
@@ -149,7 +149,7 @@ public class DeliveryService : IDeliveryService
         delivery.PickedUpAt = now;
         // BR-21 stage 1: the restaurant's role ends at handover; its held money becomes payable now.
         await _payoutService.AddRestaurantPayoutAsync(delivery.Order, now);
-        if (delivery.Order.DonorId.HasValue)
+        if (delivery.Order.DonorId.HasValue && delivery.Order.TrackDelivery)
             _notificationService.Add(delivery.Order.DonorId.Value, NotificationType.OrderPickedUp, delivery.OrderId);
         _notificationService.Add(delivery.Provider.UserId, NotificationType.OrderPickedUp, delivery.OrderId);
         await _deliveryRepository.SaveChangesAsync();

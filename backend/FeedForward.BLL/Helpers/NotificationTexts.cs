@@ -15,6 +15,7 @@ public static class NotificationTexts
         NotificationType.OrderReassigned => ("بندوّر على مندوب تاني", $"الطلب رقم {orderId} اتعرض على مندوبين تانيين."),
         NotificationType.OrderFailed => ("الطلب ماكملش", $"الطلب رقم {orderId} ماوصلش، وهنرجّع لك فلوسك."),
         NotificationType.OrderRefunded => ("تم الاسترجاع", $"فلوس الطلب رقم {orderId} رجعت كاملة."),
+        NotificationType.OrderMoneyKept => ("تبرعك هيكمّل", $"الطلب رقم {orderId} ماوصلش. زي ما اخترت، فلوسه راحت للمنصة عشان تستخدمها في تبرع تاني."),
         NotificationType.DonationThanks => ("شكرًا لتبرعك", "تبرعك وصل، شكرًا ليك."),
         NotificationType.PhotoNeedsReview => ("صورة محتاجة مراجعة", $"صورة تسليم الطلب رقم {orderId} محتاجة مراجعة."),
         NotificationType.AccountApproved => ("تمت الموافقة على حسابك", "تقدر تبدأ تشتغل دلوقتي."),

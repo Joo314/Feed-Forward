@@ -47,6 +47,12 @@ public class OrdersController : ApiControllerBase
     public async Task<IActionResult> DeliveryQuote([FromQuery] int restaurantId, [FromQuery] int areaId) =>
         OkOrFailure(await _orderService.QuoteDeliveryAsync(restaurantId, areaId));
 
+    // The full price before the order is placed: by number of meals, or the most meals an amount pays for with its fees.
+    [HttpGet("price-quote")]
+    [Authorize(Roles = nameof(UserRole.Donor))]
+    [ProducesResponseType(typeof(PriceQuoteResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> PriceQuote([FromQuery] PriceQuoteRequest request) => OkOrFailure(await _orderService.QuotePriceAsync(request));
+
     [HttpGet]
     [Authorize(Roles = nameof(UserRole.Donor))]
     [ProducesResponseType(typeof(PagedResult<OrderResponse>), StatusCodes.Status200OK)]

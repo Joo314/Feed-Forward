@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
 import Brand from "../components/Brand";
+import MoneyTerms from "../components/MoneyTerms";
 import { useAuth } from "../context/AuthContext";
 
 export default function Register() {
@@ -254,6 +255,16 @@ export default function Register() {
                   </>
                 )}
 
+                {form.role === "Donor" && <MoneyTerms />}
+
+                <label className="terms-check">
+                  <input type="checkbox" required />
+                  <span>
+                    I have read and agree to the{" "}
+                    <Link to="/terms" target="_blank">donation terms</Link>.
+                  </span>
+                </label>
+
                 {error && (
                   <div className="form-error" dir="auto">{error}</div>
                 )}
@@ -325,10 +336,6 @@ export default function Register() {
           <p className="auth-switch">
             Already have an account? <Link to="/login">Sign in</Link>
           </p>
-
-          <div className="auth-privacy">
-            By joining, you agree to our Terms and Privacy Policy.
-          </div>
         </div>
       </section>
     </div>

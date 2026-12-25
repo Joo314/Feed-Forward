@@ -33,6 +33,9 @@ public class OrderService : IOrderService
     private static readonly OrderStatus[] ProviderVisibleStatuses =
         { OrderStatus.Assigned, OrderStatus.PickedUp, OrderStatus.Delivered, OrderStatus.UnderReview };
 
+    // Same limit as PlaceOrderRequestValidator.
+    private const int MaxMealsPerOrder = 100;
+
     private readonly IOrderRepository _orderRepository;
     private readonly IMealRepository _mealRepository;
     private readonly IRestaurantRepository _restaurantRepository;
@@ -131,6 +134,7 @@ public class OrderService : IOrderService
             PlatformShare = price.PlatformShare,
             GatewayFee = price.GatewayFee,
             TotalAmount = price.TotalAmount,
+            TrackDelivery = request.TrackDelivery,
             AttemptCount = 0,
             StatusChangedAt = now,
             CreatedAt = now
@@ -390,6 +394,45 @@ public class OrderService : IOrderService
         return quote == null
             ? ServiceResult<DeliveryQuoteResponse>.Invalid(ErrorCodes.AreaNotAvailable)
             : ServiceResult<DeliveryQuoteResponse>.Success(quote);
+    }
+
+    // GET /orders/price-quote: the full price before the order is placed, for a number of meals or for an amount.
+    // For an amount, delivery, platform and gateway fees come out of it: the most meals whose total still fits.
+    public async Task<ServiceResult<PriceQuoteResponse>> QuotePriceAsync(PriceQuoteRequest request)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var meal = (await _mealRepository.GetByIdsAsync(new List<int> { request.MealId })).SingleOrDefault();
+        if (meal == null || meal.Restaurant.ApprovalStatus != ApprovalStatus.Approved || !meal.Restaurant.User.IsActive
+            || meal.Status != MealStatus.Available || meal.PickupUntil <= now)
+            return ServiceResult<PriceQuoteResponse>.Conflict(ErrorCodes.MealNotAvailable);
+
+        var fees = await _settingsRepository.GetCurrentFeesAsync(now);
+        var delivery = await DeliveryQuoteAsync(meal.Restaurant, request.AreaId, fees);
+        if (delivery == null)
+            return ServiceResult<PriceQuoteResponse>.Invalid(ErrorCodes.AreaNotAvailable);
+
+        PriceBreakdown PriceFor(int quantity) => PricingCalculator.CalculateWithDeliveryShare(
+            meal.DiscountedPrice * quantity, delivery.DeliveryFee, fees.PlatformPercent, fees.GatewayPercent, fees.GatewayFixed);
+
+        var quantity = Math.Min(request.Quantity ?? MaxMealsPerOrder, Math.Min(meal.QuantityAvailable, MaxMealsPerOrder));
+        if (request.Amount.HasValue)
+        {
+            while (quantity > 0 && PriceFor(quantity).TotalAmount > request.Amount.Value)
+                quantity--;
+        }
+        else if (quantity < request.Quantity)
+        {
+            return ServiceResult<PriceQuoteResponse>.Conflict(ErrorCodes.OutOfStock);
+        }
+
+        // Nothing fits the amount: Quantity = 0 and the breakdown of one meal, the smallest possible donation.
+        var price = PriceFor(Math.Max(quantity, 1));
+        return ServiceResult<PriceQuoteResponse>.Success(new PriceQuoteResponse
+        {
+            Quantity = quantity,
+            Breakdown = ToResponse(price, delivery),
+            Unspent = request.Amount.HasValue && quantity > 0 ? request.Amount.Value - price.TotalAmount : 0m
+        });
     }
 
     // No area (restaurant-sent order, or an old client) → the minimum points. An unknown or inactive area → null.

@@ -89,6 +89,7 @@ export const ordersApi = {
   markReady: id => apiRequest(`/orders/${id}/ready`, { method: "POST" }),
   handover: id => apiRequest(`/orders/${id}/handover`, { method: "POST" }),
   deliveryQuote: (restaurantId, areaId) => apiRequest(`/orders/delivery-quote${query({ restaurantId, areaId })}`),
+  priceQuote: params => apiRequest(`/orders/price-quote${query(params)}`),
   offered: () => apiRequest("/orders/offered"),
   accept: (id, payload = {}) => apiRequest(`/orders/${id}/accept`, { method: "POST", body: payload })
 };
@@ -138,6 +139,7 @@ export const adminApi = {
   orders: params => apiRequest(`/admin/orders${query(params)}`),
   order: id => apiRequest(`/admin/orders/${id}`),
   retryRefund: id => apiRequest(`/admin/orders/${id}/refund`, { method: "POST" }),
+  platformFund: () => apiRequest("/admin/orders/platform-fund"),
   areas: params => apiRequest(`/admin/areas${query(params)}`),
   addArea: payload => apiRequest("/admin/areas", { method: "POST", body: payload }),
   updateArea: (id, payload) => apiRequest(`/admin/areas/${id}`, { method: "PUT", body: payload }),

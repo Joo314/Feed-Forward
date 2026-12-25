@@ -60,7 +60,8 @@ const messages = {
   PRICE_NOT_BELOW_ORIGINAL: "لازم يكون أقل من السعر الأصلي",
   PICKUP_WINDOW_INVALID: "لازم يكون بعد بداية الاستلام وفي خلال 24 ساعة",
   PICKUP_IN_PAST: "الميعاد ده عدّى",
-  DUPLICATE_ITEM: "أكلة متكررة"
+  DUPLICATE_ITEM: "أكلة متكررة",
+  WEIGHTS_MUST_SUM_TO_ONE: "مجموع الأوزان التلاتة لازم يساوي 1"
 };
 
 const fields = {

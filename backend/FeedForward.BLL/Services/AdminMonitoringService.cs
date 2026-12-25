@@ -44,6 +44,15 @@ public class AdminMonitoringService : IAdminMonitoringService
 
         var response = OrderMapping.Fill(new AdminOrderDetailsResponse(), order);
         response.DonorName = order.Donor?.Name;
+        response.Refunds = order.Refunds.OrderBy(r => r.Id).Select(r => new AdminRefundResponse
+        {
+            Id = r.Id,
+            Amount = r.Amount,
+            Status = r.Status,
+            Attempts = r.Attempts,
+            NextAttemptAt = r.NextAttemptAt,
+            CreatedAt = r.CreatedAt
+        }).ToList();
         response.Deliveries = order.Deliveries.OrderBy(d => d.AttemptNo).Select(d => new AdminDeliveryResponse
         {
             Id = d.Id,

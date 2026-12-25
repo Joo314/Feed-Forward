@@ -13,6 +13,10 @@ public class Refund
     public RefundStatus Status { get; set; }
     public string? RefundRef { get; set; }
     public string IdempotencyKey { get; set; } = string.Empty;
+    // Attempts Paymob answered with a refusal (a network error or timeout is not counted).
+    public int Attempts { get; set; }
+    // The timer does not try again before this time (set after a network error or timeout).
+    public DateTimeOffset? NextAttemptAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
 
     // Navigation properties

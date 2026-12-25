@@ -12,6 +12,8 @@ public class FakePaymentGateway : IPaymentGateway
 
     public bool IsConfigured { get; set; } = true;
     public bool FailRefunds { get; set; }
+    // Paymob answers and refuses the refund (counted), unlike FailRefunds (no answer, not counted).
+    public bool RefuseRefunds { get; set; }
     public List<GatewayCheckoutRequest> Checkouts { get; } = new();
     public List<(string TransactionId, decimal Amount)> Refunds { get; } = new();
 
@@ -29,6 +31,8 @@ public class FakePaymentGateway : IPaymentGateway
     {
         if (FailRefunds)
             throw new HttpRequestException("gateway down");
+        if (RefuseRefunds)
+            return Task.FromResult(new GatewayRefundResult(false, null, Refused: true));
         Refunds.Add((transactionId, amount));
         return Task.FromResult(new GatewayRefundResult(true, $"rf-{transactionId}"));
     }

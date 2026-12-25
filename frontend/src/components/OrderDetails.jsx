@@ -7,14 +7,27 @@ import { money, time, words } from "../utils/format";
 export default function OrderDetails({ id }) {
   const [order, setOrder] = useState(null);
   const [error, setError] = useState("");
+  const [refundBusy, setRefundBusy] = useState(false);
+  const [refundMessage, setRefundMessage] = useState("");
   useEffect(() => {
     let current = true;
     adminApi.order(id).then(o => { if (current) setOrder(o); }).catch(e => { if (current) setError(e.message); });
     return () => { current = false; };
   }, [id]);
 
+  // BR-08: after fixing why Paymob refused, the administrator retries the refund (same key, never refunded twice).
+  async function retryRefund() {
+    if (!window.confirm(`Send the refund of order #${id} to Paymob again?`)) return;
+    setRefundBusy(true); setRefundMessage("");
+    try { await adminApi.retryRefund(id); setRefundMessage("Refund done."); setOrder(await adminApi.order(id)); }
+    catch (e) { setRefundMessage(e.message); }
+    finally { setRefundBusy(false); }
+  }
+
   if (error) return <div className="form-error" dir="auto">{error}</div>;
   if (!order) return <p className="muted">Loading order #{id}...</p>;
+  const refunds = order.refunds || [];
+  const canRetryRefund = order.status === "Failed" && refunds.some(r => r.status === "NeedsAdmin" || r.status === "Failed");
   const b = order.breakdown;
   return <div className="order-details">
     <div>
@@ -45,6 +58,14 @@ export default function OrderDetails({ id }) {
         {d.proofs.map(p => <ProofLink key={p.id} proof={p}/>)}
       </div>)}
       {!order.deliveries.length && <p className="muted">No delivery partner yet.</p>}
+      {refunds.length > 0 && <h3>Refund</h3>}
+      {refunds.map(r => <div className="delivery-attempt" key={r.id}>
+        <Row label={`${money(r.amount)} · refused ${r.attempts} time(s)`} value={words(r.status)}/>
+        {r.status === "NeedsAdmin" && <small>Paymob refused it {r.attempts} times, so it is no longer retried automatically. Fix the cause in Paymob, then retry.</small>}
+        {r.status === "Failed" && r.nextAttemptAt && <small>No answer from Paymob. Next automatic try {time(r.nextAttemptAt)}.</small>}
+      </div>)}
+      {canRetryRefund && <button className="button button-primary button-small" disabled={refundBusy} onClick={retryRefund}>{refundBusy ? "Retrying..." : "Retry refund"}</button>}
+      {refundMessage && <small dir="auto">{refundMessage}</small>}
     </div>
   </div>;
 }

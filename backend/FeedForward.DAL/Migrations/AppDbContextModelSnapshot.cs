@@ -1356,6 +1356,11 @@ namespace FeedForward.DAL.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
+                    b.Property<int>("Attempts")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -1363,6 +1368,9 @@ namespace FeedForward.DAL.Migrations
                         .IsRequired()
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset?>("NextAttemptAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
@@ -2113,7 +2121,7 @@ namespace FeedForward.DAL.Migrations
             modelBuilder.Entity("FeedForward.DAL.Entities.Refund", b =>
                 {
                     b.HasOne("FeedForward.DAL.Entities.Order", "Order")
-                        .WithMany()
+                        .WithMany("Refunds")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -2253,6 +2261,8 @@ namespace FeedForward.DAL.Migrations
                     b.Navigation("Deliveries");
 
                     b.Navigation("OrderItems");
+
+                    b.Navigation("Refunds");
                 });
 
             modelBuilder.Entity("FeedForward.DAL.Entities.Payment", b =>

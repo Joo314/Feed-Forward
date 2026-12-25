@@ -14,8 +14,13 @@ namespace FeedForward.API.Controllers;
 public class AdminOrdersController : ApiControllerBase
 {
     private readonly IAdminMonitoringService _monitoringService;
+    private readonly IPaymentService _paymentService;
 
-    public AdminOrdersController(IAdminMonitoringService monitoringService) => _monitoringService = monitoringService;
+    public AdminOrdersController(IAdminMonitoringService monitoringService, IPaymentService paymentService)
+    {
+        _monitoringService = monitoringService;
+        _paymentService = paymentService;
+    }
 
     [HttpGet]
     [ProducesResponseType(typeof(PagedResult<OrderResponse>), StatusCodes.Status200OK)]
@@ -24,4 +29,9 @@ public class AdminOrdersController : ApiControllerBase
     [HttpGet("{orderId:int}")]
     [ProducesResponseType(typeof(AdminOrderDetailsResponse), StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(int orderId) => OkOrFailure(await _monitoringService.GetOrderAsync(orderId));
+
+    // BR-08: retry the refund of a failed order after the administrator fixed its cause (same idempotency key).
+    [HttpPost("{orderId:int}/refund")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> RetryRefund(int orderId) => NoContentOrFailure(await _paymentService.RetryRefundAsync(orderId));
 }

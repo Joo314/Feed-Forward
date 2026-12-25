@@ -35,6 +35,7 @@ const messages = {
   ORDER_ALREADY_TAKEN: "مندوب تاني أخد الطلب ده.",
   AREA_NOT_AVAILABLE: "منطقة التوزيع دي مش متاحة. اختار منطقة تانية.",
   AREA_NAME_TAKEN: "فيه منطقة تانية بنفس الاسم العربي أو الإنجليزي.",
+  REFUND_REFUSED: "Paymob رفض الاسترجاع تاني. راجع السبب في Paymob وجرّب بعدين.",
   PROVIDER_HAS_DEBT: "عليك مبلغ للمنصة من توصيلة فشلت. سدّده للإدارة الأول عشان تقدر تقبل طلبات.",
   CAPTURE_TOKEN_INVALID: "حصلت مشكلة في تأكيد الصورة. حاول تاني.",
   CAPTURE_TOKEN_EXPIRED: "وقت رفع الصورة خلص. حاول تاني.",

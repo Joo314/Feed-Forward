@@ -76,4 +76,5 @@ public static class ErrorCodes
     public const string AreaNameTaken = "AREA_NAME_TAKEN";
     public const string ProviderHasDebt = "PROVIDER_HAS_DEBT";
     public const string WeightsMustSumToOne = "WEIGHTS_MUST_SUM_TO_ONE";
+    public const string RefundRefused = "REFUND_REFUSED";
 }

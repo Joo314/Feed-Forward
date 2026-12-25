@@ -16,5 +16,6 @@ public enum NotificationType
     AccountRejected,
     ReportDecided,
     PayoutSent,
-    PayoutFailed
+    PayoutFailed,
+    RefundFailed
 }

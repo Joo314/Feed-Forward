@@ -1,5 +1,34 @@
 import { useEffect, useState } from "react";
-import { Wallet, TrendingUp, CalendarDays, ArrowDownToLine } from "lucide-react";
+import { Wallet, TrendingUp, Truck, ArrowDownToLine } from "lucide-react";
+import PayoutTable, { PAYOUTS_PER_PAGE } from "../components/PayoutTable";
 import StatCard from "../components/StatCard";
 import { deliveryApi } from "../services/api";
-export default function Earnings(){const [data,setData]=useState(null);const [error,setError]=useState("");useEffect(()=>{deliveryApi.earnings().then(setData).catch(e=>setError(e.message));},[]);const payouts=data?.payouts?.items||[];return <div className="page-stack"><div className="welcome-row"><div><span className="eyebrow">YOUR DELIVERY INCOME</span><h1>Your earnings</h1><p className="muted">Every delivery earns points by distance; the admin turns them into money.</p></div><button className="button button-outline" onClick={()=>window.print()}><ArrowDownToLine size={16}/> Print report</button></div>{error&&<div className="form-error" dir="auto">{error}</div>}{Number(data?.pendingTotal||0)<0&&<div className="form-error" dir="auto">عليك {Math.abs(Number(data.pendingTotal)).toFixed(2)} جنيه للمنصة من توصيلة فشلت. سدّدهم للإدارة عشان تقدر تقبل طلبات تاني، ولو شايف إن الرفض غلط كلّم الإدارة.</div>}<div className="stats-grid"><StatCard icon={Wallet} label="Paid points" value={`${data?.sentPoints||0} pts`} change={`EGP ${Number(data?.sentTotal||0).toFixed(2)} sent`} tone="green"/><StatCard icon={TrendingUp} label={Number(data?.pendingTotal||0)<0?"You owe the platform":"Points waiting"} value={`${data?.pendingPoints||0} pts`} change={`EGP ${Number(data?.pendingTotal||0).toFixed(2)}`} tone={Number(data?.pendingTotal||0)<0?"orange":"purple"}/><StatCard icon={CalendarDays} label="Payout records" value={String(payouts.length)} change="Returned by API" tone="orange"/></div><section className="panel"><h2>Recent payouts</h2><div className="table-wrap"><table><thead><tr><th>Reference</th><th>Date</th><th>Points</th><th>Amount</th><th>Status</th></tr></thead><tbody>{payouts.map(p=><tr key={p.id}><td>#{p.id}</td><td>{p.createdAt?new Date(p.createdAt).toLocaleDateString():"—"}</td><td>{p.points??"—"}</td><td>EGP {p.amount??p.totalAmount??"—"}</td><td>{p.status||"—"}</td></tr>)}{!payouts.length&&<tr><td colSpan="5">No payout records found.</td></tr>}</tbody></table></div></section></div>}
+import { money } from "../utils/format";
+
+export default function Earnings() {
+  const [data, setData] = useState(null);
+  const [page, setPage] = useState(1);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let current = true;
+    deliveryApi.earnings({ Page: page, PageSize: PAYOUTS_PER_PAGE })
+      .then(d => { if (current) { setData(d); setError(""); } }).catch(e => { if (current) setError(e.message); });
+    return () => { current = false; };
+  }, [page]);
+  const debt = data?.pendingTotal < 0 ? -data.pendingTotal : 0;
+
+  return <div className="page-stack">
+    <div className="welcome-row"><div><span className="eyebrow">YOUR DELIVERY INCOME</span><h1>Your earnings</h1><p className="muted">Every delivery earns points by distance; the admin turns them into money.</p></div><button className="button button-outline" onClick={() => window.print()}><ArrowDownToLine size={16}/> Print report</button></div>
+    {error && <div className="form-error" dir="auto">{error}</div>}
+    {!data && !error && <p className="muted">Loading your earnings...</p>}
+    {data && <>
+      {debt > 0 && <div className="form-error" dir="auto">عليك {debt.toFixed(2)} جنيه للمنصة من توصيلة فشلت. سدّدهم للإدارة عشان تقدر تقبل طلبات تاني، ولو شايف إن الرفض غلط كلّم الإدارة.</div>}
+      <div className="stats-grid">
+        <StatCard icon={Wallet} label="Paid points" value={`${data.sentPoints} pts`} change={`${money(data.sentTotal)} sent`} tone="green"/>
+        <StatCard icon={TrendingUp} label={debt ? "You owe the platform" : "Points waiting"} value={debt ? money(debt) : `${data.pendingPoints} pts`} change={debt ? "Pay it back to the admin" : `${money(data.pendingTotal)} waiting for the admin`} tone={debt ? "orange" : "purple"}/>
+        <StatCard icon={Truck} label="Payouts" value={String(data.payouts.totalCount)} change="One for each delivery" tone="orange"/>
+      </div>
+      <section className="panel"><div className="section-heading"><div><h2>Payouts</h2><p className="muted">Newest first.</p></div></div><PayoutTable payouts={data.payouts} page={page} onPage={setPage} withPoints/></section>
+    </>}
+  </div>;
+}

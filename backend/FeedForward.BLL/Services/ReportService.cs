@@ -76,6 +76,7 @@ public class ReportService : IReportService
             CreatedAt = now
         };
         _reportRepository.Add(report);
+        await _notificationService.AddForAdminsAsync(NotificationType.ReportReceived, orderId);
         try
         {
             await _reportRepository.SaveChangesAsync();

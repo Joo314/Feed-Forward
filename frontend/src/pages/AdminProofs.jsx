@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, X } from "lucide-react";
+import Pager from "../components/Pager";
 import { adminApi } from "../services/api";
 
 const PAGE_SIZE = 12;
@@ -13,18 +14,24 @@ export default function AdminProofs() {
   const [error, setError] = useState("");
   const [status, setStatus] = useState("NeedsReview");
   // The tab open now: a review that ends after the admin switched tabs reloads that tab, not the old one.
-  const statusRef = useRef(status);
-  statusRef.current = status;
+  const [page, setPage] = useState(1);
+  const shown = useRef();
+  shown.current = { status, page };
 
   async function load() {
     try {
-      const page = await adminApi.proofs({ Status: statusRef.current, Page: 1, PageSize: PAGE_SIZE });
-      const details = await Promise.all((page?.items || []).map(p => adminApi.proof(p.id)));
-      setProofs(details); setTotal(page?.totalCount || 0);
+      const wanted = shown.current;
+      const result = await adminApi.proofs({ Status: wanted.status, Page: wanted.page, PageSize: PAGE_SIZE });
+      const details = await Promise.all(result.items.map(p => adminApi.proof(p.id)));
+      if (shown.current.status !== wanted.status || shown.current.page !== wanted.page) return;
+      if (!details.length && wanted.page > 1) { setPage(wanted.page - 1); return; }
+      setProofs(details); setTotal(result.totalCount);
     } catch (e) { setError(e.message); }
     finally { setLoading(false); }
   }
-  useEffect(() => { setLoading(true); load(); }, [status]);
+  useEffect(() => { setLoading(true); load(); }, [status, page]);
+
+  function open(tab) { setStatus(tab); setPage(1); }
 
   async function review(proof, status) {
     if (status === "RejectedByAdmin" && !window.confirm(`Reject the photo of order #${proof.orderId}? The donor is refunded and the delivery partner owes the meals' value until they pay it back or you overturn this.`)) return;
@@ -43,7 +50,7 @@ export default function AdminProofs() {
   }
 
   return <div className="page-stack">
-    <div className="welcome-row"><div><span className="eyebrow">PLATFORM CONTROL CENTER</span><h1>Handover photos</h1><p className="muted">The donor sees a photo, and the delivery partner is paid, only after you approve it.</p></div><div className="form-actions"><button className={`button ${status === "NeedsReview" ? "button-primary" : "button-outline"}`} onClick={() => setStatus("NeedsReview")}>Waiting</button><button className={`button ${status === "RejectedByAdmin" ? "button-primary" : "button-outline"}`} onClick={() => setStatus("RejectedByAdmin")}>Rejected (appeals)</button><span className="type-pill">{total} {status === "NeedsReview" ? "waiting" : "rejected"}</span></div></div>
+    <div className="welcome-row"><div><span className="eyebrow">PLATFORM CONTROL CENTER</span><h1>Handover photos</h1><p className="muted">The donor sees a photo, and the delivery partner is paid, only after you approve it.</p></div><div className="form-actions"><button className={`button ${status === "NeedsReview" ? "button-primary" : "button-outline"}`} onClick={() => open("NeedsReview")}>Waiting</button><button className={`button ${status === "RejectedByAdmin" ? "button-primary" : "button-outline"}`} onClick={() => open("RejectedByAdmin")}>Rejected (appeals)</button><span className="type-pill">{total} {status === "NeedsReview" ? "waiting" : "rejected"}</span></div></div>
     {error && <div className="form-error" dir="auto">{error}</div>}
     {loading ? <p className="muted">Loading photos...</p> : <div className="delivery-order-grid">
       {proofs.map(p => <article className="panel delivery-order" key={p.id}>
@@ -59,5 +66,6 @@ export default function AdminProofs() {
       </article>)}
       {!proofs.length && !error && <div className="panel empty-state">{status === "NeedsReview" ? "No photos are waiting for review." : "No rejected photos."}</div>}
     </div>}
+    <Pager page={page} pages={Math.ceil(total / PAGE_SIZE)} disabled={loading} onChange={setPage}/>
   </div>;
 }

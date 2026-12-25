@@ -20,6 +20,7 @@ import { mealsApi, ordersApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { toMealCard } from "../utils/meals";
 import { loadAll } from "../utils/paging";
+import { money } from "../utils/format";
 
 const MEALS_PER_PAGE = 20;
 const IN_PROGRESS = ["Paid", "ReadyForPickup", "Assigned", "Reassigned", "PickedUp"];
@@ -87,7 +88,7 @@ export default function DonorHome() {
     title: (o.items || []).map(i => `${i.quantity} × ${i.mealName}`).join(", "),
     place: o.restaurantName,
     date: new Date(o.createdAt).toLocaleDateString(),
-    amount: `EGP ${o.breakdown?.totalAmount ?? 0}`,
+    amount: money(o.breakdown.totalAmount),
     status: o.status
   }));
 
@@ -164,7 +165,7 @@ export default function DonorHome() {
       <section className="stats-grid">
         <StatCard icon={Utensils} label="Meals donated" value={stat(String(mealsShared))} change="Handed over" tone="green" />
         <StatCard icon={CheckCircle2} label="Completed donations" value={stat(String(delivered.length))} change="Delivered orders" tone="orange" />
-        <StatCard icon={Wallet} label="Total given" value={stat(`EGP ${totalGiven.toFixed(2)}`)} change="Completed donations, fees included" tone="purple" />
+        <StatCard icon={Wallet} label="Total given" value={stat(money(totalGiven))} change="Completed donations, fees included" tone="purple" />
         <StatCard icon={Truck} label="In progress" value={stat(String(inProgress))} change="Paid, on the way" tone="pink" />
       </section>
 

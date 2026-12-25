@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Bell, ChevronDown, CircleHelp, LayoutDashboard, Utensils, Wallet, Truck, Camera, Users, MessageCircle, Sparkles, PlusCircle, LogOut, Menu, X, HeartHandshake, Search, ClipboardList, Settings, MapPin, UserRound, Flag, UserX, Send } from "lucide-react";
+import { Bell, LayoutDashboard, Utensils, Wallet, Truck, Camera, Users, MessageCircle, Sparkles, PlusCircle, LogOut, Menu, X, HeartHandshake, Search, ClipboardList, Settings, MapPin, UserRound, Flag, UserX, Send } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useUnread } from "../utils/useUnread";
@@ -20,31 +20,31 @@ export default function AppLayout() {
   const notifications = useUnread();
   const navigate = useNavigate();
   const nav = [...(navByRole[user?.role] || navByRole.donor), { label: "My account", to: "/account", icon: UserRound }];
-  const pageTitle = location.pathname.split("/").filter(Boolean).pop()?.replaceAll("-", " ") || "Overview";
+  const pageTitle = nav.find(item => item.to === location.pathname)?.label || location.pathname.split("/").filter(Boolean).pop()?.replaceAll("-", " ") || "Overview";
 
   return <div className="app-shell">
     <aside className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`}>
       <div className="sidebar-brand"><Brand /></div>
       <div className="workspace-label">WORKSPACE</div>
-      <div className="role-switch"><span className="role-avatar">{user?.name?.[0] || "F"}</span><span><b>{user?.name}</b><small>{roleLabels[user?.role]}</small></span><ChevronDown size={16}/></div>
+      <div className="role-switch"><span className="role-avatar">{user?.name?.[0] || "F"}</span><span><b>{user?.name}</b><small>{roleLabels[user?.role]}</small></span></div>
       <nav className="side-nav">
         <span className="nav-caption">MENU</span>
         {nav.map(item => <NavLink key={item.label} to={item.to} end={item.to === "/donor" || item.to === "/restaurant" || item.to === "/delivery" || item.to === "/admin"} onClick={() => setMobileOpen(false)} className={({isActive}) => `nav-link ${isActive ? "active" : ""}`}><item.icon size={18}/><span>{item.label}</span></NavLink>)}
       </nav>
       <div className="sidebar-bottom">
-        <div className="impact-mini"><div className="impact-icon"><HeartHandshake size={19}/></div><b>Small acts, big impact.</b><p>Your support helps good food reach more people.</p><div className="impact-progress"><i/></div><small>Keep the good going</small></div>
+        <div className="impact-mini"><div className="impact-icon"><HeartHandshake size={19}/></div><b>Small acts, big impact.</b><p>Your support helps good food reach more people.</p></div>
         <button className="nav-link logout-link" onClick={() => { logout(); navigate("/login"); }}><LogOut size={18}/>Sign out</button>
       </div>
     </aside>
     {mobileOpen && <button className="mobile-scrim" onClick={() => setMobileOpen(false)} aria-label="Close menu"/>}
     <main className="main-area">
       <header className="topbar">
-        <button className="mobile-menu" onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X/> : <Menu/>}</button>
+        <button className="mobile-menu" aria-label="Menu" onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X/> : <Menu/>}</button>
         <div className="breadcrumb">Workspace <span>/</span> <b>{pageTitle}</b></div>
         <div className="topbar-actions">{user?.role === "donor" && <button className="icon-button" aria-label="Search meals" onClick={() => navigate("/donor", { state: { search: Date.now() } })}><Search size={18}/></button>}<button className="icon-button notification" aria-label={notifications.unread ? `Notifications, ${notifications.unread} unread` : "Notifications"} onClick={() => navigate("/notifications")}><Bell size={18}/>{notifications.unread > 0 && <i/>}</button><div className="top-user"><span className="top-avatar">{user?.name?.[0] || "F"}</span><span><b>{user?.name}</b><small>{roleLabels[user?.role]}</small></span></div></div>
       </header>
       <div className="page-content"><Outlet context={notifications}/></div>
-      <footer className="footer"><span>© 2026 Feed Forward</span><span><CircleHelp size={14}/> Need help? <b>Contact support</b></span></footer>
+      <footer className="footer"><span>© 2026 Feed Forward</span><span>Give food a second chance</span></footer>
     </main>
   </div>;
 }

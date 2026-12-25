@@ -33,6 +33,7 @@ public static class AccountMapping
         ReviewNote = user.Restaurant?.ReviewNote ?? user.DeliveryProvider?.ReviewNote,
         RestaurantName = user.Restaurant?.Name,
         VehicleType = user.DeliveryProvider?.VehicleType,
+        ProviderId = user.DeliveryProvider?.Id,
         IsFlagged = user.DeliveryProvider?.IsFlagged,
         CreatedAt = user.CreatedAt
     };

@@ -16,6 +16,7 @@ public class AccountResponse
     public string? ReviewNote { get; set; }
     public string? RestaurantName { get; set; }
     public VehicleType? VehicleType { get; set; }
+    public int? ProviderId { get; set; }
     public bool? IsFlagged { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
 }

@@ -9,7 +9,7 @@ const PAGE_SIZE = 20;
 
 // The page where each role can act on a notification; without one, a click only marks it as read.
 function targetFor(role, { type }) {
-  if (role === "admin") return { PhotoNeedsReview: "/admin/proofs", PayoutFailed: "/admin/payouts", RefundFailed: "/admin/orders" }[type];
+  if (role === "admin") return { PhotoNeedsReview: "/admin/proofs", ReportReceived: "/admin/reports", PayoutFailed: "/admin/payouts", RefundFailed: "/admin/orders" }[type];
   if (type === "AccountApproved") return `/${role}`;
   if (role === "delivery") return { OrderReady: "/delivery", OrderPickedUp: "/delivery/handover", PayoutSent: "/delivery/earnings" }[type];
   if (role === "restaurant") return type.startsWith("Order") || type === "PayoutSent" ? "/restaurant" : undefined;

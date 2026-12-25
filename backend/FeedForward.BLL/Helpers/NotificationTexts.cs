@@ -23,6 +23,7 @@ public static class NotificationTexts
         NotificationType.PayoutSent => ("وصلك تحويل", $"اتحوّلت فلوس الطلب رقم {orderId} على محفظتك."),
         NotificationType.PayoutFailed => ("تحويل محتاج مراجعة", $"تحويل فلوس الطلب رقم {orderId} فشل. راجعه من صفحة التحويلات."),
         NotificationType.RefundFailed => ("استرجاع محتاج مراجعة", $"Paymob رفض استرجاع فلوس الطلب رقم {orderId} 5 مرات. راجع السبب وأعد المحاولة من صفحة الطلبات."),
+        NotificationType.ReportReceived => ("بلاغ جديد", $"متبرع بعت بلاغ عن الطلب رقم {orderId}. راجعه من صفحة البلاغات."),
         _ => ("Feed Forward", "عندك إشعار جديد.")
     };
 }

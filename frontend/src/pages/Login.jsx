@@ -71,7 +71,7 @@ export default function Login() {
 
         <div className="auth-visual-foot">
           <span>Feed Forward · Give food a second chance</span>
-          <span>01 / 04</span>
+          
         </div>
       </section>
 
@@ -108,6 +108,7 @@ export default function Login() {
                 />
                 <button
                   type="button"
+                  aria-label={show ? "Hide password" : "Show password"}
                   onClick={() => setShow(!show)}
                 >
                   {show ? <EyeOff size={17} /> : <Eye size={17} />}

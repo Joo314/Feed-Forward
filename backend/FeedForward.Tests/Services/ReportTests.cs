@@ -26,8 +26,9 @@ public class ReportTests : IClassFixture<TestDatabase>
     }
 
     [Fact]
-    public async Task Report_OncePerOrder_MovesItUnderReview()
+    public async Task Report_OncePerOrder_MovesItUnderReview_AndTellsTheAdmins()
     {
+        var admin = await _world.AdminAsync();
         var provider = await _world.ProviderUserAsync();
         var (donor, _, orderId) = await _world.ReadyOrderAsync();
         await _world.ApprovedAsync(provider, orderId);
@@ -39,6 +40,8 @@ public class ReportTests : IClassFixture<TestDatabase>
         Assert.Equal(ReportStatus.Pending, first.Data!.Status);
         Assert.Equal(ErrorCodes.ReportAlreadyExists, second.ErrorCode);
         Assert.Equal(OrderStatus.UnderReview, (await _world.LoadOrderAsync(orderId)).Status);
+        using var context = _world.Services.NewContext();
+        Assert.Equal(1, await context.Notifications.CountAsync(n => n.UserId == admin && n.OrderId == orderId && n.Type == NotificationType.ReportReceived));
     }
 
     [Fact]

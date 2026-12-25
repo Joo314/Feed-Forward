@@ -10,8 +10,10 @@ using Microsoft.Extensions.Logging;
 
 namespace FeedForward.BLL.Services;
 
-// BR-21 (owner decision 2026-12-10): restaurant paid at pickup, provider paid after the photo is accepted.
-// Not configured gateway or no wallet → the payout waits as Pending; never a fake success.
+// BR-21 (owner decisions 2026-12-10, 2026-12-16): the restaurant's money is held from the donor's payment and becomes
+// payable at pickup (cancelled if the order fails first); the provider earns the delivery points after the photo is
+// accepted. Payable money is sent by Paymob Payouts when configured, otherwise the admin transfers it by hand
+// (InstaPay / wallet) and settles it with the transfer reference. Never a fake success.
 public class PayoutService : IPayoutService
 {
     public const int MaxAttempts = 5;
@@ -47,11 +49,52 @@ public class PayoutService : IPayoutService
 
     public static string RestaurantKey(int orderId) => $"payout-restaurant-order-{orderId}";
     public static string ProviderKey(int deliveryId) => $"payout-provider-delivery-{deliveryId}";
+    public static string PenaltyKey(int deliveryId) => $"penalty-provider-delivery-{deliveryId}";
+
+    public async Task HoldRestaurantPayoutAsync(Order order, DateTimeOffset now)
+    {
+        if (order.Source != OrderSource.DonorPurchase || order.MealsTotal <= 0)
+            return;
+        var key = RestaurantKey(order.Id);
+        if (await _payoutRepository.ExistsAsync(key))
+            return;
+
+        _payoutRepository.Add(new Payout
+        {
+            PayeeType = PayeeType.Restaurant,
+            RestaurantId = order.RestaurantId,
+            OrderId = order.Id,
+            Amount = order.MealsTotal,
+            Status = PayoutStatus.OnHold,
+            IdempotencyKey = key,
+            CreatedAt = now,
+            DueAt = now
+        });
+    }
+
+    public async Task CancelHeldRestaurantPayoutAsync(int orderId)
+    {
+        var payout = await _payoutRepository.GetRestaurantPayoutAsync(orderId);
+        if (payout?.Status != PayoutStatus.OnHold)
+            return;
+        payout.Status = PayoutStatus.Cancelled;
+        payout.LastError = "ORDER_FAILED";
+    }
 
     public async Task AddRestaurantPayoutAsync(Order order, DateTimeOffset now)
     {
         if (order.Source == OrderSource.RestaurantSurplus || order.MealsTotal <= 0)
             return;
+        var held = await _payoutRepository.GetRestaurantPayoutAsync(order.Id);
+        if (held != null)
+        {
+            if (held.Status == PayoutStatus.OnHold)
+            {
+                held.Status = PayoutStatus.Pending;
+                held.DueAt = now;
+            }
+            return;
+        }
         var key = RestaurantKey(order.Id);
         if (await _payoutRepository.ExistsAsync(key))
             return;
@@ -87,6 +130,7 @@ public class PayoutService : IPayoutService
             OrderId = order.Id,
             DeliveryId = delivery.Id,
             Amount = order.DeliveryShare,
+            Points = order.DeliveryPoints > 0 ? order.DeliveryPoints : null,
             Status = PayoutStatus.Pending,
             IdempotencyKey = key,
             CreatedAt = now,
@@ -94,6 +138,67 @@ public class PayoutService : IPayoutService
             DueAt = order.Source == OrderSource.DonorPurchase ? now + ReportService.ReportWindow : now
         });
     }
+
+    // Owner decision 2026-12-16: the provider took the meals but the delivery failed (photo rejected, report confirmed,
+    // not delivered in time). The donor is refunded and the restaurant keeps its money, so the provider owes the meals'
+    // value: a negative payout. While a provider owes money it cannot accept orders. Once per delivery.
+    public async Task AddProviderPenaltyAsync(Order order, Delivery delivery, DateTimeOffset now)
+    {
+        if (order.Source == OrderSource.RestaurantSurplus || order.MealsTotal <= 0 || delivery.PickedUpAt == null)
+            return;
+        var key = PenaltyKey(delivery.Id);
+        if (await _payoutRepository.ExistsAsync(key))
+            return;
+
+        _payoutRepository.Add(new Payout
+        {
+            PayeeType = PayeeType.DeliveryProvider,
+            ProviderId = delivery.ProviderId,
+            OrderId = order.Id,
+            DeliveryId = delivery.Id,
+            Amount = -order.MealsTotal,
+            Points = order.PointValue > 0 ? -(int)Math.Ceiling(order.MealsTotal / order.PointValue) : null,
+            Status = PayoutStatus.Pending,
+            IdempotencyKey = key,
+            LastError = "PENALTY",
+            CreatedAt = now,
+            DueAt = now
+        });
+    }
+
+    // The admin overturned a rejection: an unpaid debt is cancelled; a debt already paid is given back.
+    public async Task ReverseProviderPenaltyAsync(int deliveryId, DateTimeOffset now)
+    {
+        var penalty = await _payoutRepository.GetByKeyAsync(PenaltyKey(deliveryId));
+        if (penalty == null)
+            return;
+        if (penalty.Status == PayoutStatus.Pending)
+        {
+            penalty.Status = PayoutStatus.Cancelled;
+            penalty.LastError = "PENALTY_OVERTURNED";
+            return;
+        }
+        var key = $"penalty-return-delivery-{deliveryId}";
+        if (penalty.Status != PayoutStatus.Sent || await _payoutRepository.ExistsAsync(key))
+            return;
+        _payoutRepository.Add(new Payout
+        {
+            PayeeType = PayeeType.DeliveryProvider,
+            ProviderId = penalty.ProviderId,
+            OrderId = penalty.OrderId,
+            DeliveryId = deliveryId,
+            Amount = -penalty.Amount,
+            Points = -penalty.Points,
+            Status = PayoutStatus.Pending,
+            IdempotencyKey = key,
+            CreatedAt = now,
+            DueAt = now
+        });
+    }
+
+    // Sum of the provider's unsettled payouts; below zero = it owes the platform and cannot accept orders.
+    public async Task<decimal> GetProviderBalanceAsync(int providerId) =>
+        await _payoutRepository.GetTotalAsync(null, providerId, PayoutStatus.Pending);
 
     public async Task CancelProviderPayoutAsync(int deliveryId)
     {
@@ -229,6 +334,87 @@ public class PayoutService : IPayoutService
             ? (payout.Restaurant!.PayoutWallet, payout.Restaurant.PayoutIssuer, payout.Restaurant.Name, payout.Restaurant.UserId)
             : (payout.Provider!.PayoutWallet, payout.Provider.PayoutIssuer, payout.Provider.User.Name, payout.Provider.UserId);
 
+    // Manual settlement: what the platform owes each payee now.
+    public async Task<List<PayeeBalanceResponse>> GetDueBalancesAsync()
+    {
+        var balances = await _payoutRepository.GetDueBalancesAsync(DateTimeOffset.UtcNow);
+        var result = new List<PayeeBalanceResponse>(balances.Count);
+        foreach (var b in balances)
+        {
+            var response = new PayeeBalanceResponse { PayeeType = b.PayeeType, Amount = b.Amount, Points = b.Points, PayoutCount = b.Count };
+            if (b.PayeeType == PayeeType.Restaurant)
+            {
+                var restaurant = await _restaurantRepository.GetByIdAsync(b.RestaurantId!.Value);
+                response.PayeeId = b.RestaurantId.Value;
+                response.PayeeName = restaurant?.Name ?? string.Empty;
+                response.WalletNumber = restaurant?.PayoutWallet;
+                response.Issuer = restaurant?.PayoutIssuer;
+            }
+            else
+            {
+                var provider = await _providerRepository.GetWithUserAsync(b.ProviderId!.Value);
+                response.PayeeId = b.ProviderId.Value;
+                response.PayeeName = provider?.User.Name ?? string.Empty;
+                response.WalletNumber = provider?.PayoutWallet;
+                response.Issuer = provider?.PayoutIssuer;
+            }
+            result.Add(response);
+        }
+        return result;
+    }
+
+    // Manual settlement: the admin transferred the payee's due money by hand (or received a provider's debt); every due
+    // payout becomes Sent with the transfer reference. Nothing due → 409 INVALID_STATE.
+    public async Task<ServiceResult<SettlementResponse>> SettleAsync(SettlePayeeRequest request)
+    {
+        var payeeType = request.PayeeType!.Value;
+        var payeeId = request.PayeeId!.Value;
+        var now = DateTimeOffset.UtcNow;
+        var due = await _payoutRepository.GetDueForPayeeAsync(payeeType, payeeId, now);
+        // Net > 0: the admin sent the payee money. Net < 0: a provider paid back its debt to the admin.
+        if (due.Count == 0 || due.Sum(p => p.Amount) == 0)
+            return ServiceResult<SettlementResponse>.Conflict(ErrorCodes.InvalidState);
+
+        string? wallet;
+        int userId;
+        if (payeeType == PayeeType.Restaurant)
+        {
+            var restaurant = (await _restaurantRepository.GetByIdAsync(payeeId))!;
+            (wallet, userId) = (restaurant.PayoutWallet, restaurant.UserId);
+        }
+        else
+        {
+            var provider = (await _providerRepository.GetWithUserAsync(payeeId))!;
+            (wallet, userId) = (provider.PayoutWallet, provider.UserId);
+        }
+
+        var reference = $"MANUAL:{request.TransferRef!.Trim()}";
+        foreach (var payout in due)
+        {
+            payout.Status = PayoutStatus.Sent;
+            payout.SentAt = now;
+            payout.GatewayRef = reference.Length <= 100 ? reference : reference[..100];
+            payout.WalletNumber = wallet ?? payout.WalletNumber;
+            if (payout.Amount > 0)
+            {
+                payout.LastError = null;
+                _notificationService.Add(userId, NotificationType.PayoutSent, payout.OrderId);
+            }
+        }
+        await _payoutRepository.SaveChangesAsync();
+
+        return ServiceResult<SettlementResponse>.Success(new SettlementResponse
+        {
+            PayeeType = payeeType,
+            PayeeId = payeeId,
+            Amount = due.Sum(p => p.Amount),
+            Points = due.Sum(p => p.Points ?? 0),
+            PayoutCount = due.Count,
+            TransferRef = reference,
+            SentAt = now
+        });
+    }
+
     public async Task<EarningsResponse> GetProviderEarningsAsync(int userId, PageRequest request)
     {
         var provider = await _providerRepository.GetByUserIdAsync(userId);
@@ -239,6 +425,8 @@ public class PayoutService : IPayoutService
         {
             SentTotal = await _payoutRepository.GetTotalAsync(null, provider.Id, PayoutStatus.Sent),
             PendingTotal = await _payoutRepository.GetTotalAsync(null, provider.Id, PayoutStatus.Pending),
+            SentPoints = await _payoutRepository.GetPointsAsync(provider.Id, PayoutStatus.Sent),
+            PendingPoints = await _payoutRepository.GetPointsAsync(provider.Id, PayoutStatus.Pending),
             HasWallet = provider.PayoutWallet != null,
             Payouts = PagedResult<PayoutResponse>.From(page, request.PageSize, p => Fill(new PayoutResponse(), p))
         };
@@ -254,6 +442,7 @@ public class PayoutService : IPayoutService
         {
             SentTotal = await _payoutRepository.GetTotalAsync(restaurant.Id, null, PayoutStatus.Sent),
             PendingTotal = await _payoutRepository.GetTotalAsync(restaurant.Id, null, PayoutStatus.Pending),
+            OnHoldTotal = await _payoutRepository.GetTotalAsync(restaurant.Id, null, PayoutStatus.OnHold),
             HasWallet = restaurant.PayoutWallet != null,
             Payouts = PagedResult<PayoutResponse>.From(page, request.PageSize, p => Fill(new PayoutResponse(), p))
         };
@@ -324,6 +513,7 @@ public class PayoutService : IPayoutService
         response.OrderId = p.OrderId;
         response.DeliveryId = p.DeliveryId;
         response.Amount = p.Amount;
+        response.Points = p.Points;
         response.Status = p.Status;
         response.WalletNumber = p.WalletNumber;
         response.CreatedAt = p.CreatedAt;

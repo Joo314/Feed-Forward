@@ -61,6 +61,12 @@ public class SeedService : ISeedService
                 PlatformPercent = 1.00m,
                 GatewayPercent = 2.7500m,
                 GatewayFixed = 3.00m,
+                // Delivery by distance: 15 points + 5 per road km, between 20 and 80 points, 1 point = 1 EGP.
+                DeliveryBasePoints = 15,
+                DeliveryPointsPerKm = 5.00m,
+                DeliveryMinPoints = 20,
+                DeliveryMaxPoints = 80,
+                PointValue = 1.00m,
                 MaxReassignAttempts = 3,
                 PaymentTimeoutMin = 10,
                 AcceptTimeoutMin = 15,

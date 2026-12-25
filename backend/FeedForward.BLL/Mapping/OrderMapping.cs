@@ -38,6 +38,8 @@ public static class OrderMapping
     {
         MealsTotal = order.MealsTotal,
         DeliveryShare = order.DeliveryShare,
+        DistanceKm = order.DistanceKm,
+        DeliveryPoints = order.DeliveryPoints,
         PlatformShare = order.PlatformShare,
         GatewayFee = order.GatewayFee,
         TotalAmount = order.TotalAmount
@@ -61,6 +63,8 @@ public static class OrderMapping
         Items = order.ToPickupItems(),
         PickupUntil = order.PickupUntil(),
         DeliveryShare = order.DeliveryShare,
+        DeliveryPoints = order.DeliveryPoints,
+        DistanceKm = order.DistanceKm,
         OfferedSince = order.StatusChangedAt
     };
 

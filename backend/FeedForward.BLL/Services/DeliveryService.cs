@@ -1,3 +1,4 @@
+using FeedForward.BLL.DTOs.Orders;
 using FeedForward.BLL.DTOs.Common;
 using FeedForward.BLL.DTOs.Deliveries;
 using FeedForward.BLL.DTOs.Proofs;
@@ -79,6 +80,9 @@ public class DeliveryService : IDeliveryService
             return ServiceResult<DeliveryResponse>.NotFound();
         if (!IsWorking(provider))
             return ServiceResult<DeliveryResponse>.Forbidden(ErrorCodes.AccountNotApproved);
+        // A provider that owes the platform (failed delivery after pickup) pays it back before new orders.
+        if (await _payoutService.GetProviderBalanceAsync(provider.Id) < 0)
+            return ServiceResult<DeliveryResponse>.Forbidden(ErrorCodes.ProviderHasDebt);
 
         var order = await _orderRepository.GetWithDetailsAsync(orderId);
         if (order == null)
@@ -125,25 +129,31 @@ public class DeliveryService : IDeliveryService
         return ServiceResult<DeliveryResponse>.Success(delivery.ToResponse());
     }
 
-    // FR-16 / T10.
-    public async Task<ServiceResult<DeliveryResponse>> PickUpAsync(int userId, int deliveryId)
+    // FR-16 / T10 (owner decision 2026-12-16): the restaurant confirms it handed the order to the assigned provider.
+    // This makes its held money payable; the donor then follows the provider.
+    public async Task<ServiceResult<OrderResponse>> ConfirmHandoverAsync(int restaurantUserId, int orderId)
     {
-        var (delivery, failure) = await LoadOwnActiveAsync(userId, deliveryId);
-        if (delivery == null)
-            return ServiceResult<DeliveryResponse>.From(failure!);
+        var order = await _orderRepository.GetWithDetailsAsync(orderId);
+        if (order == null || order.Restaurant.UserId != restaurantUserId)
+            return ServiceResult<OrderResponse>.NotFound();
+        var active = order.Deliveries.FirstOrDefault(d => d.Status == DeliveryStatus.Active);
+        if (active == null)
+            return ServiceResult<OrderResponse>.Conflict(ErrorCodes.InvalidState);
+        var delivery = (await _deliveryRepository.GetWithOrderAsync(active.Id))!;
 
         var now = DateTimeOffset.UtcNow;
         var changed = _orderService.ChangeStatus(delivery.Order, OrderStatus.PickedUp, now);
         if (!changed.Succeeded)
-            return ServiceResult<DeliveryResponse>.From(changed);
+            return ServiceResult<OrderResponse>.From(changed);
 
         delivery.PickedUpAt = now;
-        // BR-21 stage 1: the restaurant's role ends at handover; it is paid now.
+        // BR-21 stage 1: the restaurant's role ends at handover; its held money becomes payable now.
         await _payoutService.AddRestaurantPayoutAsync(delivery.Order, now);
         if (delivery.Order.DonorId.HasValue)
             _notificationService.Add(delivery.Order.DonorId.Value, NotificationType.OrderPickedUp, delivery.OrderId);
+        _notificationService.Add(delivery.Provider.UserId, NotificationType.OrderPickedUp, delivery.OrderId);
         await _deliveryRepository.SaveChangesAsync();
-        return ServiceResult<DeliveryResponse>.Success(delivery.ToResponse());
+        return ServiceResult<OrderResponse>.Success(delivery.Order.ToResponse());
     }
 
     // BR-11: one-time, time-limited token for the in-app camera; a new token replaces the old one. Stored hashed.

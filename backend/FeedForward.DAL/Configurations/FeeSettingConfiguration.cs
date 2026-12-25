@@ -14,6 +14,8 @@ public class FeeSettingConfiguration : IEntityTypeConfiguration<FeeSetting>
         builder.Property(x => x.PlatformPercent).HasPrecision(5, 2);
         builder.Property(x => x.GatewayPercent).HasPrecision(6, 4);
         builder.Property(x => x.GatewayFixed).HasPrecision(10, 2);
+        builder.Property(x => x.DeliveryPointsPerKm).HasPrecision(6, 2);
+        builder.Property(x => x.PointValue).HasPrecision(10, 2);
         builder.HasOne(x => x.CreatedByAdmin).WithMany().HasForeignKey(x => x.CreatedByAdminId).OnDelete(DeleteBehavior.Restrict);
     }
 }

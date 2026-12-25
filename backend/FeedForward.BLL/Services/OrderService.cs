@@ -41,6 +41,7 @@ public class OrderService : IOrderService
     private readonly IOfferService _offerService;
     private readonly ILedgerRepository _ledgerRepository;
     private readonly ILedgerService _ledgerService;
+    private readonly IAreaRepository _areaRepository;
 
     public OrderService(
         IOrderRepository orderRepository,
@@ -50,7 +51,8 @@ public class OrderService : IOrderService
         IHandoverProofRepository proofRepository,
         IOfferService offerService,
         ILedgerRepository ledgerRepository,
-        ILedgerService ledgerService)
+        ILedgerService ledgerService,
+        IAreaRepository areaRepository)
     {
         _orderRepository = orderRepository;
         _mealRepository = mealRepository;
@@ -60,6 +62,7 @@ public class OrderService : IOrderService
         _offerService = offerService;
         _ledgerRepository = ledgerRepository;
         _ledgerService = ledgerService;
+        _areaRepository = areaRepository;
     }
 
     // FR-10.1 / T0: re-check stock, 45-min lead and 15-min common window, price with the current fees (snapshot, BR-03),
@@ -95,11 +98,14 @@ public class OrderService : IOrderService
             return ServiceResult<OrderResponse>.Conflict(ErrorCodes.NoCommonPickupWindow);
 
         var fees = await _settingsRepository.GetCurrentFeesAsync(now);
+        var delivery = await DeliveryQuoteAsync(restaurant, request.AreaId, fees);
+        if (delivery == null)
+            return ServiceResult<OrderResponse>.Invalid(ErrorCodes.AreaNotAvailable);
         var mealsTotal = PricingCalculator.MealsTotal(lines.Select(l => (l.Meal.DiscountedPrice, l.Quantity)));
-        var price = PricingCalculator.Calculate(mealsTotal, fees.DeliveryPercent, fees.PlatformPercent, fees.GatewayPercent, fees.GatewayFixed);
+        var price = PricingCalculator.CalculateWithDeliveryShare(mealsTotal, delivery.DeliveryFee, fees.PlatformPercent, fees.GatewayPercent, fees.GatewayFixed);
 
         if (request.ExpectedTotal.HasValue && request.ExpectedTotal.Value != price.TotalAmount)
-            return ServiceResult<OrderResponse>.ConflictWith(ErrorCodes.TotalChanged, "newBreakdown", ToResponse(price));
+            return ServiceResult<OrderResponse>.ConflictWith(ErrorCodes.TotalChanged, "newBreakdown", ToResponse(price, delivery));
 
         if (request.RecommendationEventId.HasValue
             && !await _settingsRepository.RecommendationEventMatchesAsync(request.RecommendationEventId.Value, donorId, request.RestaurantId))
@@ -118,6 +124,10 @@ public class OrderService : IOrderService
             GatewayPercent = fees.GatewayPercent,
             GatewayFixed = fees.GatewayFixed,
             DeliveryShare = price.DeliveryShare,
+            DropoffAreaId = delivery.AreaId,
+            DistanceKm = delivery.DistanceKm,
+            DeliveryPoints = delivery.DeliveryPoints,
+            PointValue = delivery.PointValue,
             PlatformShare = price.PlatformShare,
             GatewayFee = price.GatewayFee,
             TotalAmount = price.TotalAmount,
@@ -177,8 +187,11 @@ public class OrderService : IOrderService
             return ServiceResult<OrderResponse>.Conflict(ErrorCodes.NoCommonPickupWindow);
 
         var fees = await _settingsRepository.GetCurrentFeesAsync(now);
+        var delivery = await DeliveryQuoteAsync(restaurant, request.AreaId, fees);
+        if (delivery == null)
+            return ServiceResult<OrderResponse>.Invalid(ErrorCodes.AreaNotAvailable);
         var mealsTotal = PricingCalculator.MealsTotal(lines.Select(l => (l.Meal.DiscountedPrice, l.Quantity)));
-        var price = PricingCalculator.Calculate(mealsTotal, fees.DeliveryPercent, 0m, 0m, 0m);
+        var price = PricingCalculator.CalculateWithDeliveryShare(mealsTotal, delivery.DeliveryFee, 0m, 0m, 0m);
         var source = request.Source!.Value;
 
         if (source == OrderSource.RestaurantCredit)
@@ -200,6 +213,10 @@ public class OrderService : IOrderService
             GatewayPercent = 0m,
             GatewayFixed = 0m,
             DeliveryShare = price.DeliveryShare,
+            DropoffAreaId = delivery.AreaId,
+            DistanceKm = delivery.DistanceKm,
+            DeliveryPoints = delivery.DeliveryPoints,
+            PointValue = delivery.PointValue,
             PlatformShare = 0m,
             GatewayFee = 0m,
             TotalAmount = price.MealsTotal + price.DeliveryShare,
@@ -362,10 +379,48 @@ public class OrderService : IOrderService
         }
     }
 
-    private static PriceBreakdownResponse ToResponse(PriceBreakdown price) => new()
+    // Delivery by distance: GET /orders/delivery-quote, before the donor places the order.
+    public async Task<ServiceResult<DeliveryQuoteResponse>> QuoteDeliveryAsync(int restaurantId, int areaId)
+    {
+        var restaurant = await _restaurantRepository.GetByIdAsync(restaurantId);
+        if (restaurant == null || restaurant.ApprovalStatus != ApprovalStatus.Approved)
+            return ServiceResult<DeliveryQuoteResponse>.NotFound();
+        var fees = await _settingsRepository.GetCurrentFeesAsync(DateTimeOffset.UtcNow);
+        var quote = await DeliveryQuoteAsync(restaurant, areaId, fees);
+        return quote == null
+            ? ServiceResult<DeliveryQuoteResponse>.Invalid(ErrorCodes.AreaNotAvailable)
+            : ServiceResult<DeliveryQuoteResponse>.Success(quote);
+    }
+
+    // No area (restaurant-sent order, or an old client) → the minimum points. An unknown or inactive area → null.
+    private async Task<DeliveryQuoteResponse?> DeliveryQuoteAsync(Restaurant restaurant, int? areaId, FeeSetting fees)
+    {
+        decimal? km = null;
+        if (areaId.HasValue)
+        {
+            var area = await _areaRepository.GetByIdAsync(areaId.Value);
+            if (area == null || !area.IsActive)
+                return null;
+            km = DeliveryPricing.RoadKm(restaurant.Latitude, restaurant.Longitude, area.Latitude, area.Longitude);
+        }
+        var points = DeliveryPricing.Points(km, fees.DeliveryBasePoints, fees.DeliveryPointsPerKm, fees.DeliveryMinPoints, fees.DeliveryMaxPoints);
+        return new DeliveryQuoteResponse
+        {
+            RestaurantId = restaurant.Id,
+            AreaId = areaId,
+            DistanceKm = km,
+            DeliveryPoints = points,
+            PointValue = fees.PointValue,
+            DeliveryFee = DeliveryPricing.Fee(points, fees.PointValue)
+        };
+    }
+
+    private static PriceBreakdownResponse ToResponse(PriceBreakdown price, DeliveryQuoteResponse delivery) => new()
     {
         MealsTotal = price.MealsTotal,
         DeliveryShare = price.DeliveryShare,
+        DistanceKm = delivery.DistanceKm,
+        DeliveryPoints = delivery.DeliveryPoints,
         PlatformShare = price.PlatformShare,
         GatewayFee = price.GatewayFee,
         TotalAmount = price.TotalAmount

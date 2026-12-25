@@ -17,6 +17,12 @@ public class Order
     public decimal GatewayPercent { get; set; }
     public decimal GatewayFixed { get; set; }
     public decimal DeliveryShare { get; set; }
+    // Delivery by distance: the drop-off area the donor chose, the road distance from the restaurant,
+    // and the provider's points (snapshot, BR-03). DeliveryShare = DeliveryPoints × PointValue.
+    public int? DropoffAreaId { get; set; }
+    public decimal? DistanceKm { get; set; }
+    public int DeliveryPoints { get; set; }
+    public decimal PointValue { get; set; }
     public decimal PlatformShare { get; set; }
     public decimal GatewayFee { get; set; }
     public decimal TotalAmount { get; set; }
@@ -32,6 +38,7 @@ public class Order
     public User? Donor { get; set; }
     public Donation? Donation { get; set; }
     public Restaurant Restaurant { get; set; } = null!;
+    public Area? DropoffArea { get; set; }
     public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
     public ICollection<Delivery> Deliveries { get; set; } = new List<Delivery>();
 }

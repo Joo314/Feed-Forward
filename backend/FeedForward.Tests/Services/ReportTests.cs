@@ -87,7 +87,8 @@ public class ReportTests : IClassFixture<TestDatabase>
 
         using var context = _world.Services.NewContext();
         var payouts = await context.Payouts.AsNoTracking().Where(p => p.OrderId == orderId).ToListAsync();
-        Assert.Equal(PayoutStatus.Cancelled, payouts.Single(p => p.PayeeType == PayeeType.DeliveryProvider).Status);
+        Assert.Equal(PayoutStatus.Cancelled, payouts.Single(p => p.PayeeType == PayeeType.DeliveryProvider && p.Amount > 0).Status);
+        Assert.Equal(-order.MealsTotal, payouts.Single(p => p.PayeeType == PayeeType.DeliveryProvider && p.Amount < 0).Amount);
         Assert.Equal(PayoutStatus.Pending, payouts.Single(p => p.PayeeType == PayeeType.Restaurant).Status);
         var providerRow = await context.DeliveryProviders.AsNoTracking().SingleAsync(p => p.UserId == provider);
         Assert.Equal(ApprovalStatus.Suspended, providerRow.ApprovalStatus);

@@ -4,6 +4,8 @@ namespace FeedForward.BLL.DTOs.Orders;
 public class PlaceOrderRequest
 {
     public int RestaurantId { get; set; }
+    // The drop-off area (Areas); the delivery fee is priced by the road distance to it.
+    public int? AreaId { get; set; }
     public List<OrderItemRequest> Items { get; set; } = new();
     public decimal? ExpectedTotal { get; set; }
     public int? RecommendationEventId { get; set; }

@@ -26,10 +26,10 @@ public class FlowServices
         Meals = new MealService(meals, restaurants, settings, storage, new MealSettings(), NullLogger<MealService>.Instance);
         Offers = new OfferService(providers, deliveries, new DeliveryRiskRepository(context), orders, Notifications, new OfferSettings());
         Ledger = new LedgerService(new LedgerRepository(context), restaurants);
-        Orders = new OrderService(orders, meals, restaurants, settings, proofs, Offers, new LedgerRepository(context), Ledger);
-        Payments = new PaymentService(payments, orders, settings, Orders, Notifications, Ledger, gateway, NullLogger<PaymentService>.Instance);
+        Orders = new OrderService(orders, meals, restaurants, settings, proofs, Offers, new LedgerRepository(context), Ledger, new AreaRepository(context));
         Payouts = new PayoutService(new PayoutRepository(context), restaurants, providers, new LedgerRepository(context), PayoutGateway, Notifications,
             NullLogger<PayoutService>.Instance);
+        Payments = new PaymentService(payments, orders, settings, Orders, Notifications, Ledger, Payouts, gateway, NullLogger<PaymentService>.Instance);
         Proofs = new ProofReviewService(proofs, orders, Orders, Payments, Payouts, Notifications, storage, new ProofSettings(), NullLogger<ProofReviewService>.Instance);
         Deliveries = new DeliveryService(providers, deliveries, orders, proofs, Offers, Orders, Proofs, Payouts, Notifications, storage, new ProofSettings(),
             NullLogger<DeliveryService>.Instance);
@@ -41,7 +41,7 @@ public class FlowServices
         Donations = new RestaurantDonationService(payments, restaurants, new UserRepository(context), settings, gateway,
             NullLogger<RestaurantDonationService>.Instance);
         Monitoring = new AdminMonitoringService(orders, providers, new AreaRepository(context), restaurants);
-        Timers = new OrderTimerService(orders, meals, providers, settings, Orders, Offers, Payments, Notifications, NullLogger<OrderTimerService>.Instance);
+        Timers = new OrderTimerService(orders, meals, providers, settings, Orders, Offers, Payments, Payouts, Notifications, NullLogger<OrderTimerService>.Instance);
     }
 
     public AppDbContext Context { get; }

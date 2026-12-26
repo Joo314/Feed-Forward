@@ -1,8 +1,10 @@
-"""Handover photo check: no face may be visible, and a hand should be.
+"""Handover photo check: no face may be visible, and a hand must hold a Feed Forward box.
 
-First look:  two face detectors search the whole photo in several sizes and rotations.
-Second look: every place they mark is cut out, enlarged, and examined again.
-Decision:    a small trained model joins the evidence into one face probability.
+Trained models (proof_models.py): one detector finds hands, packages and faces; weak finds get a
+second look on a close-up; a brand model says whether the package is ours; the hand must touch it.
+Face check of version 1 (kept as extra evidence): two face detectors search the whole photo in
+several sizes and rotations, every place they mark is examined again on a close-up, and a small
+trained model joins the evidence into one face probability.
 """
 import math
 import os
@@ -18,7 +20,9 @@ import numpy as np  # noqa: E402
 from mediapipe.tasks import python as mp_tasks  # noqa: E402
 from mediapipe.tasks.python import vision  # noqa: E402
 
-PHOTO_MODEL_VERSION = "proof-1.2.0"  # YuNet 2023mar + BlazeFace + MediaPipe Hands + pHash
+from .proof_models import HAND_LEVELS, ProofModels  # noqa: E402
+
+PHOTO_MODEL_VERSION = "proof-2.0.0"  # detector_v1 + brand_v2 + YuNet 2023mar + BlazeFace + MediaPipe Hands + pHash
 MODELS = Path(__file__).resolve().parent / "models"
 ROTATIONS = (None, cv2.ROTATE_90_CLOCKWISE, cv2.ROTATE_180, cv2.ROTATE_90_COUNTERCLOCKWISE)
 JPEG, PNG = bytes([0xFF, 0xD8, 0xFF]), bytes([0x89]) + b"PNG" + bytes([13, 10, 26, 10])
@@ -26,7 +30,6 @@ MAX_PIXELS = 60_000_000
 LOOK, SMALL, LARGE = 320, 640, 1280
 FLOOR = 0.10           # lowest score the detectors report
 MAX_CANDIDATES = 8
-HAND_MIN = 0.1
 # Largest Hamming distance between two hashes that counts as the same photo.
 # None until it is chosen on validation data (plan, phase 5); until then nothing is flagged.
 DUPLICATE_MAX_DISTANCE: int | None = None
@@ -166,13 +169,16 @@ class PhotoChecker:
         base = lambda f: mp_tasks.BaseOptions(model_asset_buffer=(MODELS / f).read_bytes())  # noqa: E731
         self._blaze = vision.FaceDetector.create_from_options(vision.FaceDetectorOptions(
             base_options=base("blaze_face_short_range.tflite"), min_detection_confidence=FLOOR))
-        self._hands = vision.HandLandmarker.create_from_options(vision.HandLandmarkerOptions(
-            base_options=base("hand_landmarker.task"), num_hands=4,
-            min_hand_detection_confidence=HAND_MIN, min_hand_presence_confidence=HAND_MIN))
+        self._hands = {lv: vision.HandLandmarker.create_from_options(vision.HandLandmarkerOptions(
+            base_options=base("hand_landmarker.task"), num_hands=2,
+            min_hand_detection_confidence=lv, min_hand_presence_confidence=lv)) for lv in HAND_LEVELS}
+        self.proof = ProofModels(MODELS, self._yunet[LOOK], self._hands,
+                                 lambda img, x, y, side: close_up(img, x, y, side, None), self._mp)
 
     def close(self):
         self._blaze.close()
-        self._hands.close()
+        for net in self._hands.values():
+            net.close()
 
     @staticmethod
     def _mp(img):
@@ -222,36 +228,35 @@ class PhotoChecker:
             out.append(Candidate(score, best[0], best[1], x, y, size, r is not None))
         return tuple(out)
 
-    def evidence(self, img) -> Evidence:
+    def evidence(self, img):
         with self._lock:
             found = self.candidates(img)
-            hands, hand_score = 0, 0.0
-            for n in (SMALL, LARGE):
-                result = self._hands.detect(self._mp(square(img, n)))
-                hands = max(hands, len(result.hand_landmarks))
-                hand_score = max([hand_score, *[h[0].score for h in result.handedness if h]])
+            proof = self.proof.analyse(img)
         size = SMALL / max(img.shape[:2])
         medium = cv2.resize(img, None, fx=size, fy=size, interpolation=cv2.INTER_AREA) if size < 1 else img
         gray = cv2.cvtColor(medium, cv2.COLOR_BGR2GRAY)
-        return Evidence(found, hands, float(cv2.Laplacian(gray, cv2.CV_64F).var()), float(gray.mean()),
-                        float(hand_score))
+        return Evidence(found, len(proof.hands), float(cv2.Laplacian(gray, cv2.CV_64F).var()),
+                        float(gray.mean()), proof.hand_score), proof
 
     def quality_ok(self, sharpness: float, brightness: float, side: int) -> bool:
         lim = self.limits
         return side >= lim.min_side and sharpness >= lim.min_sharpness and brightness >= lim.min_brightness
 
     def decide(self, score: float, hands: int, quality_ok: bool,
-               duplicate: bool | None = None, package: bool | None = None) -> tuple[str, list[str]]:
+               duplicate: bool | None = None, package: bool | None = None, sure_face: bool = False,
+               ours: str | None = None, held: bool | None = None) -> tuple[str, list[str]]:
         """Decision of Section 5.14 and Table 4.4, with every problem found as a reason.
 
-        duplicate / package are None while that check is not available yet; None never blocks.
+        score is the version-1 face probability; sure_face is the trained detector's face rule.
+        ours is "yes", "doubt" (a person checks the box) or "no"; held is False when no hand touches it.
+        A check that is None did not run and never blocks.
         Priority: a possible copy goes to a person; a sure face or a poor photo asks for a
         retake; a possible face in a good photo goes to a person; any other problem asks for a
         retake; otherwise the photo is accepted. The third doubtful attempt is sent to review
         by the API, which counts the attempts (Table 4.4, T3).
         """
         lim, reasons = self.limits, []
-        if score >= lim.reject:
+        if sure_face or score >= lim.reject:
             reasons.append("FACE")
         elif score >= lim.review:
             reasons.append("POSSIBLE_FACE")
@@ -263,32 +268,42 @@ class PhotoChecker:
             reasons.append("NO_HAND")
         if package is False:
             reasons.append("NO_PACKAGE")
+        elif package and ours == "no":
+            reasons.append("NOT_OURS")
+        if held is False:
+            reasons.append("NOT_HELD")
+        if ours == "doubt":
+            reasons.append("DOUBTFUL_BRAND")
         if "DUPLICATE" in reasons:
             return "review", reasons
         if "FACE" in reasons or "LOW_QUALITY" in reasons:
             return "retake", reasons  # a clear new photo settles a doubtful one
         if "POSSIBLE_FACE" in reasons:
             return "review", reasons
-        if reasons:
+        if set(reasons) - {"DOUBTFUL_BRAND"}:
             return "retake", reasons
+        if reasons:
+            return "review", reasons  # the photo looks right, but a person checks the box
         return "accept", reasons
 
     def check(self, data: bytes, prior_hashes: list[str] = ()) -> dict:
         img = decode(data)
-        ev = self.evidence(img)
+        ev, proof = self.evidence(img)
         phash = perceptual_hash(img)
         nearest = min((hamming(phash, h) for h in prior_hashes), default=None)
         duplicate = None if DUPLICATE_MAX_DISTANCE is None or nearest is None else nearest <= DUPLICATE_MAX_DISTANCE
         quality = self.quality_ok(ev.sharpness, ev.brightness, min(img.shape[:2]))
-        decision, reasons = self.decide(ev.face_score, ev.hands, quality, duplicate, None)
+        decision, reasons = self.decide(ev.face_score, ev.hands, quality, duplicate, proof.package,
+                                        proof.face, proof.ours if proof.package else None, proof.held)
         return {"decision": decision, "reasons": reasons,
                 "faceScore": round(ev.face_score, 4),
                 "facePlaces": face_places(ev.candidates, self.limits.reject),
                 "handsCount": ev.hands, "handScore": round(ev.hand_score, 4),
-                "packageScore": None,
+                "packageScore": round(proof.package_score, 4), "brandScore": None if proof.brand is None
+                else round(proof.brand, 4),
                 "perceptualHash": phash, "nearestHashDistance": nearest,
                 "checks": {"quality": True, "face": True, "hand": True,
-                           "package": False, "duplicate": duplicate is not None},
+                           "package": True, "duplicate": duplicate is not None},
                 "modelVersion": PHOTO_MODEL_VERSION}
 
 

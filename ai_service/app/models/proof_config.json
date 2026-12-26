@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "file": "proof_detector.onnx",
+    "imgsz": 960,
+    "classes": [
+      "hand",
+      "package",
+      "face"
+    ],
+    "source": "datasets/runs/detector_v1/weights/best.pt"
+  },
+  "face": {
+    "low": 0.03,
+    "high": 0.28,
+    "confirm": 0.65,
+    "review_service_score": 0.7,
+    "chosen_in": "face_rule.json, face_bands.json"
+  },
+  "hand": {
+    "low": 0.01,
+    "high": 0.05,
+    "confirm": 0.5,
+    "close_up_zooms": [
+      1.5,
+      2.5
+    ],
+    "top_boxes": 3,
+    "chosen_in": "hand_rule.json"
+  },
+  "package": {
+    "min_score": 0.1,
+    "chosen_in": "thresholds.json"
+  },
+  "brand": {
+    "file": "proof_brand.onnx",
+    "side": 224,
+    "margin": 1.1,
+    "pad": 114,
+    "accept_min": 0.8600000143051147,
+    "sure_min": 0.9919999837875366,
+    "chosen_in": "runs/brand_v2/band_plain.json"
+  },
+  "contact_max_gap": 0.1
+}

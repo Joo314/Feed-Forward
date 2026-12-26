@@ -172,16 +172,26 @@ def test_decision_table():
     assert d(score=lim.review, quality_ok=False) == ("retake", ["POSSIBLE_FACE", "LOW_QUALITY"])
     # checks that did not run (None) never block a photo
     assert d(duplicate=None, package=None) == ("accept", [])
+    # the trained detector's face rule alone is enough for a retake
+    assert d(sure_face=True) == ("retake", ["FACE"])
+    # the package must be a Feed Forward box held by the hand; a doubtful box goes to a person
+    assert d(ours="yes", held=True) == ("accept", [])
+    assert d(ours="no") == ("retake", ["NOT_OURS"])
+    assert d(ours="yes", held=False) == ("retake", ["NOT_HELD"])
+    assert d(ours="doubt", held=True) == ("review", ["DOUBTFUL_BRAND"])
+    assert d(ours="doubt", held=False) == ("retake", ["NOT_HELD", "DOUBTFUL_BRAND"])
+    assert d(package=False, ours="no") == ("retake", ["NO_PACKAGE"])
 
 
 def test_answer_shape_and_hash(client):
     img = np.random.default_rng(4).integers(0, 255, (600, 800, 3), np.uint8)
     r = verify(client, jpeg(img)).json()
     assert set(r) == {"decision", "reasons", "faceScore", "facePlaces", "handsCount", "handScore",
-                      "packageScore", "perceptualHash", "nearestHashDistance", "checks", "modelVersion"}
+                      "packageScore", "brandScore", "perceptualHash", "nearestHashDistance", "checks",
+                      "modelVersion"}
     assert len(r["perceptualHash"]) == 16 and int(r["perceptualHash"], 16) >= 0
-    assert r["nearestHashDistance"] is None and r["packageScore"] is None
-    assert r["checks"] == {"quality": True, "face": True, "hand": True, "package": False, "duplicate": False}
+    assert r["nearestHashDistance"] is None and 0 <= r["packageScore"] <= 1
+    assert r["checks"] == {"quality": True, "face": True, "hand": True, "package": True, "duplicate": False}
     same = verify(client, jpeg(img), prior=r["perceptualHash"] + ",ffffffffffffffff").json()
     assert same["nearestHashDistance"] == 0
     assert "DUPLICATE" not in same["reasons"]  # threshold not chosen yet (plan, phase 5)
@@ -240,3 +250,19 @@ def test_two_photos_at_once(client):
 
 def test_health_needs_no_key(client):
     assert client.get("/health").json()["status"] == "ok"
+
+
+def test_letterbox_and_box_helpers():
+    from app.proof_models import brand_crop, gap, letterbox
+    img = np.full((300, 600, 3), 7, np.uint8)
+    view, r, left, top = letterbox(img, 960)
+    assert view.shape == (960, 960, 3) and r == 1.6 and left == 0 and top == 240
+    assert (view[:240] == 114).all() and (view[240:720] == 7).all()
+    assert gap((0, 0, 10, 10), (10, 0, 20, 10)) == 0 and gap((0, 0, 10, 10), (20, 0, 30, 10)) == 1
+    assert brand_crop(img, (-500, -500, -400, -400), 224, 1.1, 114).min() == 114   # outside is grey, not an error
+
+
+def test_photo_without_our_box_is_not_accepted(client):
+    img = np.random.default_rng(7).integers(0, 255, (720, 960, 3), np.uint8)
+    r = verify(client, jpeg(img)).json()
+    assert r["decision"] != "accept" and ("NO_PACKAGE" in r["reasons"] or "NOT_OURS" in r["reasons"])

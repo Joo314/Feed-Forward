@@ -113,7 +113,8 @@ class RecommendationResponse(BaseModel):
     offers: list[OfferOut]
 
 
-ProofReason = Literal["FACE", "POSSIBLE_FACE", "LOW_QUALITY", "DUPLICATE", "NO_HAND", "NO_PACKAGE"]
+ProofReason = Literal["FACE", "POSSIBLE_FACE", "LOW_QUALITY", "DUPLICATE", "NO_HAND", "NO_PACKAGE",
+                      "NOT_OURS", "NOT_HELD", "DOUBTFUL_BRAND"]
 
 
 class ProofChecks(BaseModel):
@@ -134,6 +135,7 @@ class ProofResponse(BaseModel):
     handsCount: int
     handScore: float
     packageScore: float | None
+    brandScore: float | None
     perceptualHash: str
     nearestHashDistance: int | None
     checks: ProofChecks

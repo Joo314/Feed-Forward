@@ -16,8 +16,9 @@ public class AiPhotoCheckTests : IClassFixture<TestDatabase>
     public AiPhotoCheckTests(TestDatabase database) => _world = new FlowWorld(database);
 
     [Fact]
-    public async Task Accept_makes_the_photo_visible_and_pays_the_provider_without_the_admin()
+    public async Task With_auto_accept_on_an_accepted_photo_pays_the_provider_without_the_admin()
     {
+        _world.ProofSettings.AutoAccept = true;
         var (donor, _, orderId) = await _world.ReadyOrderAsync();
         var provider = await _world.ProviderUserAsync();
         var deliveryId = await _world.PickedUpAsync(provider, orderId);
@@ -33,6 +34,28 @@ public class AiPhotoCheckTests : IClassFixture<TestDatabase>
         Assert.False(await context.Notifications.AnyAsync(n => n.OrderId == orderId && n.Type == NotificationType.PhotoNeedsReview));
         var check = await context.ProofChecks.Include(c => c.ModelVersion).SingleAsync(c => c.ProofId == proof.Id);
         Assert.Equal(("proof-test", "test://proof", Hash), (check.ModelVersion!.Version, check.ModelVersion.ArtifactUri, check.PerceptualHash));
+    }
+
+    [Fact]
+    public async Task By_default_an_accepted_photo_waits_for_the_admin_with_the_ai_opinion()
+    {
+        var (_, _, orderId) = await _world.ReadyOrderAsync();
+        var provider = await _world.ProviderUserAsync();
+        var deliveryId = await _world.PickedUpAsync(provider, orderId);
+        _world.Ai.Proofs.Enqueue(FakeAi.Proof(ProofCheckStatus.Accept, Hash));
+
+        var proof = await UploadAsync(provider, deliveryId);
+
+        Assert.Equal((ProofStatus.NeedsReview, OrderStatus.Delivered), (proof.Status, proof.OrderStatus));
+        Assert.Equal(ProofCheckStatus.Accept, (await _world.Flow().Proofs.GetForAdminAsync(proof.Id)).Data!.AiDecision);
+        using var context = _world.Services.NewContext();
+        Assert.False(await context.Payouts.AnyAsync(p => p.DeliveryId == deliveryId));
+        // The donor hears "delivered" once, after the approval.
+        Task<int> DeliveredAsync() => context.Notifications.CountAsync(n => n.OrderId == orderId && n.Type == NotificationType.OrderDelivered);
+        Assert.Equal(0, await DeliveredAsync());
+        await _world.Flow().Proofs.ReviewAsync(await _world.AdminAsync(), proof.Id, new ReviewProofRequest { Status = ProofStatus.ApprovedByAdmin });
+        Assert.True(await context.Payouts.AnyAsync(p => p.DeliveryId == deliveryId));
+        Assert.Equal(1, await DeliveredAsync());
     }
 
     [Fact]

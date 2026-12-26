@@ -13,9 +13,21 @@ public class OrderRepository : GenericRepository<Order>, IOrderRepository
             .Include(o => o.OrderItems).ThenInclude(i => i.Meal)
             .Include(o => o.Restaurant).ThenInclude(r => r.User)
             .Include(o => o.Donor)
+            .Include(o => o.Donation).ThenInclude(d => d!.Orders)   // its status follows all its orders
             .Include(o => o.Deliveries).ThenInclude(d => d.Provider).ThenInclude(p => p.User)
             .AsSplitQuery()
             .FirstOrDefaultAsync(o => o.Id == orderId);
+
+    // A split donation with its orders, ready to be paid, cancelled or shown.
+    public async Task<Donation?> GetDonationAsync(int donationId) =>
+        await _dbContext.Set<Donation>()
+            .Include(d => d.Donor)
+            .Include(d => d.Orders).ThenInclude(o => o.OrderItems).ThenInclude(i => i.Meal)
+            .Include(d => d.Orders).ThenInclude(o => o.Restaurant).ThenInclude(r => r.User)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(d => d.Id == donationId);
+
+    public void AddDonation(Donation donation) => _dbContext.Set<Donation>().Add(donation);
 
     public async Task<PageData<Order>> GetDonorPageAsync(int donorId, OrderStatus? status, int page, int pageSize) =>
         await Listed(_dbSet.Where(o => o.DonorId == donorId), status).ToPageAsync(page, pageSize);

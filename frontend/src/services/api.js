@@ -94,6 +94,16 @@ export const ordersApi = {
   accept: (id, payload = {}) => apiRequest(`/orders/${id}/accept`, { method: "POST", body: payload })
 };
 
+// FR-28: ranked offers of one restaurant each. FR-29, FR-30: one donation split across restaurants with one payment.
+export const donationsApi = {
+  recommend: payload => apiRequest("/recommendations", { method: "POST", body: payload }),
+  plan: payload => apiRequest("/donations/plan", { method: "POST", body: payload }),
+  place: payload => apiRequest("/donations", { method: "POST", body: payload }),
+  get: id => apiRequest(`/donations/${id}`),
+  payment: id => apiRequest(`/donations/${id}/payment`, { method: "POST" }),
+  cancel: id => apiRequest(`/donations/${id}/cancel`, { method: "POST" })
+};
+
 export const areasApi = {
   list: () => apiRequest(`/areas${query({ Page: 1, PageSize: 50 })}`)
 };

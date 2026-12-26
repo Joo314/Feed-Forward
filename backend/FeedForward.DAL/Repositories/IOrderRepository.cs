@@ -7,6 +7,8 @@ public interface IOrderRepository : IGenericRepository<Order>
 {
     // Tracked, with items + meals, restaurant + owner, donor and every delivery with its provider.
     Task<Order?> GetWithDetailsAsync(int orderId);
+    Task<Donation?> GetDonationAsync(int donationId);
+    void AddDonation(Donation donation);
     Task<PageData<Order>> GetDonorPageAsync(int donorId, OrderStatus? status, int page, int pageSize);
     Task<PageData<Order>> GetRestaurantPageAsync(int restaurantId, OrderStatus? status, int page, int pageSize);
     Task<List<Order>> GetOfferedAsync();

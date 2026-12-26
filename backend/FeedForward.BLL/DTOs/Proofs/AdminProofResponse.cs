@@ -13,6 +13,9 @@ public class AdminProofResponse
     public ProofStatus Status { get; set; }
     public DateTimeOffset TakenAt { get; set; }
     public DateTimeOffset? ReviewedAt { get; set; }
+    // The photo check's opinion (BR-14); null when it did not answer.
+    public ProofCheckStatus? AiDecision { get; set; }
+    public List<string> AiReasons { get; set; } = new();
     public string? ImageUrl { get; set; }
     public DateTimeOffset? ImageUrlExpiresAt { get; set; }
 }

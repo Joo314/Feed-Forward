@@ -15,6 +15,7 @@ using FeedForward.BLL.Helpers;
 using FeedForward.BLL.DTOs.Auth;
 using FeedForward.BLL.DTOs.Common;
 using FeedForward.BLL.DTOs.Deliveries;
+using FeedForward.BLL.DTOs.Donations;
 using FeedForward.BLL.DTOs.Meals;
 using FeedForward.BLL.DTOs.Orders;
 using FeedForward.BLL.DTOs.Profiles;
@@ -135,6 +136,7 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IMealService, MealService>();
 builder.Services.AddScoped<IOfferService, OfferService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IDonationService, DonationService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<IModelVersionService, ModelVersionService>();
 builder.Services.AddScoped<IRecommendationService, RecommendationService>();
@@ -195,6 +197,7 @@ builder.Services.AddSingleton<IValidator<PlaceRestaurantOrderRequest>, PlaceRest
 builder.Services.AddSingleton<IValidator<UpdatePayoutWalletRequest>, UpdatePayoutWalletRequestValidator>();
 builder.Services.AddSingleton<IValidator<ListPayoutsRequest>, ListPayoutsRequestValidator>();
 builder.Services.AddSingleton<IValidator<GetRecommendationsRequest>, GetRecommendationsRequestValidator>();
+builder.Services.AddSingleton<IValidator<PlaceDonationRequest>, PlaceDonationRequestValidator>();
 
 // ---------- Controllers: camelCase JSON, enums as PascalCase strings, every error as ProblemDetails ----------
 builder.Services.AddScoped<ValidationFilter>();

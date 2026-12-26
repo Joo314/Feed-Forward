@@ -18,9 +18,10 @@ public class PaymentRepository : GenericRepository<Payment>, IPaymentRepository
         await _dbSet.AnyAsync(p => p.TransactionRef == transactionRef);
 
     // The payment that paid the order (the first one that succeeded; later duplicates are refunded on arrival).
+    // An order of a split donation was paid by the donation's payment.
     public async Task<Payment?> GetSucceededForOrderAsync(int orderId) =>
         await _dbSet.Include(p => p.Refunds)
-            .Where(p => p.OrderId == orderId && p.PaidAt != null
+            .Where(p => (p.OrderId == orderId || p.Donation!.Orders.Any(o => o.Id == orderId)) && p.PaidAt != null
                         && (p.Status == PaymentStatus.Succeeded || p.Status == PaymentStatus.PartiallyRefunded || p.Status == PaymentStatus.Refunded))
             .OrderBy(p => p.PaidAt)
             .FirstOrDefaultAsync();

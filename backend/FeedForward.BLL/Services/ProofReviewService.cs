@@ -55,7 +55,7 @@ public class ProofReviewService : IProofReviewService
 
     public ProofStatus StatusFor(AiProofResult? check, int attemptNo) => check?.Status switch
     {
-        ProofCheckStatus.Accept => ProofStatus.Accepted,
+        ProofCheckStatus.Accept when _settings.AutoAccept => ProofStatus.Accepted,
         ProofCheckStatus.Retake when attemptNo < _settings.MaxAttempts => ProofStatus.Retake,
         _ => ProofStatus.NeedsReview
     };
@@ -90,12 +90,16 @@ public class ProofReviewService : IProofReviewService
         delivery.CaptureTokenHash = null;
         delivery.CaptureTokenExpiresAt = null;
 
+        // A photo that waits for the admin says nothing to the donor yet: ReviewAsync tells them "delivered" or "failed".
+        if (proof.Status == ProofStatus.NeedsReview)
+        {
+            await _notificationService.AddForAdminsAsync(NotificationType.PhotoNeedsReview, order.Id);
+            return;
+        }
+
         if (order.DonorId.HasValue)
             _notificationService.Add(order.DonorId.Value, NotificationType.OrderDelivered, order.Id);
-        if (proof.Status == ProofStatus.NeedsReview)
-            await _notificationService.AddForAdminsAsync(NotificationType.PhotoNeedsReview, order.Id);
-        else
-            await _payoutService.AddProviderPayoutAsync(order, delivery, now);
+        await _payoutService.AddProviderPayoutAsync(order, delivery, now);
     }
 
     public async Task<PagedResult<AdminProofResponse>> ListAsync(ListProofsRequest request)
@@ -245,6 +249,8 @@ public class ProofReviewService : IProofReviewService
         AttemptNo = proof.AttemptNo,
         Status = proof.Status,
         TakenAt = proof.TakenAt,
-        ReviewedAt = proof.ReviewedAt
+        ReviewedAt = proof.ReviewedAt,
+        AiDecision = proof.ProofChecks.MaxBy(c => c.Id)?.Status,
+        AiReasons = proof.ProofChecks.MaxBy(c => c.Id)?.Reasons?.Split(',').ToList() ?? new List<string>()
     };
 }

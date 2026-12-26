@@ -9,9 +9,10 @@ namespace FeedForward.Tests.Infrastructure;
 // Cycle 2 services over one context, wired the way DI does for one request.
 public class FlowServices
 {
-    public FlowServices(AppDbContext context, FakePaymentGateway gateway, FakeFileStorage storage, FakePayoutGateway? payoutGateway = null, FakeAi? ai = null)
+    public FlowServices(AppDbContext context, FakePaymentGateway gateway, FakeFileStorage storage, FakePayoutGateway? payoutGateway = null, FakeAi? ai = null, ProofSettings? proofSettings = null)
     {
         ai ??= new FakeAi();
+        proofSettings ??= new ProofSettings();
         var models = new ModelVersionService(new ModelVersionRepository(context), ai);
         PayoutGateway = payoutGateway ?? new FakePayoutGateway();
         Context = context;
@@ -29,11 +30,12 @@ public class FlowServices
         Offers = new OfferService(providers, deliveries, new DeliveryRiskRepository(context), orders, Notifications, new OfferSettings());
         Ledger = new LedgerService(new LedgerRepository(context), restaurants);
         Orders = new OrderService(orders, meals, restaurants, settings, proofs, Offers, new LedgerRepository(context), Ledger, new AreaRepository(context));
+        SplitDonations = new DonationService(orders, meals, new AreaRepository(context), settings, Orders);
         Payouts = new PayoutService(new PayoutRepository(context), restaurants, providers, new LedgerRepository(context), PayoutGateway, Notifications,
             NullLogger<PayoutService>.Instance);
         Payments = new PaymentService(payments, orders, settings, Orders, Notifications, Ledger, Payouts, gateway, NullLogger<PaymentService>.Instance);
-        Proofs = new ProofReviewService(proofs, orders, Orders, Payments, Payouts, Notifications, models, storage, new ProofSettings(), NullLogger<ProofReviewService>.Instance);
-        Deliveries = new DeliveryService(providers, deliveries, orders, proofs, Offers, Orders, Proofs, Payouts, Notifications, ai, storage, new ProofSettings(),
+        Proofs = new ProofReviewService(proofs, orders, Orders, Payments, Payouts, Notifications, models, storage, proofSettings, NullLogger<ProofReviewService>.Instance);
+        Deliveries = new DeliveryService(providers, deliveries, orders, proofs, Offers, Orders, Proofs, Payouts, Notifications, ai, storage, proofSettings,
             NullLogger<DeliveryService>.Instance);
         Recommendations = new RecommendationService(meals, orders, new AreaRepository(context), settings,
             new GenericRepository<FeedForward.DAL.Entities.RecommendationRequest>(context), models, ai, ai, NullLogger<RecommendationService>.Instance);
@@ -45,7 +47,7 @@ public class FlowServices
         Donations = new RestaurantDonationService(payments, restaurants, new UserRepository(context), settings, gateway,
             NullLogger<RestaurantDonationService>.Instance);
         Monitoring = new AdminMonitoringService(orders, providers, new AreaRepository(context), restaurants);
-        Timers = new OrderTimerService(orders, meals, providers, settings, Orders, Offers, Payments, Payouts, Notifications, NullLogger<OrderTimerService>.Instance);
+        Timers = new OrderTimerService(orders, meals, providers, settings, Orders, Offers, SplitDonations, Payments, Payouts, Notifications, NullLogger<OrderTimerService>.Instance);
     }
 
     public AppDbContext Context { get; }
@@ -60,6 +62,7 @@ public class FlowServices
     public ProofReviewService Proofs { get; }
     public DeliveryService Deliveries { get; }
     public OrderTimerService Timers { get; }
+    public DonationService SplitDonations { get; }
     public RecommendationService Recommendations { get; }
     public ReportService Reports { get; }
     public SettingsService Settings { get; }

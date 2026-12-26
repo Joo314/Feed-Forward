@@ -12,11 +12,13 @@ public class HandoverProofRepository : GenericRepository<HandoverProof>, IHandov
         await _dbSet
             .Include(p => p.Delivery).ThenInclude(d => d.Provider).ThenInclude(p => p.User)
             .Include(p => p.Delivery).ThenInclude(d => d.Order)
+            .Include(p => p.ProofChecks)
             .FirstOrDefaultAsync(p => p.Id == proofId);
 
     public async Task<PageData<HandoverProof>> GetPageAsync(ProofStatus? status, int page, int pageSize)
     {
-        var query = _dbSet.AsNoTracking().Include(p => p.Delivery).ThenInclude(d => d.Provider).ThenInclude(p => p.User).AsQueryable();
+        var query = _dbSet.AsNoTracking().Include(p => p.ProofChecks)
+            .Include(p => p.Delivery).ThenInclude(d => d.Provider).ThenInclude(p => p.User).AsQueryable();
         if (status.HasValue)
             query = query.Where(p => p.Status == status.Value);
 

@@ -8,6 +8,9 @@ public interface IPaymentService
     // FR-10.2: opens the Paymob payment page for an unpaid order of this donor.
     Task<ServiceResult<PaymentStartResponse>> StartAsync(int donorId, int orderId);
 
+    // FR-30: one payment page for all the orders of a split donation.
+    Task<ServiceResult<PaymentStartResponse>> StartDonationAsync(int donorId, int donationId);
+
     // FR-10.2 / T1: the Paymob webhook. HMAC first; each transaction processed once.
     Task<ServiceResult<WebhookOutcome>> HandleWebhookAsync(string body, string? hmac);
 

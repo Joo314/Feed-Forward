@@ -12,6 +12,7 @@ public static class OrderMapping
     public static T Fill<T>(T response, Order order) where T : OrderResponse
     {
         response.Id = order.Id;
+        response.DonationId = order.DonationId;
         response.RestaurantId = order.RestaurantId;
         response.RestaurantName = order.Restaurant?.Name ?? string.Empty;
         response.Source = order.Source;

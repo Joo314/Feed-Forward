@@ -25,9 +25,10 @@ public class FlowWorld
     public FakeFileStorage Storage { get; } = new();
     public FakePayoutGateway Payouts { get; } = new();
     public FakeAi Ai { get; } = new();
+    public ProofSettings ProofSettings { get; } = new();
     public TestServices Services => _services;
 
-    public FlowServices Flow() => new(_services.NewContext(), Gateway, Storage, Payouts, Ai);
+    public FlowServices Flow() => new(_services.NewContext(), Gateway, Storage, Payouts, Ai, ProofSettings);
 
     public async Task<int> AdminAsync()
     {

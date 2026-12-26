@@ -35,6 +35,29 @@ public static class PricingCalculator
         return new PriceBreakdown(mealsTotal, deliveryShare, platformShare, total - subtotal, total);
     }
 
+    // BR-02b: one payment for a multi-restaurant donation. The gateway fee is charged once on the sum of the subtotals and split
+    // in proportion to them; the rounding difference goes to the largest child (lowest restaurant id on a tie).
+    public static PlanPrice CalculatePlan(IEnumerable<PlanPart> parts, decimal platformPercent, decimal gatewayPercent, decimal gatewayFixed)
+    {
+        // Gateway-free prices first: they give each child's shares and subtotal.
+        var children = parts.OrderBy(p => p.RestaurantId)
+            .Select(p => (p.RestaurantId, Price: CalculateWithDeliveryShare(p.MealsTotal, p.DeliveryShare, platformPercent, 0m, 0m)))
+            .ToList();
+        if (children.Count == 0 || children.Any(c => c.Price.Subtotal <= 0))
+            throw new ArgumentException("Every child order needs a positive subtotal.", nameof(parts));
+
+        var subtotal = children.Sum(c => c.Price.Subtotal);
+        // The same gross-up as one order, applied to the whole payment.
+        var fee = CalculateWithDeliveryShare(subtotal, 0m, 0m, gatewayPercent, gatewayFixed).GatewayFee;
+        var shares = children.Select(c => Math.Round(fee * c.Price.Subtotal / subtotal, 2, MidpointRounding.AwayFromZero)).ToList();
+        var largest = Enumerable.Range(0, children.Count).MaxBy(i => children[i].Price.Subtotal);
+        shares[largest] += fee - shares.Sum();
+
+        var priced = children.Select((c, i) => (c.RestaurantId,
+            Price: c.Price with { GatewayFee = shares[i], TotalAmount = c.Price.Subtotal + shares[i] })).ToDictionary(c => c.RestaurantId, c => c.Price);
+        return new PlanPrice(priced, subtotal, fee, subtotal + fee);
+    }
+
     // BR-16: a donation of A to a restaurant. MealsAmount is the remainder (the caller rejects <= 0).
     public static DonationSplit SplitDonation(decimal amount, decimal deliveryPercent, decimal platformPercent, decimal gatewayPercent, decimal gatewayFixed)
     {

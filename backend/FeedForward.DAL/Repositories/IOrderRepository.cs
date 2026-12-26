@@ -10,6 +10,9 @@ public interface IOrderRepository : IGenericRepository<Order>
     Task<PageData<Order>> GetDonorPageAsync(int donorId, OrderStatus? status, int page, int pageSize);
     Task<PageData<Order>> GetRestaurantPageAsync(int restaurantId, OrderStatus? status, int page, int pageSize);
     Task<List<Order>> GetOfferedAsync();
+
+    // BR-13 fairness input: orders per restaurant since a time, without unpaid and cancelled ones.
+    Task<Dictionary<int, int>> CountByRestaurantAsync(IReadOnlyCollection<int> restaurantIds, DateTimeOffset since);
     Task<List<int>> GetDueForTimersAsync(DateTimeOffset now, FeeSetting settings);
 
     // FR-22.1: every order, filtered (admin).

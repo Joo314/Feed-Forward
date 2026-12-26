@@ -46,6 +46,12 @@ def test_example_matches_contract(client):
     assert isinstance(r.json()["offers"][0]["total"], float)
 
 
+def test_recommendations_use_the_delivery_fee(client):
+    restaurants = [dict(r, deliveryFee=25.0) for r in REQ["restaurants"]]
+    offers = send(client, restaurants=restaurants).json()["offers"]
+    assert offers and all(o["deliveryShare"] == 25.0 for o in offers)
+
+
 @pytest.mark.parametrize("headers", [{}, {"X-API-Key": "wrong"}, {"X-API-Key": ""}])
 def test_key_is_required(client, headers):
     assert client.post("/recommendations", json=REQ, headers=headers).status_code == 401

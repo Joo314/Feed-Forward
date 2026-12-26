@@ -45,6 +45,14 @@ public class MealRepository : GenericRepository<Meal>, IMealRepository
         return await query.OrderByDescending(m => m.CreatedAt).ThenByDescending(m => m.Id).ToPageAsync(page, pageSize);
     }
 
+    public async Task<List<Meal>> GetCandidatesAsync(DateTimeOffset pickupEndsAfter, int max) =>
+        await _dbSet.AsNoTracking().Include(m => m.Restaurant)
+            .Where(m => m.Status == MealStatus.Available && m.QuantityAvailable > 0 && m.PickupUntil >= pickupEndsAfter
+                        && m.Restaurant.ApprovalStatus == ApprovalStatus.Approved && m.Restaurant.User.IsActive)
+            .OrderBy(m => m.PickupUntil).ThenBy(m => m.Id)
+            .Take(max)
+            .ToListAsync();
+
     public async Task<List<Meal>> GetPastPickupAsync(DateTimeOffset now) =>
         await _dbSet.Where(m => (m.Status == MealStatus.Available || m.Status == MealStatus.SoldOut) && m.PickupUntil <= now).ToListAsync();
 }

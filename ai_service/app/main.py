@@ -81,7 +81,7 @@ def recommendations(body: RecommendationRequest):
     area = None if body.areaLatitude is None else (body.areaLatitude, body.areaLongitude)
     result = e.recommend(
         body.budget, body.mealsCount,
-        [e.Restaurant(r.restaurantId, r.latitude, r.longitude, r.recentOrders7d)
+        [e.Restaurant(r.restaurantId, r.latitude, r.longitude, r.recentOrders7d, delivery_fee=r.deliveryFee)
          for r in body.restaurants],
         [e.Meal(m.mealId, m.restaurantId, m.price, m.quantity, m.pickupFrom, m.pickupUntil)
          for m in body.meals],

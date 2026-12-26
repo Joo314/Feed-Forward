@@ -50,7 +50,7 @@ export default function AdminProofs() {
   }
 
   return <div className="page-stack">
-    <div className="welcome-row"><div><span className="eyebrow">PLATFORM CONTROL CENTER</span><h1>Handover photos</h1><p className="muted">The donor sees a photo, and the delivery partner is paid, only after you approve it.</p></div><div className="form-actions"><button className={`button ${status === "NeedsReview" ? "button-primary" : "button-outline"}`} onClick={() => open("NeedsReview")}>Waiting</button><button className={`button ${status === "RejectedByAdmin" ? "button-primary" : "button-outline"}`} onClick={() => open("RejectedByAdmin")}>Rejected (appeals)</button><span className="type-pill">{total} {status === "NeedsReview" ? "waiting" : "rejected"}</span></div></div>
+    <div className="welcome-row"><div><span className="eyebrow">PLATFORM CONTROL CENTER</span><h1>Handover photos</h1><p className="muted">These photos were not accepted automatically. The donor sees them, and the delivery partner is paid, only after you approve.</p></div><div className="form-actions"><button className={`button ${status === "NeedsReview" ? "button-primary" : "button-outline"}`} onClick={() => open("NeedsReview")}>Waiting</button><button className={`button ${status === "RejectedByAdmin" ? "button-primary" : "button-outline"}`} onClick={() => open("RejectedByAdmin")}>Rejected (appeals)</button><span className="type-pill">{total} {status === "NeedsReview" ? "waiting" : "rejected"}</span></div></div>
     {error && <div className="form-error" dir="auto">{error}</div>}
     {loading ? <p className="muted">Loading photos...</p> : <div className="delivery-order-grid">
       {proofs.map(p => <article className="panel delivery-order" key={p.id}>

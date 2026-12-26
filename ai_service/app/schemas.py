@@ -22,6 +22,8 @@ class RestaurantIn(Strict):
     latitude: Lat | None = None
     longitude: Lon | None = None
     recentOrders7d: int = Field(0, ge=0)
+    # delivery by distance from the backend (points x point value); without it, deliveryPercent applies
+    deliveryFee: Annotated[Decimal, Field(ge=0, max_digits=10, decimal_places=2)] | None = None
 
 
 class MealIn(Strict):

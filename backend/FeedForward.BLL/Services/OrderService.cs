@@ -438,24 +438,10 @@ public class OrderService : IOrderService
     // No area (restaurant-sent order, or an old client) → the minimum points. An unknown or inactive area → null.
     private async Task<DeliveryQuoteResponse?> DeliveryQuoteAsync(Restaurant restaurant, int? areaId, FeeSetting fees)
     {
-        decimal? km = null;
-        if (areaId.HasValue)
-        {
-            var area = await _areaRepository.GetByIdAsync(areaId.Value);
-            if (area == null || !area.IsActive)
-                return null;
-            km = DeliveryPricing.RoadKm(restaurant.Latitude, restaurant.Longitude, area.Latitude, area.Longitude);
-        }
-        var points = DeliveryPricing.Points(km, fees.DeliveryBasePoints, fees.DeliveryPointsPerKm, fees.DeliveryMinPoints, fees.DeliveryMaxPoints);
-        return new DeliveryQuoteResponse
-        {
-            RestaurantId = restaurant.Id,
-            AreaId = areaId,
-            DistanceKm = km,
-            DeliveryPoints = points,
-            PointValue = fees.PointValue,
-            DeliveryFee = DeliveryPricing.Fee(points, fees.PointValue)
-        };
+        if (!areaId.HasValue)
+            return DeliveryQuotes.For(restaurant, null, fees);
+        var area = await _areaRepository.GetByIdAsync(areaId.Value);
+        return area == null || !area.IsActive ? null : DeliveryQuotes.For(restaurant, area, fees);
     }
 
     private static PriceBreakdownResponse ToResponse(PriceBreakdown price, DeliveryQuoteResponse delivery) => new()

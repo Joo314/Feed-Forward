@@ -9,6 +9,7 @@ using FeedForward.BLL.Interfaces;
 using FeedForward.BLL.Mapping;
 using FeedForward.DAL.Entities;
 using FeedForward.DAL.Enums;
+using FeedForward.DAL.External.Ai;
 using FeedForward.DAL.External.Storage;
 using FeedForward.DAL.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,10 @@ namespace FeedForward.BLL.Services;
 // FR-15 to FR-17.1, BR-06, BR-11. Only an approved, active provider works; a provider sees and changes only its own deliveries.
 public class DeliveryService : IDeliveryService
 {
+    // Fingerprints sent with a photo: accepted photos of the last 30 days, at most what the AI takes (FR-27.1).
+    private const int AcceptedHashDays = 30;
+    private const int MaxPriorHashes = 5000;
+
     private readonly IDeliveryProviderRepository _providerRepository;
     private readonly IDeliveryRepository _deliveryRepository;
     private readonly IOrderRepository _orderRepository;
@@ -28,6 +33,7 @@ public class DeliveryService : IDeliveryService
     private readonly IProofReviewService _proofReviewService;
     private readonly IPayoutService _payoutService;
     private readonly INotificationService _notificationService;
+    private readonly IAiProofClient _proofClient;
     private readonly IFileStorage _fileStorage;
     private readonly ProofSettings _settings;
     private readonly ILogger<DeliveryService> _logger;
@@ -42,6 +48,7 @@ public class DeliveryService : IDeliveryService
         IProofReviewService proofReviewService,
         IPayoutService payoutService,
         INotificationService notificationService,
+        IAiProofClient proofClient,
         IFileStorage fileStorage,
         ProofSettings settings,
         ILogger<DeliveryService> logger)
@@ -55,6 +62,7 @@ public class DeliveryService : IDeliveryService
         _proofReviewService = proofReviewService;
         _payoutService = payoutService;
         _notificationService = notificationService;
+        _proofClient = proofClient;
         _fileStorage = fileStorage;
         _settings = settings;
         _logger = logger;
@@ -201,10 +209,21 @@ public class DeliveryService : IDeliveryService
         if (!_fileStorage.IsConfigured)
             return ServiceResult<ProofResponse>.Unavailable();
 
-        StoredFile stored;
+        // The photo is checked in memory before it is stored.
+        using var buffer = new MemoryStream();
+        await photo!.Content.CopyToAsync(buffer);
+        var hashes = await _proofRepository.GetPriorHashesAsync(delivery.ProviderId, delivery.Id, now.AddDays(-AcceptedHashDays), MaxPriorHashes);
+        var check = await _proofClient.VerifyAsync(buffer.ToArray(), hashes);
+
+        // Team rule 8 (ai_service/contract): a photo sent back because a face may be visible is never stored, only its check is.
+        // One that goes to the administrator is stored hidden, because a person has to see it.
+        var keepPhoto = check?.ShowsFace != true || _proofReviewService.StatusFor(check, attempts + 1) != ProofStatus.Retake;
+        var stored = new StoredFile(string.Empty, string.Empty);
         try
         {
-            stored = await _fileStorage.UploadPrivateImageAsync(photo!.Content, photo.FileName, "handover-proofs");
+            buffer.Position = 0;
+            if (keepPhoto)
+                stored = await _fileStorage.UploadPrivateImageAsync(buffer, photo.FileName, "handover-proofs");
         }
         catch (InvalidImageException)
         {
@@ -231,7 +250,7 @@ public class DeliveryService : IDeliveryService
             TakenAt = now
         };
         _proofRepository.Add(proof);
-        await _proofReviewService.DecideAsync(proof, delivery, now);
+        await _proofReviewService.DecideAsync(proof, delivery, check, now);
         await _proofRepository.SaveChangesAsync();
 
         return ServiceResult<ProofResponse>.Success(new ProofResponse
@@ -242,7 +261,9 @@ public class DeliveryService : IDeliveryService
             AttemptNo = proof.AttemptNo,
             Status = proof.Status,
             OrderStatus = delivery.Order.Status,
-            TakenAt = proof.TakenAt
+            TakenAt = proof.TakenAt,
+            Reasons = proof.Status == ProofStatus.Retake ? check!.Reasons.ToList() : new List<string>(),
+            AttemptsLeft = proof.Status == ProofStatus.Retake ? _settings.MaxAttempts - proof.AttemptNo : 0
         });
     }
 

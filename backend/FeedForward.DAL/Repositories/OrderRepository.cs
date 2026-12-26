@@ -33,6 +33,14 @@ public class OrderRepository : GenericRepository<Order>, IOrderRepository
             .AsSplitQuery()
             .ToListAsync();
 
+    public async Task<Dictionary<int, int>> CountByRestaurantAsync(IReadOnlyCollection<int> restaurantIds, DateTimeOffset since) =>
+        await _dbSet.AsNoTracking()
+            .Where(o => restaurantIds.Contains(o.RestaurantId) && o.CreatedAt >= since
+                        && o.Status != OrderStatus.PendingPayment && o.Status != OrderStatus.Cancelled)
+            .GroupBy(o => o.RestaurantId)
+            .Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionaryAsync(g => g.Key, g => g.Count);
+
     // Candidates for the BR-07 timers; the service re-checks each rule on the loaded order.
     public async Task<List<int>> GetDueForTimersAsync(DateTimeOffset now, FeeSetting settings)
     {

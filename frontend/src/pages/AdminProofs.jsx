@@ -50,13 +50,14 @@ export default function AdminProofs() {
   }
 
   return <div className="page-stack">
-    <div className="welcome-row"><div><span className="eyebrow">PLATFORM CONTROL CENTER</span><h1>Handover photos</h1><p className="muted">These photos were not accepted automatically. The donor sees them, and the delivery partner is paid, only after you approve.</p></div><div className="form-actions"><button className={`button ${status === "NeedsReview" ? "button-primary" : "button-outline"}`} onClick={() => open("NeedsReview")}>Waiting</button><button className={`button ${status === "RejectedByAdmin" ? "button-primary" : "button-outline"}`} onClick={() => open("RejectedByAdmin")}>Rejected (appeals)</button><span className="type-pill">{total} {status === "NeedsReview" ? "waiting" : "rejected"}</span></div></div>
+    <div className="welcome-row"><div><span className="eyebrow">PLATFORM CONTROL CENTER</span><h1>Handover photos</h1><p className="muted">The donor sees a photo, and the delivery partner is paid, only after you approve it. The automatic check only gives its opinion.</p></div><div className="form-actions"><button className={`button ${status === "NeedsReview" ? "button-primary" : "button-outline"}`} onClick={() => open("NeedsReview")}>Waiting</button><button className={`button ${status === "RejectedByAdmin" ? "button-primary" : "button-outline"}`} onClick={() => open("RejectedByAdmin")}>Rejected (appeals)</button><span className="type-pill">{total} {status === "NeedsReview" ? "waiting" : "rejected"}</span></div></div>
     {error && <div className="form-error" dir="auto">{error}</div>}
     {loading ? <p className="muted">Loading photos...</p> : <div className="delivery-order-grid">
       {proofs.map(p => <article className="panel delivery-order" key={p.id}>
         <div className="order-card-top"><span className="order-id">Order #{p.orderId}</span><span className="type-pill">Attempt {p.attemptNo}</span></div>
         {p.imageUrl ? <a href={p.imageUrl} target="_blank" rel="noreferrer"><img className="proof-photo" src={p.imageUrl} alt={`Handover of order ${p.orderId}`}/></a> : <p className="muted">The photo is not available right now.</p>}
         <h3>{p.providerName}</h3><p className="muted">{new Date(p.takenAt).toLocaleString()}</p>
+        <AiOpinion decision={p.aiDecision} reasons={p.aiReasons}/>
         {status === "NeedsReview" ? <div className="form-actions">
           <button className="button button-outline" disabled={busy === p.id} onClick={() => review(p, "RejectedByAdmin")}><X size={14}/> Reject</button>
           <button className="button button-primary" disabled={busy === p.id || !p.imageUrl} onClick={() => review(p, "ApprovedByAdmin")}><Check size={14}/> Approve</button>
@@ -68,4 +69,16 @@ export default function AdminProofs() {
     </div>}
     <Pager page={page} pages={Math.ceil(total / PAGE_SIZE)} disabled={loading} onChange={setPage}/>
   </div>;
+}
+
+const REASONS = {
+  FACE: "a face is visible", POSSIBLE_FACE: "maybe a face", NO_HAND: "no hand", NO_PACKAGE: "no box", NOT_HELD: "the hand does not hold the box",
+  NOT_OURS: "not our box", DOUBTFUL_BRAND: "not sure it is our box", LOW_QUALITY: "not clear", DUPLICATE: "sent before"
+};
+
+// FR-20: what the automatic check thought. The administrator decides.
+function AiOpinion({ decision, reasons = [] }) {
+  if (!decision) return <p className="tiny-muted">Automatic check: no answer.</p>;
+  const label = { Accept: "looks right", Retake: "looks wrong", Review: "not sure" }[decision] || decision;
+  return <p className="tiny-muted">Automatic check: {label}{reasons?.length ? ` (${reasons.map(r => REASONS[r] || r).join(", ")})` : ""}</p>;
 }

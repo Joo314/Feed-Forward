@@ -6,6 +6,7 @@ import Register from "./pages/Register";
 import DonorHome from "./pages/DonorHome";
 import SmartDonate from "./pages/SmartDonate";
 import Checkout from "./pages/Checkout";
+import OfferCheckout from "./pages/OfferCheckout";
 import Tracking from "./pages/Tracking";
 import Chatbot from "./pages/Chatbot";
 import RestaurantDashboard from "./pages/RestaurantDashboard";
@@ -57,6 +58,7 @@ export default function App() {
         <Route path="donor" element={<DonorHome />} />
         <Route path="donor/smart-donate" element={<SmartDonate />} />
         <Route path="donor/checkout" element={<Checkout />} />
+        <Route path="donor/offer-checkout" element={<OfferCheckout />} />
         <Route path="donor/restaurants" element={<SupportRestaurant />} />
         <Route path="donor/tracking" element={<Tracking />} />
         <Route path="donor/chat" element={<Chatbot />} />

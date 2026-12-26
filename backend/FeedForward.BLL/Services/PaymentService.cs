@@ -59,41 +59,55 @@ public class PaymentService : IPaymentService
         var order = await _orderRepository.GetWithDetailsAsync(orderId);
         if (order == null || order.DonorId != donorId || order.Donor == null)
             return ServiceResult<PaymentStartResponse>.NotFound();
-        if (order.Status != OrderStatus.PendingPayment)
+        // One order of a split donation is paid with the donation.
+        if (order.Status != OrderStatus.PendingPayment || order.DonationId.HasValue)
             return ServiceResult<PaymentStartResponse>.Conflict(ErrorCodes.InvalidState);
 
+        return await OpenCheckoutAsync(new Payment { OrderId = order.Id, Amount = order.TotalAmount, GatewayFee = order.GatewayFee },
+            order.Donor, $"pay-{order.Id}-{Guid.NewGuid():N}", $"Feed Forward order {order.Id}", order.StatusChangedAt);
+    }
+
+    public async Task<ServiceResult<PaymentStartResponse>> StartDonationAsync(int donorId, int donationId)
+    {
+        var donation = await _orderRepository.GetDonationAsync(donationId);
+        if (donation == null || donation.DonorId != donorId)
+            return ServiceResult<PaymentStartResponse>.NotFound();
+        if (donation.Orders.Any(o => o.Status != OrderStatus.PendingPayment))
+            return ServiceResult<PaymentStartResponse>.Conflict(ErrorCodes.InvalidState);
+
+        return await OpenCheckoutAsync(new Payment { DonationId = donation.Id, Amount = donation.Total, GatewayFee = donation.GatewayFee },
+            donation.Donor, $"pay-dn-{donation.Id}-{Guid.NewGuid():N}", $"Feed Forward donation {donation.Id}", donation.CreatedAt);
+    }
+
+    // The payment page closes with the reservation (BR-05), which starts at reservedAt.
+    private async Task<ServiceResult<PaymentStartResponse>> OpenCheckoutAsync(Payment payment, User donor, string key, string description, DateTimeOffset reservedAt)
+    {
         var now = DateTimeOffset.UtcNow;
         var fees = await _settingsRepository.GetCurrentFeesAsync(now);
-        var expiresAt = order.StatusChangedAt.AddMinutes(fees.PaymentTimeoutMin);
+        var expiresAt = reservedAt.AddMinutes(fees.PaymentTimeoutMin);
         var secondsLeft = (int)(expiresAt - now).TotalSeconds;
         if (secondsLeft < MinimumSecondsToPay)
             return ServiceResult<PaymentStartResponse>.Conflict(ErrorCodes.PaymentWindowClosed);
         if (!_gateway.IsConfigured)
             return ServiceResult<PaymentStartResponse>.Unavailable();
 
-        var key = $"pay-{order.Id}-{Guid.NewGuid():N}";
         GatewayCheckout checkout;
         try
         {
             checkout = await _gateway.CreateCheckoutAsync(new GatewayCheckoutRequest(
-                order.TotalAmount, key, $"Feed Forward order {order.Id}", order.Donor.Name, order.Donor.Email, order.Donor.Phone, secondsLeft));
+                payment.Amount, key, description, donor.Name, donor.Email, donor.Phone, secondsLeft));
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Payment page could not be created for order {OrderId}.", order.Id);
+            _logger.LogError(ex, "Payment page could not be created for {Payment}.", description);
             return ServiceResult<PaymentStartResponse>.Unavailable();
         }
 
-        _paymentRepository.Add(new Payment
-        {
-            OrderId = order.Id,
-            Amount = order.TotalAmount,
-            GatewayFee = order.GatewayFee,
-            Status = PaymentStatus.Pending,
-            GatewayOrderId = checkout.GatewayOrderId,
-            IdempotencyKey = key,
-            CreatedAt = now
-        });
+        payment.Status = PaymentStatus.Pending;
+        payment.GatewayOrderId = checkout.GatewayOrderId;
+        payment.IdempotencyKey = key;
+        payment.CreatedAt = now;
+        _paymentRepository.Add(payment);
         await _paymentRepository.SaveChangesAsync();
 
         return ServiceResult<PaymentStartResponse>.Success(new PaymentStartResponse { PaymentUrl = checkout.PaymentUrl, ExpiresAt = expiresAt });
@@ -113,7 +127,7 @@ public class PaymentService : IPaymentService
         var payment = await _paymentRepository.GetByGatewayOrderIdAsync(transaction.GatewayOrderId);
         if (payment == null && !string.IsNullOrEmpty(transaction.MerchantReference))
             payment = await _paymentRepository.GetByIdempotencyKeyAsync(transaction.MerchantReference);
-        if (payment == null || (payment.OrderId == null && payment.RestaurantDonationId == null))
+        if (payment == null)
         {
             _logger.LogWarning("Webhook for an unknown payment, gateway order {GatewayOrderId}.", transaction.GatewayOrderId);
             return ServiceResult<WebhookOutcome>.Success(WebhookOutcome.UnknownPayment);
@@ -154,23 +168,33 @@ public class PaymentService : IPaymentService
             return await SaveOnceAsync(WebhookOutcome.DonationPaid);
         }
 
-        var order = (await _orderRepository.GetWithDetailsAsync(payment.OrderId!.Value))!;
-        if (order.Status == OrderStatus.PendingPayment)
+        // One order, or every order of a split donation: all of them are paid, or the whole payment goes back.
+        var orders = payment.DonationId.HasValue
+            ? (await _orderRepository.GetDonationAsync(payment.DonationId.Value))!.Orders.OrderBy(o => o.Id).ToList()
+            : new List<Order> { (await _orderRepository.GetWithDetailsAsync(payment.OrderId!.Value))! };
+        if (orders.All(o => o.Status == OrderStatus.PendingPayment))
         {
-            _orderService.ChangeStatus(order, OrderStatus.Paid, now);
-            // The restaurant's meal money is held for it now and becomes payable at pickup (BR-21).
-            await _payoutService.HoldRestaurantPayoutAsync(order, now);
-            if (order.DonorId.HasValue)
-                _notificationService.Add(order.DonorId.Value, NotificationType.OrderPaid, order.Id);
-            _notificationService.Add(order.Restaurant.UserId, NotificationType.OrderPaid, order.Id);
-            return await SaveOnceAsync(WebhookOutcome.OrderPaid);
+            foreach (var order in orders)
+            {
+                _orderService.ChangeStatus(order, OrderStatus.Paid, now);
+                // The restaurant's meal money is held for it now and becomes payable at pickup (BR-21).
+                await _payoutService.HoldRestaurantPayoutAsync(order, now);
+                if (order.DonorId.HasValue)
+                    _notificationService.Add(order.DonorId.Value, NotificationType.OrderPaid, order.Id);
+                _notificationService.Add(order.Restaurant.UserId, NotificationType.OrderPaid, order.Id);
+            }
+            return await SaveOnceAsync(payment.DonationId.HasValue ? WebhookOutcome.DonationPaid : WebhookOutcome.OrderPaid);
         }
 
         var saved = await SaveOnceAsync(WebhookOutcome.LatePaymentRefunded);
         if (saved.Data != WebhookOutcome.LatePaymentRefunded)
             return saved;
 
-        await RefundAsync(payment, order, payment.Amount, $"refund-payment-{payment.Id}", "Payment arrived after the order was cancelled or already paid");
+        // A refund belongs to one order, so a donation's payment goes back in one refund per order (their totals add up to it).
+        foreach (var order in orders)
+            await RefundAsync(payment, order, payment.DonationId.HasValue ? order.TotalAmount : payment.Amount,
+                payment.DonationId.HasValue ? $"refund-payment-{payment.Id}-{order.Id}" : $"refund-payment-{payment.Id}",
+                "Payment arrived after the order was cancelled or already paid");
         return saved;
     }
 

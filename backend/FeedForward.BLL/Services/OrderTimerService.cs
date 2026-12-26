@@ -25,6 +25,7 @@ public class OrderTimerService : IOrderTimerService
     private readonly ISettingsRepository _settingsRepository;
     private readonly IOrderService _orderService;
     private readonly IOfferService _offerService;
+    private readonly IDonationService _donationService;
     private readonly IPaymentService _paymentService;
     private readonly IPayoutService _payoutService;
     private readonly INotificationService _notificationService;
@@ -37,6 +38,7 @@ public class OrderTimerService : IOrderTimerService
         ISettingsRepository settingsRepository,
         IOrderService orderService,
         IOfferService offerService,
+        IDonationService donationService,
         IPaymentService paymentService,
         IPayoutService payoutService,
         INotificationService notificationService,
@@ -48,6 +50,7 @@ public class OrderTimerService : IOrderTimerService
         _settingsRepository = settingsRepository;
         _orderService = orderService;
         _offerService = offerService;
+        _donationService = donationService;
         _paymentService = paymentService;
         _payoutService = payoutService;
         _notificationService = notificationService;
@@ -91,6 +94,11 @@ public class OrderTimerService : IOrderTimerService
         switch (order.Status)
         {
             case OrderStatus.PendingPayment when order.StatusChangedAt.AddMinutes(settings.PaymentTimeoutMin) <= now:
+                if (order.DonationId.HasValue)
+                {
+                    await _donationService.ExpireAsync(order.DonationId.Value, now);
+                    return true;
+                }
                 _orderService.ChangeStatus(order, OrderStatus.Cancelled, now);
                 _orderService.ReleaseStock(order, now);
                 await _orderRepository.SaveChangesAsync();

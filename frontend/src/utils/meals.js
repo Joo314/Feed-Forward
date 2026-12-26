@@ -15,12 +15,3 @@ export function toMealCard(meal) {
     quantityAvailable: meal.quantityAvailable
   };
 }
-
-// Meals that can cover the whole request from one listing, cheapest first, then the one ending soonest.
-export function findMatches(meals, { budget, count, area }) {
-  const place = area.trim().toLowerCase();
-  return meals
-    .filter(m => m.quantityAvailable >= count && m.discountedPrice * count <= budget
-      && (!place || `${m.restaurantAddress} ${m.restaurantName}`.toLowerCase().includes(place)))
-    .sort((a, b) => a.discountedPrice - b.discountedPrice || new Date(a.pickupUntil) - new Date(b.pickupUntil));
-}

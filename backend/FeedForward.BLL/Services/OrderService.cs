@@ -82,23 +82,10 @@ public class OrderService : IOrderService
             return ServiceResult<OrderResponse>.Invalid(ErrorCodes.MixedRestaurants);
 
         var restaurant = meals[0].Restaurant;
-        if (restaurant.ApprovalStatus != ApprovalStatus.Approved || !restaurant.User.IsActive)
-            return ServiceResult<OrderResponse>.Conflict(ErrorCodes.MealNotAvailable);
-
         var lines = request.Items.Select(i => (Meal: meals.Single(m => m.Id == i.MealId), i.Quantity)).ToList();
-        if (lines.Any(l => l.Meal.Status is not (MealStatus.Available or MealStatus.SoldOut) || l.Meal.PickupUntil <= now))
-            return ServiceResult<OrderResponse>.Conflict(ErrorCodes.MealNotAvailable);
-        if (lines.Any(l => l.Quantity > l.Meal.QuantityAvailable))
-            return ServiceResult<OrderResponse>.Conflict(ErrorCodes.OutOfStock);
-
-        var recommendation = await _settingsRepository.GetCurrentRecommendationAsync(now);
-        if (lines.Any(l => l.Meal.PickupUntil < now.AddMinutes(recommendation.MinLeadMinutes)))
-            return ServiceResult<OrderResponse>.Conflict(ErrorCodes.PickupTooSoon);
-
-        var commonStart = lines.Max(l => l.Meal.PickupFrom);
-        var commonEnd = lines.Min(l => l.Meal.PickupUntil);
-        if ((commonEnd - commonStart).TotalMinutes < recommendation.MinOverlapMinutes)
-            return ServiceResult<OrderResponse>.Conflict(ErrorCodes.NoCommonPickupWindow);
+        var problem = OrderRules.Check(lines, await _settingsRepository.GetCurrentRecommendationAsync(now), now);
+        if (problem != null)
+            return ServiceResult<OrderResponse>.Conflict(problem);
 
         var fees = await _settingsRepository.GetCurrentFeesAsync(now);
         var delivery = await DeliveryQuoteAsync(restaurant, request.AreaId, fees);
@@ -114,40 +101,7 @@ public class OrderService : IOrderService
             && !await _settingsRepository.RecommendationEventMatchesAsync(request.RecommendationEventId.Value, donorId, request.RestaurantId))
             return ServiceResult<OrderResponse>.Invalid(ErrorCodes.RecommendationInvalid);
 
-        var order = new Order
-        {
-            DonorId = donorId,
-            RestaurantId = restaurant.Id,
-            Restaurant = restaurant,
-            Source = OrderSource.DonorPurchase,
-            Status = OrderStatus.PendingPayment,
-            MealsTotal = price.MealsTotal,
-            DeliveryPercent = fees.DeliveryPercent,
-            PlatformPercent = fees.PlatformPercent,
-            GatewayPercent = fees.GatewayPercent,
-            GatewayFixed = fees.GatewayFixed,
-            DeliveryShare = price.DeliveryShare,
-            DropoffAreaId = delivery.AreaId,
-            DistanceKm = delivery.DistanceKm,
-            DeliveryPoints = delivery.DeliveryPoints,
-            PointValue = delivery.PointValue,
-            PlatformShare = price.PlatformShare,
-            GatewayFee = price.GatewayFee,
-            TotalAmount = price.TotalAmount,
-            TrackDelivery = request.TrackDelivery,
-            AttemptCount = 0,
-            StatusChangedAt = now,
-            CreatedAt = now
-        };
-
-        foreach (var (meal, quantity) in lines)
-        {
-            order.OrderItems.Add(new OrderItem { MealId = meal.Id, Meal = meal, Quantity = quantity, UnitPrice = meal.DiscountedPrice });
-            meal.QuantityAvailable -= quantity;
-            if (meal.QuantityAvailable == 0)
-                meal.Status = MealStatus.SoldOut;
-        }
-
+        var order = OrderRules.Reserve(donorId, lines, price, delivery, fees, request.TrackDelivery, now);
         _orderRepository.Add(order);
         try
         {
@@ -258,6 +212,9 @@ public class OrderService : IOrderService
         var order = await _orderRepository.GetWithDetailsAsync(orderId);
         if (order == null || order.DonorId != donorId)
             return ServiceResult<OrderResponse>.NotFound();
+        // One order of a split donation has no payment of its own: the donation is cancelled as a whole.
+        if (order.DonationId.HasValue)
+            return ServiceResult<OrderResponse>.Conflict(ErrorCodes.InvalidState);
 
         var now = DateTimeOffset.UtcNow;
         var changed = ChangeStatus(order, OrderStatus.Cancelled, now);
@@ -369,6 +326,8 @@ public class OrderService : IOrderService
                 order.DeliveredAt ??= now;
                 break;
         }
+        if (order.Donation != null)
+            order.Donation.Status = DonationStatuses.From(order.Donation.Orders);
 
         return ServiceResult.Success();
     }

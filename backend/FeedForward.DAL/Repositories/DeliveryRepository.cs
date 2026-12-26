@@ -14,6 +14,7 @@ public class DeliveryRepository : GenericRepository<Delivery>, IDeliveryReposito
             .Include(d => d.Order).ThenInclude(o => o.OrderItems).ThenInclude(i => i.Meal)
             .Include(d => d.Order).ThenInclude(o => o.Restaurant)
             .Include(d => d.Order).ThenInclude(o => o.Donor)
+            .Include(d => d.Order).ThenInclude(o => o.Donation).ThenInclude(d => d!.Orders)
             .AsSplitQuery()
             .FirstOrDefaultAsync(d => d.Id == deliveryId);
 

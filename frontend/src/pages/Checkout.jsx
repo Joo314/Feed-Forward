@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Bell, CreditCard, HandHeart, ShieldCheck } from "lucide-react";
+import TrackChoice from "../components/TrackChoice";
 import { areasApi, ordersApi } from "../services/api";
 import { money } from "../utils/format";
 import { payOrder } from "../utils/payment";
@@ -14,9 +15,9 @@ export default function Checkout() {
   const maxMeals = Math.min(Number(meal?.quantityAvailable || 20), MAX_MEALS);
 
   // "amount": the donor gives a sum and delivery and fees come out of it. "meals": the donor picks a number of meals.
-  const [mode, setMode] = useState(state?.amount ? "amount" : "meals");
-  const [amount, setAmount] = useState(String(state?.amount || 500));
-  const [qty, setQty] = useState(state?.quantity || 1);
+  const [mode, setMode] = useState("meals");
+  const [amount, setAmount] = useState("500");
+  const [qty, setQty] = useState(1);
   const [areas, setAreas] = useState([]);
   const [areaId, setAreaId] = useState("");
   const [track, setTrack] = useState(true);
@@ -30,18 +31,16 @@ export default function Checkout() {
 
   // The API prices everything. A short pause while the donor types keeps it to one request.
   const mealId = meal?.id;
-  // Smart donate asks for a number of meals within a budget; a new amount buys as many meals as it can.
-  const wantedMeals = amount === String(state?.amount) ? state.quantity : undefined;
   useEffect(() => {
     setQuote(null);
     if (!mealId || !areaId || (mode === "amount" && !(Number(amount) >= 1))) return undefined;
     let live = true;
-    const params = mode === "amount" ? { mealId, areaId, amount, quantity: wantedMeals } : { mealId, areaId, quantity: qty };
+    const params = mode === "amount" ? { mealId, areaId, amount } : { mealId, areaId, quantity: qty };
     const timer = setTimeout(() => {
       ordersApi.priceQuote(params).then(q => { if (live) setQuote(q); }).catch(e => { if (live) setError(e.message); });
     }, 300);
     return () => { live = false; clearTimeout(timer); };
-  }, [mealId, areaId, mode, amount, qty, wantedMeals, refresh]);
+  }, [mealId, areaId, mode, amount, qty, refresh]);
 
   if (!mealId || !meal.restaurantId) return <div className="page-stack"><div className="form-error" dir="auto">Choose a meal from the available meals page before checkout.</div><button className="button button-primary" onClick={() => navigate("/donor")}>Browse meals</button></div>;
 
@@ -122,10 +121,6 @@ export default function Checkout() {
       </section>
     </div>
   </div>;
-}
-
-function TrackChoice({ icon: Icon, title, text, ...input }) {
-  return <label className={`choice-card ${input.checked ? "selected" : ""}`}><input type="radio" name="track" {...input}/><Icon size={18}/><span><b>{title}</b><small>{text}</small></span></label>;
 }
 
 function PriceLine({ label, value, total }) {

@@ -17,7 +17,7 @@ backend is in [`contract/README.md`](contract/README.md).
 | `contract/` | JSON examples and shared price test cases for the backend |
 | `tests/` | pytest suite |
 | `evaluation/` | Measurement scripts and results (photos are not stored here) |
-| `tools/` | Scripts that regenerate the contract files |
+| `tools/` | Scripts that regenerate the contract files; `box_test.py` measures the photo check on a test set; `photo_live.py` opens a local page to try it with a camera |
 
 ## Run (PowerShell)
 

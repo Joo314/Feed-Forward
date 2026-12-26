@@ -1,0 +1,58 @@
+{
+  "requestId": "plan-example-1",
+  "requestedAt": "2027-03-01T20:00:00+02:00",
+  "budget": 700.0,
+  "mealsCount": 15,
+  "maxRestaurants": 3,
+  "timeLimitMs": 2000,
+  "restaurants": [
+    {
+      "restaurantId": 1,
+      "deliveryFee": 25.0
+    },
+    {
+      "restaurantId": 2,
+      "deliveryFee": 20.0
+    },
+    {
+      "restaurantId": 3,
+      "deliveryFee": 30.0
+    }
+  ],
+  "meals": [
+    {
+      "mealId": 11,
+      "restaurantId": 1,
+      "price": 40.0,
+      "quantity": 6,
+      "pickupFrom": "2027-03-01T19:00:00+02:00",
+      "pickupUntil": "2027-03-01T22:45:00+02:00"
+    },
+    {
+      "mealId": 12,
+      "restaurantId": 2,
+      "price": 38.0,
+      "quantity": 10,
+      "pickupFrom": "2027-03-01T19:00:00+02:00",
+      "pickupUntil": "2027-03-01T22:45:00+02:00"
+    },
+    {
+      "mealId": 13,
+      "restaurantId": 3,
+      "price": 45.0,
+      "quantity": 15,
+      "pickupFrom": "2027-03-01T19:00:00+02:00",
+      "pickupUntil": "2027-03-01T22:45:00+02:00"
+    }
+  ],
+  "fees": {
+    "deliveryPercent": 0.0,
+    "platformPercent": 0.0,
+    "gatewayPercent": 2.75,
+    "gatewayFixed": 3.0
+  },
+  "settings": {
+    "minLeadMinutes": 45,
+    "minOverlapMinutes": 15
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "requestId": "example-1",
+  "modelVersion": "1.0.0",
+  "isFallback": false,
+  "minimumBudget": null,
+  "skippedMealIds": [],
+  "offers": [
+    {
+      "position": 1,
+      "restaurantId": 1,
+      "items": [
+        {
+          "mealId": 11,
+          "quantity": 10
+        }
+      ],
+      "mealsCount": 10,
+      "mealsTotal": 400.0,
+      "deliveryShare": 40.0,
+      "platformShare": 4.0,
+      "gatewayFee": 13.44,
+      "total": 457.44,
+      "score": 0.222372,
+      "isPartial": false,
+      "budgetForAllMeals": null,
+      "pickupFrom": "2027-03-01T20:00:00+02:00",
+      "pickupUntil": "2027-03-01T22:45:00+02:00",
+      "remainingBudget": 42.56,
+      "distanceKm": 2.002
+    },
+    {
+      "position": 2,
+      "restaurantId": 2,
+      "items": [
+        {
+          "mealId": 12,
+          "quantity": 10
+        }
+      ],
+      "mealsCount": 10,
+      "mealsTotal": 380.0,
+      "deliveryShare": 38.0,
+      "platformShare": 3.8,
+      "gatewayFee": 12.87,
+      "total": 434.67,
+      "score": 0.174285,
+      "isPartial": false,
+      "budgetForAllMeals": null,
+      "pickupFrom": "2027-03-01T20:00:00+02:00",
+      "pickupUntil": "2027-03-01T23:57:00+02:00",
+      "remainingBudget": 65.33,
+      "distanceKm": 6.005
+    }
+  ]
+}

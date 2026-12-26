@@ -1,0 +1,23 @@
+{
+  "decision": "retake",
+  "reasons": [
+    "FACE"
+  ],
+  "faceScore": 0.9974,
+  "facePlaces": 1,
+  "handsCount": 1,
+  "handScore": 0.9675,
+  "packageScore": null,
+  "brandScore": null,
+  "perceptualHash": "dde81d1ef9c4e3c3",
+  "nearestHashDistance": null,
+  "checks": {
+    "quality": true,
+    "face": true,
+    "hand": true,
+    "package": false,
+    "duplicate": false
+  },
+  "modelVersion": "proof-1.2.0",
+  "_note": "Example answer for a photo that shows a face (COCO val2017 test photo, not stored in the repository). Values from version 1 (proof-1.2.0). Version 2 (proof-2.0.0) always returns packageScore as a number, brandScore when a package is found, and checks.package = true."
+}

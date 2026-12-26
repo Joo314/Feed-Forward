@@ -1,0 +1,5902 @@
+[
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 17,
+        "mealsTotal": "59.40",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "74.40",
+        "gatewayFeeShare": "1.91",
+        "total": "76.31"
+      },
+      {
+        "restaurantId": 24,
+        "mealsTotal": "853.05",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "863.05",
+        "gatewayFeeShare": "22.13",
+        "total": "885.18"
+      }
+    ],
+    "subtotal": "937.45",
+    "gatewayFee": "24.04",
+    "total": "961.49"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 37,
+        "mealsTotal": "2727.38",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "27.27",
+        "subtotal": "2784.65",
+        "gatewayFeeShare": "82.27",
+        "total": "2866.92"
+      }
+    ],
+    "subtotal": "2784.65",
+    "gatewayFee": "82.27",
+    "total": "2866.92"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "0",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 1,
+        "mealsTotal": "11.13",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.11",
+        "subtotal": "26.24",
+        "gatewayFeeShare": "3.42",
+        "total": "29.66"
+      }
+    ],
+    "subtotal": "26.24",
+    "gatewayFee": "3.42",
+    "total": "29.66"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 15,
+        "mealsTotal": "2453.35",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "2463.35",
+        "gatewayFeeShare": "64.09",
+        "total": "2527.44"
+      },
+      {
+        "restaurantId": 27,
+        "mealsTotal": "475.36",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "497.86",
+        "gatewayFeeShare": "12.95",
+        "total": "510.81"
+      },
+      {
+        "restaurantId": 33,
+        "mealsTotal": "2470.21",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "2492.71",
+        "gatewayFeeShare": "64.86",
+        "total": "2557.57"
+      }
+    ],
+    "subtotal": "5453.92",
+    "gatewayFee": "141.90",
+    "total": "5595.82"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 12,
+        "mealsTotal": "1450.88",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "1473.38",
+        "gatewayFeeShare": "38.42",
+        "total": "1511.80"
+      },
+      {
+        "restaurantId": 13,
+        "mealsTotal": "1951.60",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "1951.60",
+        "gatewayFeeShare": "50.89",
+        "total": "2002.49"
+      },
+      {
+        "restaurantId": 36,
+        "mealsTotal": "1246.57",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "1292.32",
+        "gatewayFeeShare": "33.70",
+        "total": "1326.02"
+      }
+    ],
+    "subtotal": "4717.30",
+    "gatewayFee": "123.01",
+    "total": "4840.31"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 23,
+        "mealsTotal": "2568.20",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "25.68",
+        "subtotal": "2603.88",
+        "gatewayFeeShare": "86.48",
+        "total": "2690.36"
+      }
+    ],
+    "subtotal": "2603.88",
+    "gatewayFee": "86.48",
+    "total": "2690.36"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 4,
+        "mealsTotal": "1352.95",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "13.53",
+        "subtotal": "1388.98",
+        "gatewayFeeShare": "45.98",
+        "total": "1434.96"
+      },
+      {
+        "restaurantId": 7,
+        "mealsTotal": "1095.34",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "10.95",
+        "subtotal": "1128.79",
+        "gatewayFeeShare": "37.37",
+        "total": "1166.16"
+      },
+      {
+        "restaurantId": 15,
+        "mealsTotal": "2569.18",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "25.69",
+        "subtotal": "2640.62",
+        "gatewayFeeShare": "87.41",
+        "total": "2728.03"
+      }
+    ],
+    "subtotal": "5158.39",
+    "gatewayFee": "170.76",
+    "total": "5329.15"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 13,
+        "mealsTotal": "655.07",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "6.55",
+        "subtotal": "707.37",
+        "gatewayFeeShare": "20.14",
+        "total": "727.51"
+      },
+      {
+        "restaurantId": 18,
+        "mealsTotal": "2137.06",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "21.37",
+        "subtotal": "2188.43",
+        "gatewayFeeShare": "62.32",
+        "total": "2250.75"
+      },
+      {
+        "restaurantId": 34,
+        "mealsTotal": "2215.41",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "22.15",
+        "subtotal": "2267.56",
+        "gatewayFeeShare": "64.58",
+        "total": "2332.14"
+      }
+    ],
+    "subtotal": "5163.36",
+    "gatewayFee": "147.04",
+    "total": "5310.40"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 5,
+        "mealsTotal": "1500.51",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "15.01",
+        "subtotal": "1561.27",
+        "gatewayFeeShare": "50.62",
+        "total": "1611.89"
+      },
+      {
+        "restaurantId": 15,
+        "mealsTotal": "21.63",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.22",
+        "subtotal": "67.60",
+        "gatewayFeeShare": "2.19",
+        "total": "69.79"
+      },
+      {
+        "restaurantId": 37,
+        "mealsTotal": "501.03",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "5.01",
+        "subtotal": "536.04",
+        "gatewayFeeShare": "17.38",
+        "total": "553.42"
+      }
+    ],
+    "subtotal": "2164.91",
+    "gatewayFee": "70.19",
+    "total": "2235.10"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 3,
+        "mealsTotal": "36.58",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.37",
+        "subtotal": "59.45",
+        "gatewayFeeShare": "5.03",
+        "total": "64.48"
+      }
+    ],
+    "subtotal": "59.45",
+    "gatewayFee": "5.03",
+    "total": "64.48"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 13,
+        "mealsTotal": "1346.09",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "1376.09",
+        "gatewayFeeShare": "0.00",
+        "total": "1376.09"
+      },
+      {
+        "restaurantId": 22,
+        "mealsTotal": "1757.15",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "1767.15",
+        "gatewayFeeShare": "0.00",
+        "total": "1767.15"
+      },
+      {
+        "restaurantId": 25,
+        "mealsTotal": "1800.13",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "1822.63",
+        "gatewayFeeShare": "0.00",
+        "total": "1822.63"
+      }
+    ],
+    "subtotal": "4965.87",
+    "gatewayFee": "0.00",
+    "total": "4965.87"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 2,
+        "mealsTotal": "1536.71",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "1546.71",
+        "gatewayFeeShare": "42.74",
+        "total": "1589.45"
+      }
+    ],
+    "subtotal": "1546.71",
+    "gatewayFee": "42.74",
+    "total": "1589.45"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 17,
+        "mealsTotal": "2765.10",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "27.65",
+        "subtotal": "2838.50",
+        "gatewayFeeShare": "72.79",
+        "total": "2911.29"
+      }
+    ],
+    "subtotal": "2838.50",
+    "gatewayFee": "72.79",
+    "total": "2911.29"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 2,
+        "mealsTotal": "844.48",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "890.23",
+        "gatewayFeeShare": "25.91",
+        "total": "916.14"
+      }
+    ],
+    "subtotal": "890.23",
+    "gatewayFee": "25.91",
+    "total": "916.14"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 20,
+        "mealsTotal": "708.58",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "723.58",
+        "gatewayFeeShare": "23.46",
+        "total": "747.04"
+      },
+      {
+        "restaurantId": 35,
+        "mealsTotal": "1958.79",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "1968.79",
+        "gatewayFeeShare": "63.83",
+        "total": "2032.62"
+      }
+    ],
+    "subtotal": "2692.37",
+    "gatewayFee": "87.29",
+    "total": "2779.66"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 12,
+        "mealsTotal": "2254.98",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2284.98",
+        "gatewayFeeShare": "1.47",
+        "total": "2286.45"
+      },
+      {
+        "restaurantId": 33,
+        "mealsTotal": "611.76",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "626.76",
+        "gatewayFeeShare": "0.40",
+        "total": "627.16"
+      },
+      {
+        "restaurantId": 36,
+        "mealsTotal": "204.88",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "204.88",
+        "gatewayFeeShare": "0.13",
+        "total": "205.01"
+      }
+    ],
+    "subtotal": "3116.62",
+    "gatewayFee": "2.00",
+    "total": "3118.62"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 38,
+        "mealsTotal": "2813.72",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2843.72",
+        "gatewayFeeShare": "80.41",
+        "total": "2924.13"
+      },
+      {
+        "restaurantId": 39,
+        "mealsTotal": "1798.18",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "1820.68",
+        "gatewayFeeShare": "51.49",
+        "total": "1872.17"
+      }
+    ],
+    "subtotal": "4664.40",
+    "gatewayFee": "131.90",
+    "total": "4796.30"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 26,
+        "mealsTotal": "1281.03",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "12.81",
+        "subtotal": "1339.59",
+        "gatewayFeeShare": "41.40",
+        "total": "1380.99"
+      }
+    ],
+    "subtotal": "1339.59",
+    "gatewayFee": "41.40",
+    "total": "1380.99"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 30,
+        "mealsTotal": "2950.11",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "2995.86",
+        "gatewayFeeShare": "88.24",
+        "total": "3084.10"
+      }
+    ],
+    "subtotal": "2995.86",
+    "gatewayFee": "88.24",
+    "total": "3084.10"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 1,
+        "mealsTotal": "851.26",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "873.76",
+        "gatewayFeeShare": "25.58",
+        "total": "899.34"
+      },
+      {
+        "restaurantId": 27,
+        "mealsTotal": "83.18",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "93.18",
+        "gatewayFeeShare": "2.73",
+        "total": "95.91"
+      }
+    ],
+    "subtotal": "966.94",
+    "gatewayFee": "28.31",
+    "total": "995.25"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 4,
+        "mealsTotal": "579.63",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "579.63",
+        "gatewayFeeShare": "19.80",
+        "total": "599.43"
+      },
+      {
+        "restaurantId": 27,
+        "mealsTotal": "1438.04",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "1448.04",
+        "gatewayFeeShare": "49.47",
+        "total": "1497.51"
+      }
+    ],
+    "subtotal": "2027.67",
+    "gatewayFee": "69.27",
+    "total": "2096.94"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "0",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 23,
+        "mealsTotal": "719.03",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "7.19",
+        "subtotal": "736.22",
+        "gatewayFeeShare": "0.23",
+        "total": "736.45"
+      },
+      {
+        "restaurantId": 36,
+        "mealsTotal": "2354.85",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "23.55",
+        "subtotal": "2400.90",
+        "gatewayFeeShare": "0.77",
+        "total": "2401.67"
+      }
+    ],
+    "subtotal": "3137.12",
+    "gatewayFee": "1.00",
+    "total": "3138.12"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 12,
+        "mealsTotal": "2478.79",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "2501.29",
+        "gatewayFeeShare": "1.75",
+        "total": "2503.04"
+      },
+      {
+        "restaurantId": 39,
+        "mealsTotal": "2377.01",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "2377.01",
+        "gatewayFeeShare": "1.67",
+        "total": "2378.68"
+      }
+    ],
+    "subtotal": "4878.30",
+    "gatewayFee": "3.42",
+    "total": "4881.72"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 21,
+        "mealsTotal": "2187.49",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2217.49",
+        "gatewayFeeShare": "65.50",
+        "total": "2282.99"
+      },
+      {
+        "restaurantId": 27,
+        "mealsTotal": "191.35",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "237.10",
+        "gatewayFeeShare": "7.00",
+        "total": "244.10"
+      }
+    ],
+    "subtotal": "2454.59",
+    "gatewayFee": "72.50",
+    "total": "2527.09"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 3,
+        "mealsTotal": "306.83",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "3.07",
+        "subtotal": "355.65",
+        "gatewayFeeShare": "11.09",
+        "total": "366.74"
+      }
+    ],
+    "subtotal": "355.65",
+    "gatewayFee": "11.09",
+    "total": "366.74"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 24,
+        "mealsTotal": "1121.03",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "1151.03",
+        "gatewayFeeShare": "30.54",
+        "total": "1181.57"
+      }
+    ],
+    "subtotal": "1151.03",
+    "gatewayFee": "30.54",
+    "total": "1181.57"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 13,
+        "mealsTotal": "204.86",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "219.86",
+        "gatewayFeeShare": "2.00",
+        "total": "221.86"
+      }
+    ],
+    "subtotal": "219.86",
+    "gatewayFee": "2.00",
+    "total": "221.86"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 9,
+        "mealsTotal": "2081.31",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "2127.06",
+        "gatewayFeeShare": "69.72",
+        "total": "2196.78"
+      },
+      {
+        "restaurantId": 11,
+        "mealsTotal": "2025.01",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "2025.01",
+        "gatewayFeeShare": "66.38",
+        "total": "2091.39"
+      },
+      {
+        "restaurantId": 39,
+        "mealsTotal": "1557.61",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "1603.36",
+        "gatewayFeeShare": "52.55",
+        "total": "1655.91"
+      }
+    ],
+    "subtotal": "5755.43",
+    "gatewayFee": "188.65",
+    "total": "5944.08"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 5,
+        "mealsTotal": "1027.09",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "1027.09",
+        "gatewayFeeShare": "0.28",
+        "total": "1027.37"
+      },
+      {
+        "restaurantId": 30,
+        "mealsTotal": "2588.24",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2618.24",
+        "gatewayFeeShare": "0.72",
+        "total": "2618.96"
+      }
+    ],
+    "subtotal": "3645.33",
+    "gatewayFee": "1.00",
+    "total": "3646.33"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "0",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 16,
+        "mealsTotal": "2658.79",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "26.59",
+        "subtotal": "2685.38",
+        "gatewayFeeShare": "1.34",
+        "total": "2686.72"
+      },
+      {
+        "restaurantId": 39,
+        "mealsTotal": "1297.27",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "12.97",
+        "subtotal": "1310.24",
+        "gatewayFeeShare": "0.66",
+        "total": "1310.90"
+      }
+    ],
+    "subtotal": "3995.62",
+    "gatewayFee": "2.00",
+    "total": "3997.62"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 37,
+        "mealsTotal": "2787.82",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2817.82",
+        "gatewayFeeShare": "1.00",
+        "total": "2818.82"
+      }
+    ],
+    "subtotal": "2817.82",
+    "gatewayFee": "1.00",
+    "total": "2818.82"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 12,
+        "mealsTotal": "2896.85",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2926.85",
+        "gatewayFeeShare": "83.80",
+        "total": "3010.65"
+      }
+    ],
+    "subtotal": "2926.85",
+    "gatewayFee": "83.80",
+    "total": "3010.65"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 8,
+        "mealsTotal": "327.47",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "349.97",
+        "gatewayFeeShare": "0.00",
+        "total": "349.97"
+      }
+    ],
+    "subtotal": "349.97",
+    "gatewayFee": "0.00",
+    "total": "349.97"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "0",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 8,
+        "mealsTotal": "579.23",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "5.79",
+        "subtotal": "607.52",
+        "gatewayFeeShare": "3.42",
+        "total": "610.94"
+      }
+    ],
+    "subtotal": "607.52",
+    "gatewayFee": "3.42",
+    "total": "610.94"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 17,
+        "mealsTotal": "2344.36",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "2354.36",
+        "gatewayFeeShare": "63.45",
+        "total": "2417.81"
+      }
+    ],
+    "subtotal": "2354.36",
+    "gatewayFee": "63.45",
+    "total": "2417.81"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "0",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 19,
+        "mealsTotal": "2222.33",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "22.22",
+        "subtotal": "2267.05",
+        "gatewayFeeShare": "1.42",
+        "total": "2268.47"
+      },
+      {
+        "restaurantId": 33,
+        "mealsTotal": "2490.51",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "24.91",
+        "subtotal": "2515.42",
+        "gatewayFeeShare": "1.58",
+        "total": "2517.00"
+      }
+    ],
+    "subtotal": "4782.47",
+    "gatewayFee": "3.00",
+    "total": "4785.47"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 33,
+        "mealsTotal": "1773.05",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "1803.05",
+        "gatewayFeeShare": "48.29",
+        "total": "1851.34"
+      }
+    ],
+    "subtotal": "1803.05",
+    "gatewayFee": "48.29",
+    "total": "1851.34"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 36,
+        "mealsTotal": "1718.82",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "1748.82",
+        "gatewayFeeShare": "0.93",
+        "total": "1749.75"
+      },
+      {
+        "restaurantId": 38,
+        "mealsTotal": "2019.78",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "2019.78",
+        "gatewayFeeShare": "1.07",
+        "total": "2020.85"
+      }
+    ],
+    "subtotal": "3768.60",
+    "gatewayFee": "2.00",
+    "total": "3770.60"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 20,
+        "mealsTotal": "239.85",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "262.35",
+        "gatewayFeeShare": "0.63",
+        "total": "262.98"
+      },
+      {
+        "restaurantId": 21,
+        "mealsTotal": "1147.30",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "1162.30",
+        "gatewayFeeShare": "2.79",
+        "total": "1165.09"
+      }
+    ],
+    "subtotal": "1424.65",
+    "gatewayFee": "3.42",
+    "total": "1428.07"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 9,
+        "mealsTotal": "1274.82",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "1320.57",
+        "gatewayFeeShare": "44.91",
+        "total": "1365.48"
+      },
+      {
+        "restaurantId": 28,
+        "mealsTotal": "869.71",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "899.71",
+        "gatewayFeeShare": "30.60",
+        "total": "930.31"
+      }
+    ],
+    "subtotal": "2220.28",
+    "gatewayFee": "75.51",
+    "total": "2295.79"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 1,
+        "mealsTotal": "32.25",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "78.00",
+        "gatewayFeeShare": "2.53",
+        "total": "80.53"
+      },
+      {
+        "restaurantId": 13,
+        "mealsTotal": "2640.08",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "2640.08",
+        "gatewayFeeShare": "85.59",
+        "total": "2725.67"
+      },
+      {
+        "restaurantId": 22,
+        "mealsTotal": "2926.53",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2956.53",
+        "gatewayFeeShare": "95.84",
+        "total": "3052.37"
+      }
+    ],
+    "subtotal": "5674.61",
+    "gatewayFee": "183.96",
+    "total": "5858.57"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 21,
+        "mealsTotal": "2678.40",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "2678.40",
+        "gatewayFeeShare": "68.68",
+        "total": "2747.08"
+      },
+      {
+        "restaurantId": 25,
+        "mealsTotal": "2898.02",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "2913.02",
+        "gatewayFeeShare": "74.69",
+        "total": "2987.71"
+      }
+    ],
+    "subtotal": "5591.42",
+    "gatewayFee": "143.37",
+    "total": "5734.79"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 5,
+        "mealsTotal": "1604.93",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "16.05",
+        "subtotal": "1650.98",
+        "gatewayFeeShare": "54.80",
+        "total": "1705.78"
+      },
+      {
+        "restaurantId": 27,
+        "mealsTotal": "9.85",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.10",
+        "subtotal": "32.45",
+        "gatewayFeeShare": "1.08",
+        "total": "33.53"
+      },
+      {
+        "restaurantId": 28,
+        "mealsTotal": "2274.99",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "22.75",
+        "subtotal": "2320.24",
+        "gatewayFeeShare": "77.01",
+        "total": "2397.25"
+      }
+    ],
+    "subtotal": "4003.67",
+    "gatewayFee": "132.89",
+    "total": "4136.56"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "0",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 16,
+        "mealsTotal": "931.41",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "9.31",
+        "subtotal": "950.72",
+        "gatewayFeeShare": "0.71",
+        "total": "951.43"
+      },
+      {
+        "restaurantId": 20,
+        "mealsTotal": "1123.12",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "11.23",
+        "subtotal": "1134.35",
+        "gatewayFeeShare": "0.85",
+        "total": "1135.20"
+      },
+      {
+        "restaurantId": 39,
+        "mealsTotal": "2437.92",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "24.38",
+        "subtotal": "2472.30",
+        "gatewayFeeShare": "1.86",
+        "total": "2474.16"
+      }
+    ],
+    "subtotal": "4557.37",
+    "gatewayFee": "3.42",
+    "total": "4560.79"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 23,
+        "mealsTotal": "2422.77",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "2422.77",
+        "gatewayFeeShare": "80.74",
+        "total": "2503.51"
+      },
+      {
+        "restaurantId": 27,
+        "mealsTotal": "1330.69",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "1340.69",
+        "gatewayFeeShare": "44.68",
+        "total": "1385.37"
+      },
+      {
+        "restaurantId": 34,
+        "mealsTotal": "112.14",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "127.14",
+        "gatewayFeeShare": "4.24",
+        "total": "131.38"
+      }
+    ],
+    "subtotal": "3890.60",
+    "gatewayFee": "129.66",
+    "total": "4020.26"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 16,
+        "mealsTotal": "2344.35",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "23.44",
+        "subtotal": "2390.29",
+        "gatewayFeeShare": "69.65",
+        "total": "2459.94"
+      }
+    ],
+    "subtotal": "2390.29",
+    "gatewayFee": "69.65",
+    "total": "2459.94"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 1,
+        "mealsTotal": "359.50",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "359.50",
+        "gatewayFeeShare": "10.77",
+        "total": "370.27"
+      },
+      {
+        "restaurantId": 2,
+        "mealsTotal": "855.92",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "865.92",
+        "gatewayFeeShare": "25.94",
+        "total": "891.86"
+      }
+    ],
+    "subtotal": "1225.42",
+    "gatewayFee": "36.71",
+    "total": "1262.13"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 26,
+        "mealsTotal": "718.19",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "763.94",
+        "gatewayFeeShare": "24.69",
+        "total": "788.63"
+      }
+    ],
+    "subtotal": "763.94",
+    "gatewayFee": "24.69",
+    "total": "788.63"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 12,
+        "mealsTotal": "691.43",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "721.43",
+        "gatewayFeeShare": "22.36",
+        "total": "743.79"
+      },
+      {
+        "restaurantId": 14,
+        "mealsTotal": "532.65",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "578.40",
+        "gatewayFeeShare": "17.92",
+        "total": "596.32"
+      }
+    ],
+    "subtotal": "1299.83",
+    "gatewayFee": "40.28",
+    "total": "1340.11"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 7,
+        "mealsTotal": "2638.91",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "2653.91",
+        "gatewayFeeShare": "0.65",
+        "total": "2654.56"
+      },
+      {
+        "restaurantId": 21,
+        "mealsTotal": "1417.83",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "1447.83",
+        "gatewayFeeShare": "0.35",
+        "total": "1448.18"
+      }
+    ],
+    "subtotal": "4101.74",
+    "gatewayFee": "1.00",
+    "total": "4102.74"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 12,
+        "mealsTotal": "2259.89",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2289.89",
+        "gatewayFeeShare": "67.84",
+        "total": "2357.73"
+      }
+    ],
+    "subtotal": "2289.89",
+    "gatewayFee": "67.84",
+    "total": "2357.73"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "0",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 25,
+        "mealsTotal": "1756.16",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "17.56",
+        "subtotal": "1803.72",
+        "gatewayFeeShare": "3.00",
+        "total": "1806.72"
+      }
+    ],
+    "subtotal": "1803.72",
+    "gatewayFee": "3.00",
+    "total": "1806.72"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 8,
+        "mealsTotal": "1350.70",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "1350.70",
+        "gatewayFeeShare": "36.49",
+        "total": "1387.19"
+      },
+      {
+        "restaurantId": 15,
+        "mealsTotal": "860.27",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "890.27",
+        "gatewayFeeShare": "24.05",
+        "total": "914.32"
+      }
+    ],
+    "subtotal": "2240.97",
+    "gatewayFee": "60.54",
+    "total": "2301.51"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 18,
+        "mealsTotal": "581.18",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "581.18",
+        "gatewayFeeShare": "18.84",
+        "total": "600.02"
+      },
+      {
+        "restaurantId": 25,
+        "mealsTotal": "2723.30",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2753.30",
+        "gatewayFeeShare": "89.26",
+        "total": "2842.56"
+      }
+    ],
+    "subtotal": "3334.48",
+    "gatewayFee": "108.10",
+    "total": "3442.58"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 10,
+        "mealsTotal": "2679.08",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "2724.83",
+        "gatewayFeeShare": "71.31",
+        "total": "2796.14"
+      },
+      {
+        "restaurantId": 19,
+        "mealsTotal": "2430.37",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "2476.12",
+        "gatewayFeeShare": "64.80",
+        "total": "2540.92"
+      },
+      {
+        "restaurantId": 37,
+        "mealsTotal": "598.53",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "608.53",
+        "gatewayFeeShare": "15.93",
+        "total": "624.46"
+      }
+    ],
+    "subtotal": "5809.48",
+    "gatewayFee": "152.04",
+    "total": "5961.52"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 26,
+        "mealsTotal": "989.02",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "999.02",
+        "gatewayFeeShare": "26.31",
+        "total": "1025.33"
+      },
+      {
+        "restaurantId": 30,
+        "mealsTotal": "1939.59",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "1969.59",
+        "gatewayFeeShare": "51.86",
+        "total": "2021.45"
+      }
+    ],
+    "subtotal": "2968.61",
+    "gatewayFee": "78.17",
+    "total": "3046.78"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 1,
+        "mealsTotal": "1753.14",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "1753.14",
+        "gatewayFeeShare": "51.06",
+        "total": "1804.20"
+      },
+      {
+        "restaurantId": 30,
+        "mealsTotal": "2387.08",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "2402.08",
+        "gatewayFeeShare": "69.96",
+        "total": "2472.04"
+      }
+    ],
+    "subtotal": "4155.22",
+    "gatewayFee": "121.02",
+    "total": "4276.24"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 1,
+        "mealsTotal": "1716.26",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "1726.26",
+        "gatewayFeeShare": "49.82",
+        "total": "1776.08"
+      },
+      {
+        "restaurantId": 8,
+        "mealsTotal": "2501.86",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2531.86",
+        "gatewayFeeShare": "73.07",
+        "total": "2604.93"
+      },
+      {
+        "restaurantId": 17,
+        "mealsTotal": "1785.29",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "1800.29",
+        "gatewayFeeShare": "51.95",
+        "total": "1852.24"
+      }
+    ],
+    "subtotal": "6058.41",
+    "gatewayFee": "174.84",
+    "total": "6233.25"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 2,
+        "mealsTotal": "1462.57",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "1492.57",
+        "gatewayFeeShare": "48.39",
+        "total": "1540.96"
+      },
+      {
+        "restaurantId": 32,
+        "mealsTotal": "1730.00",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "1745.00",
+        "gatewayFeeShare": "56.57",
+        "total": "1801.57"
+      },
+      {
+        "restaurantId": 36,
+        "mealsTotal": "2340.91",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2370.91",
+        "gatewayFeeShare": "76.86",
+        "total": "2447.77"
+      }
+    ],
+    "subtotal": "5608.48",
+    "gatewayFee": "181.82",
+    "total": "5790.30"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "0",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 21,
+        "mealsTotal": "2202.20",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "22.02",
+        "subtotal": "2254.22",
+        "gatewayFeeShare": "3.42",
+        "total": "2257.64"
+      }
+    ],
+    "subtotal": "2254.22",
+    "gatewayFee": "3.42",
+    "total": "2257.64"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 5,
+        "mealsTotal": "1128.68",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "1174.43",
+        "gatewayFeeShare": "33.83",
+        "total": "1208.26"
+      },
+      {
+        "restaurantId": 12,
+        "mealsTotal": "2672.96",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "2695.46",
+        "gatewayFeeShare": "77.66",
+        "total": "2773.12"
+      }
+    ],
+    "subtotal": "3869.89",
+    "gatewayFee": "111.49",
+    "total": "3981.38"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 10,
+        "mealsTotal": "712.81",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "7.13",
+        "subtotal": "734.94",
+        "gatewayFeeShare": "20.90",
+        "total": "755.84"
+      }
+    ],
+    "subtotal": "734.94",
+    "gatewayFee": "20.90",
+    "total": "755.84"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 4,
+        "mealsTotal": "602.21",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "632.21",
+        "gatewayFeeShare": "17.32",
+        "total": "649.53"
+      },
+      {
+        "restaurantId": 11,
+        "mealsTotal": "555.80",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "555.80",
+        "gatewayFeeShare": "15.23",
+        "total": "571.03"
+      },
+      {
+        "restaurantId": 17,
+        "mealsTotal": "543.27",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "565.77",
+        "gatewayFeeShare": "15.50",
+        "total": "581.27"
+      }
+    ],
+    "subtotal": "1753.78",
+    "gatewayFee": "48.05",
+    "total": "1801.83"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 18,
+        "mealsTotal": "2112.08",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "2157.83",
+        "gatewayFeeShare": "56.58",
+        "total": "2214.41"
+      },
+      {
+        "restaurantId": 19,
+        "mealsTotal": "2390.15",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "2412.65",
+        "gatewayFeeShare": "63.27",
+        "total": "2475.92"
+      },
+      {
+        "restaurantId": 30,
+        "mealsTotal": "723.72",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "738.72",
+        "gatewayFeeShare": "19.37",
+        "total": "758.09"
+      }
+    ],
+    "subtotal": "5309.20",
+    "gatewayFee": "139.22",
+    "total": "5448.42"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 12,
+        "mealsTotal": "907.32",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "9.07",
+        "subtotal": "931.39",
+        "gatewayFeeShare": "24.55",
+        "total": "955.94"
+      },
+      {
+        "restaurantId": 24,
+        "mealsTotal": "2142.68",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "21.43",
+        "subtotal": "2194.11",
+        "gatewayFeeShare": "57.84",
+        "total": "2251.95"
+      },
+      {
+        "restaurantId": 36,
+        "mealsTotal": "1146.69",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "11.47",
+        "subtotal": "1168.16",
+        "gatewayFeeShare": "30.79",
+        "total": "1198.95"
+      }
+    ],
+    "subtotal": "4293.66",
+    "gatewayFee": "113.18",
+    "total": "4406.84"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 6,
+        "mealsTotal": "2785.04",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2815.04",
+        "gatewayFeeShare": "74.01",
+        "total": "2889.05"
+      },
+      {
+        "restaurantId": 8,
+        "mealsTotal": "340.89",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "350.89",
+        "gatewayFeeShare": "9.22",
+        "total": "360.11"
+      }
+    ],
+    "subtotal": "3165.93",
+    "gatewayFee": "83.23",
+    "total": "3249.16"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 17,
+        "mealsTotal": "1144.45",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "1190.20",
+        "gatewayFeeShare": "0.00",
+        "total": "1190.20"
+      }
+    ],
+    "subtotal": "1190.20",
+    "gatewayFee": "0.00",
+    "total": "1190.20"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 24,
+        "mealsTotal": "2275.28",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "2285.28",
+        "gatewayFeeShare": "75.98",
+        "total": "2361.26"
+      },
+      {
+        "restaurantId": 32,
+        "mealsTotal": "1969.98",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "1969.98",
+        "gatewayFeeShare": "65.50",
+        "total": "2035.48"
+      }
+    ],
+    "subtotal": "4255.26",
+    "gatewayFee": "141.48",
+    "total": "4396.74"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 33,
+        "mealsTotal": "61.77",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "71.77",
+        "gatewayFeeShare": "2.03",
+        "total": "73.80"
+      }
+    ],
+    "subtotal": "71.77",
+    "gatewayFee": "2.03",
+    "total": "73.80"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 2,
+        "mealsTotal": "924.04",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "946.54",
+        "gatewayFeeShare": "30.69",
+        "total": "977.23"
+      },
+      {
+        "restaurantId": 11,
+        "mealsTotal": "2029.41",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2059.41",
+        "gatewayFeeShare": "66.76",
+        "total": "2126.17"
+      },
+      {
+        "restaurantId": 32,
+        "mealsTotal": "1848.94",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "1848.94",
+        "gatewayFeeShare": "59.94",
+        "total": "1908.88"
+      }
+    ],
+    "subtotal": "4854.89",
+    "gatewayFee": "157.39",
+    "total": "5012.28"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 7,
+        "mealsTotal": "643.49",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "6.43",
+        "subtotal": "664.92",
+        "gatewayFeeShare": "17.05",
+        "total": "681.97"
+      }
+    ],
+    "subtotal": "664.92",
+    "gatewayFee": "17.05",
+    "total": "681.97"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 15,
+        "mealsTotal": "2536.47",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "25.36",
+        "subtotal": "2571.83",
+        "gatewayFeeShare": "83.38",
+        "total": "2655.21"
+      },
+      {
+        "restaurantId": 28,
+        "mealsTotal": "2214.32",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "22.14",
+        "subtotal": "2246.46",
+        "gatewayFeeShare": "72.83",
+        "total": "2319.29"
+      },
+      {
+        "restaurantId": 36,
+        "mealsTotal": "1557.68",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "15.58",
+        "subtotal": "1595.76",
+        "gatewayFeeShare": "51.73",
+        "total": "1647.49"
+      }
+    ],
+    "subtotal": "6414.05",
+    "gatewayFee": "207.94",
+    "total": "6621.99"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 4,
+        "mealsTotal": "2100.66",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "2146.41",
+        "gatewayFeeShare": "70.68",
+        "total": "2217.09"
+      },
+      {
+        "restaurantId": 7,
+        "mealsTotal": "2038.18",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "2060.68",
+        "gatewayFeeShare": "67.86",
+        "total": "2128.54"
+      },
+      {
+        "restaurantId": 18,
+        "mealsTotal": "1822.22",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "1844.72",
+        "gatewayFeeShare": "60.75",
+        "total": "1905.47"
+      }
+    ],
+    "subtotal": "6051.81",
+    "gatewayFee": "199.29",
+    "total": "6251.10"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 3,
+        "mealsTotal": "2028.80",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2058.80",
+        "gatewayFeeShare": "0.47",
+        "total": "2059.27"
+      },
+      {
+        "restaurantId": 36,
+        "mealsTotal": "2298.57",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "2313.57",
+        "gatewayFeeShare": "0.53",
+        "total": "2314.10"
+      }
+    ],
+    "subtotal": "4372.37",
+    "gatewayFee": "1.00",
+    "total": "4373.37"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 7,
+        "mealsTotal": "830.20",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "8.30",
+        "subtotal": "868.50",
+        "gatewayFeeShare": "23.30",
+        "total": "891.80"
+      }
+    ],
+    "subtotal": "868.50",
+    "gatewayFee": "23.30",
+    "total": "891.80"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 10,
+        "mealsTotal": "2115.80",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "2138.30",
+        "gatewayFeeShare": "70.61",
+        "total": "2208.91"
+      },
+      {
+        "restaurantId": 35,
+        "mealsTotal": "1245.70",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "1291.45",
+        "gatewayFeeShare": "42.65",
+        "total": "1334.10"
+      }
+    ],
+    "subtotal": "3429.75",
+    "gatewayFee": "113.26",
+    "total": "3543.01"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 4,
+        "mealsTotal": "1720.92",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "1750.92",
+        "gatewayFeeShare": "56.77",
+        "total": "1807.69"
+      }
+    ],
+    "subtotal": "1750.92",
+    "gatewayFee": "56.77",
+    "total": "1807.69"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 27,
+        "mealsTotal": "2676.41",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "2676.41",
+        "gatewayFeeShare": "86.77",
+        "total": "2763.18"
+      }
+    ],
+    "subtotal": "2676.41",
+    "gatewayFee": "86.77",
+    "total": "2763.18"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 1,
+        "mealsTotal": "2392.47",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "2438.22",
+        "gatewayFeeShare": "64.36",
+        "total": "2502.58"
+      },
+      {
+        "restaurantId": 13,
+        "mealsTotal": "83.50",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "93.50",
+        "gatewayFeeShare": "2.47",
+        "total": "95.97"
+      },
+      {
+        "restaurantId": 39,
+        "mealsTotal": "193.97",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "193.97",
+        "gatewayFeeShare": "5.12",
+        "total": "199.09"
+      }
+    ],
+    "subtotal": "2725.69",
+    "gatewayFee": "71.95",
+    "total": "2797.64"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 27,
+        "mealsTotal": "2772.36",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "2818.11",
+        "gatewayFeeShare": "72.98",
+        "total": "2891.09"
+      },
+      {
+        "restaurantId": 31,
+        "mealsTotal": "1147.00",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "1192.75",
+        "gatewayFeeShare": "30.89",
+        "total": "1223.64"
+      }
+    ],
+    "subtotal": "4010.86",
+    "gatewayFee": "103.87",
+    "total": "4114.73"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 23,
+        "mealsTotal": "2373.91",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "2396.41",
+        "gatewayFeeShare": "61.45",
+        "total": "2457.86"
+      },
+      {
+        "restaurantId": 28,
+        "mealsTotal": "317.70",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "347.70",
+        "gatewayFeeShare": "8.92",
+        "total": "356.62"
+      }
+    ],
+    "subtotal": "2744.11",
+    "gatewayFee": "70.37",
+    "total": "2814.48"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 6,
+        "mealsTotal": "1893.99",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "1939.74",
+        "gatewayFeeShare": "55.78",
+        "total": "1995.52"
+      },
+      {
+        "restaurantId": 36,
+        "mealsTotal": "2349.84",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "2364.84",
+        "gatewayFeeShare": "68.00",
+        "total": "2432.84"
+      }
+    ],
+    "subtotal": "4304.58",
+    "gatewayFee": "123.78",
+    "total": "4428.36"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 12,
+        "mealsTotal": "1090.96",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "1113.46",
+        "gatewayFeeShare": "29.77",
+        "total": "1143.23"
+      },
+      {
+        "restaurantId": 32,
+        "mealsTotal": "164.70",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "174.70",
+        "gatewayFeeShare": "4.67",
+        "total": "179.37"
+      },
+      {
+        "restaurantId": 34,
+        "mealsTotal": "1919.64",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "1919.64",
+        "gatewayFeeShare": "51.32",
+        "total": "1970.96"
+      }
+    ],
+    "subtotal": "3207.80",
+    "gatewayFee": "85.76",
+    "total": "3293.56"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 17,
+        "mealsTotal": "595.63",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "610.63",
+        "gatewayFeeShare": "16.69",
+        "total": "627.32"
+      }
+    ],
+    "subtotal": "610.63",
+    "gatewayFee": "16.69",
+    "total": "627.32"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "0",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 4,
+        "mealsTotal": "1119.63",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "11.20",
+        "subtotal": "1145.83",
+        "gatewayFeeShare": "0.39",
+        "total": "1146.22"
+      },
+      {
+        "restaurantId": 15,
+        "mealsTotal": "2103.06",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "21.03",
+        "subtotal": "2154.09",
+        "gatewayFeeShare": "0.74",
+        "total": "2154.83"
+      },
+      {
+        "restaurantId": 25,
+        "mealsTotal": "2502.30",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "25.02",
+        "subtotal": "2527.32",
+        "gatewayFeeShare": "0.87",
+        "total": "2528.19"
+      }
+    ],
+    "subtotal": "5827.24",
+    "gatewayFee": "2.00",
+    "total": "5829.24"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 11,
+        "mealsTotal": "1968.05",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "1968.05",
+        "gatewayFeeShare": "50.47",
+        "total": "2018.52"
+      },
+      {
+        "restaurantId": 22,
+        "mealsTotal": "2155.47",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "2170.47",
+        "gatewayFeeShare": "55.65",
+        "total": "2226.12"
+      },
+      {
+        "restaurantId": 23,
+        "mealsTotal": "496.40",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "496.40",
+        "gatewayFeeShare": "12.73",
+        "total": "509.13"
+      }
+    ],
+    "subtotal": "4634.92",
+    "gatewayFee": "118.85",
+    "total": "4753.77"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 27,
+        "mealsTotal": "2718.75",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2748.75",
+        "gatewayFeeShare": "1.00",
+        "total": "2749.75"
+      }
+    ],
+    "subtotal": "2748.75",
+    "gatewayFee": "1.00",
+    "total": "2749.75"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 6,
+        "mealsTotal": "1911.27",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "1941.27",
+        "gatewayFeeShare": "49.78",
+        "total": "1991.05"
+      },
+      {
+        "restaurantId": 10,
+        "mealsTotal": "1169.07",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "1169.07",
+        "gatewayFeeShare": "29.98",
+        "total": "1199.05"
+      },
+      {
+        "restaurantId": 27,
+        "mealsTotal": "2968.40",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "2983.40",
+        "gatewayFeeShare": "76.49",
+        "total": "3059.89"
+      }
+    ],
+    "subtotal": "6093.74",
+    "gatewayFee": "156.25",
+    "total": "6249.99"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 8,
+        "mealsTotal": "1499.55",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "1499.55",
+        "gatewayFeeShare": "48.61",
+        "total": "1548.16"
+      },
+      {
+        "restaurantId": 18,
+        "mealsTotal": "2812.66",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "2822.66",
+        "gatewayFeeShare": "91.51",
+        "total": "2914.17"
+      }
+    ],
+    "subtotal": "4322.21",
+    "gatewayFee": "140.12",
+    "total": "4462.33"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 2,
+        "mealsTotal": "1237.77",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "1252.77",
+        "gatewayFeeShare": "0.00",
+        "total": "1252.77"
+      }
+    ],
+    "subtotal": "1252.77",
+    "gatewayFee": "0.00",
+    "total": "1252.77"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 12,
+        "mealsTotal": "621.49",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "651.49",
+        "gatewayFeeShare": "24.22",
+        "total": "675.71"
+      }
+    ],
+    "subtotal": "651.49",
+    "gatewayFee": "24.22",
+    "total": "675.71"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 2,
+        "mealsTotal": "1179.81",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "1179.81",
+        "gatewayFeeShare": "33.36",
+        "total": "1213.17"
+      },
+      {
+        "restaurantId": 17,
+        "mealsTotal": "1932.35",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "1954.85",
+        "gatewayFeeShare": "55.28",
+        "total": "2010.13"
+      },
+      {
+        "restaurantId": 20,
+        "mealsTotal": "2029.57",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "2029.57",
+        "gatewayFeeShare": "57.40",
+        "total": "2086.97"
+      }
+    ],
+    "subtotal": "5164.23",
+    "gatewayFee": "146.04",
+    "total": "5310.27"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 15,
+        "mealsTotal": "1631.38",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "1631.38",
+        "gatewayFeeShare": "53.92",
+        "total": "1685.30"
+      }
+    ],
+    "subtotal": "1631.38",
+    "gatewayFee": "53.92",
+    "total": "1685.30"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 5,
+        "mealsTotal": "2543.04",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "2588.79",
+        "gatewayFeeShare": "73.21",
+        "total": "2662.00"
+      }
+    ],
+    "subtotal": "2588.79",
+    "gatewayFee": "73.21",
+    "total": "2662.00"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 14,
+        "mealsTotal": "1022.22",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "1067.97",
+        "gatewayFeeShare": "2.42",
+        "total": "1070.39"
+      },
+      {
+        "restaurantId": 18,
+        "mealsTotal": "19.06",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "34.06",
+        "gatewayFeeShare": "0.08",
+        "total": "34.14"
+      },
+      {
+        "restaurantId": 19,
+        "mealsTotal": "391.86",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "406.86",
+        "gatewayFeeShare": "0.92",
+        "total": "407.78"
+      }
+    ],
+    "subtotal": "1508.89",
+    "gatewayFee": "3.42",
+    "total": "1512.31"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 36,
+        "mealsTotal": "1420.06",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "1450.06",
+        "gatewayFeeShare": "50.54",
+        "total": "1500.60"
+      }
+    ],
+    "subtotal": "1450.06",
+    "gatewayFee": "50.54",
+    "total": "1500.60"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 8,
+        "mealsTotal": "1338.85",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "13.39",
+        "subtotal": "1374.74",
+        "gatewayFeeShare": "48.10",
+        "total": "1422.84"
+      }
+    ],
+    "subtotal": "1374.74",
+    "gatewayFee": "48.10",
+    "total": "1422.84"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 10,
+        "mealsTotal": "2983.81",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "2983.81",
+        "gatewayFeeShare": "1.11",
+        "total": "2984.92"
+      },
+      {
+        "restaurantId": 22,
+        "mealsTotal": "1886.20",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "1896.20",
+        "gatewayFeeShare": "0.71",
+        "total": "1896.91"
+      },
+      {
+        "restaurantId": 33,
+        "mealsTotal": "438.51",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "468.51",
+        "gatewayFeeShare": "0.18",
+        "total": "468.69"
+      }
+    ],
+    "subtotal": "5348.52",
+    "gatewayFee": "2.00",
+    "total": "5350.52"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 9,
+        "mealsTotal": "949.21",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "9.49",
+        "subtotal": "958.70",
+        "gatewayFeeShare": "28.09",
+        "total": "986.79"
+      }
+    ],
+    "subtotal": "958.70",
+    "gatewayFee": "28.09",
+    "total": "986.79"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 8,
+        "mealsTotal": "2663.68",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "2663.68",
+        "gatewayFeeShare": "86.85",
+        "total": "2750.53"
+      },
+      {
+        "restaurantId": 28,
+        "mealsTotal": "2908.65",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "2908.65",
+        "gatewayFeeShare": "94.83",
+        "total": "3003.48"
+      }
+    ],
+    "subtotal": "5572.33",
+    "gatewayFee": "181.68",
+    "total": "5754.01"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 37,
+        "mealsTotal": "1555.87",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "1578.37",
+        "gatewayFeeShare": "43.55",
+        "total": "1621.92"
+      }
+    ],
+    "subtotal": "1578.37",
+    "gatewayFee": "43.55",
+    "total": "1621.92"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 6,
+        "mealsTotal": "1640.50",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "1686.25",
+        "gatewayFeeShare": "55.08",
+        "total": "1741.33"
+      },
+      {
+        "restaurantId": 17,
+        "mealsTotal": "2489.65",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "2499.65",
+        "gatewayFeeShare": "81.66",
+        "total": "2581.31"
+      }
+    ],
+    "subtotal": "4185.90",
+    "gatewayFee": "136.74",
+    "total": "4322.64"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 2,
+        "mealsTotal": "60.91",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.61",
+        "subtotal": "91.52",
+        "gatewayFeeShare": "2.70",
+        "total": "94.22"
+      },
+      {
+        "restaurantId": 25,
+        "mealsTotal": "1729.03",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "17.29",
+        "subtotal": "1768.82",
+        "gatewayFeeShare": "52.17",
+        "total": "1820.99"
+      },
+      {
+        "restaurantId": 36,
+        "mealsTotal": "1025.12",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "10.25",
+        "subtotal": "1035.37",
+        "gatewayFeeShare": "30.54",
+        "total": "1065.91"
+      }
+    ],
+    "subtotal": "2895.71",
+    "gatewayFee": "85.41",
+    "total": "2981.12"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 10,
+        "mealsTotal": "2215.91",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "2238.41",
+        "gatewayFeeShare": "58.82",
+        "total": "2297.23"
+      },
+      {
+        "restaurantId": 13,
+        "mealsTotal": "2050.58",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "2060.58",
+        "gatewayFeeShare": "54.14",
+        "total": "2114.72"
+      },
+      {
+        "restaurantId": 18,
+        "mealsTotal": "1219.31",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "1229.31",
+        "gatewayFeeShare": "32.30",
+        "total": "1261.61"
+      }
+    ],
+    "subtotal": "5528.30",
+    "gatewayFee": "145.26",
+    "total": "5673.56"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 4,
+        "mealsTotal": "1683.16",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "1693.16",
+        "gatewayFeeShare": "49.56",
+        "total": "1742.72"
+      },
+      {
+        "restaurantId": 16,
+        "mealsTotal": "1860.92",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "1860.92",
+        "gatewayFeeShare": "54.46",
+        "total": "1915.38"
+      }
+    ],
+    "subtotal": "3554.08",
+    "gatewayFee": "104.02",
+    "total": "3658.10"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 25,
+        "mealsTotal": "56.33",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "102.08",
+        "gatewayFeeShare": "3.92",
+        "total": "106.00"
+      }
+    ],
+    "subtotal": "102.08",
+    "gatewayFee": "3.92",
+    "total": "106.00"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 17,
+        "mealsTotal": "2581.35",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "25.81",
+        "subtotal": "2622.16",
+        "gatewayFeeShare": "85.01",
+        "total": "2707.17"
+      },
+      {
+        "restaurantId": 32,
+        "mealsTotal": "642.56",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "6.43",
+        "subtotal": "678.99",
+        "gatewayFeeShare": "22.01",
+        "total": "701.00"
+      }
+    ],
+    "subtotal": "3301.15",
+    "gatewayFee": "107.02",
+    "total": "3408.17"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 3,
+        "mealsTotal": "1317.81",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "1327.81",
+        "gatewayFeeShare": "0.50",
+        "total": "1328.31"
+      },
+      {
+        "restaurantId": 23,
+        "mealsTotal": "2913.52",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "2913.52",
+        "gatewayFeeShare": "1.09",
+        "total": "2914.61"
+      },
+      {
+        "restaurantId": 24,
+        "mealsTotal": "1070.75",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "1100.75",
+        "gatewayFeeShare": "0.41",
+        "total": "1101.16"
+      }
+    ],
+    "subtotal": "5342.08",
+    "gatewayFee": "2.00",
+    "total": "5344.08"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 32,
+        "mealsTotal": "1719.40",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "17.19",
+        "subtotal": "1759.09",
+        "gatewayFeeShare": "46.79",
+        "total": "1805.88"
+      },
+      {
+        "restaurantId": 33,
+        "mealsTotal": "1424.47",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "14.24",
+        "subtotal": "1461.21",
+        "gatewayFeeShare": "38.86",
+        "total": "1500.07"
+      }
+    ],
+    "subtotal": "3220.30",
+    "gatewayFee": "85.65",
+    "total": "3305.95"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 5,
+        "mealsTotal": "434.12",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "4.34",
+        "subtotal": "468.46",
+        "gatewayFeeShare": "15.59",
+        "total": "484.05"
+      },
+      {
+        "restaurantId": 11,
+        "mealsTotal": "2389.13",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "23.89",
+        "subtotal": "2413.02",
+        "gatewayFeeShare": "80.29",
+        "total": "2493.31"
+      },
+      {
+        "restaurantId": 30,
+        "mealsTotal": "1185.38",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "11.85",
+        "subtotal": "1242.98",
+        "gatewayFeeShare": "41.36",
+        "total": "1284.34"
+      }
+    ],
+    "subtotal": "4124.46",
+    "gatewayFee": "137.24",
+    "total": "4261.70"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 14,
+        "mealsTotal": "34.18",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "44.18",
+        "gatewayFeeShare": "0.05",
+        "total": "44.23"
+      },
+      {
+        "restaurantId": 34,
+        "mealsTotal": "1852.90",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "1867.90",
+        "gatewayFeeShare": "1.95",
+        "total": "1869.85"
+      }
+    ],
+    "subtotal": "1912.08",
+    "gatewayFee": "2.00",
+    "total": "1914.08"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 2,
+        "mealsTotal": "1588.50",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "1618.50",
+        "gatewayFeeShare": "0.00",
+        "total": "1618.50"
+      },
+      {
+        "restaurantId": 4,
+        "mealsTotal": "2088.30",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "2088.30",
+        "gatewayFeeShare": "0.00",
+        "total": "2088.30"
+      }
+    ],
+    "subtotal": "3706.80",
+    "gatewayFee": "0.00",
+    "total": "3706.80"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 28,
+        "mealsTotal": "682.98",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "697.98",
+        "gatewayFeeShare": "20.98",
+        "total": "718.96"
+      }
+    ],
+    "subtotal": "697.98",
+    "gatewayFee": "20.98",
+    "total": "718.96"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 8,
+        "mealsTotal": "1742.50",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "17.43",
+        "subtotal": "1774.93",
+        "gatewayFeeShare": "46.25",
+        "total": "1821.18"
+      },
+      {
+        "restaurantId": 20,
+        "mealsTotal": "1643.40",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "16.43",
+        "subtotal": "1659.83",
+        "gatewayFeeShare": "43.25",
+        "total": "1703.08"
+      },
+      {
+        "restaurantId": 25,
+        "mealsTotal": "1489.26",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "14.89",
+        "subtotal": "1514.15",
+        "gatewayFeeShare": "39.45",
+        "total": "1553.60"
+      }
+    ],
+    "subtotal": "4948.91",
+    "gatewayFee": "128.95",
+    "total": "5077.86"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 22,
+        "mealsTotal": "2813.39",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "28.13",
+        "subtotal": "2871.52",
+        "gatewayFeeShare": "83.76",
+        "total": "2955.28"
+      },
+      {
+        "restaurantId": 29,
+        "mealsTotal": "23.56",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.24",
+        "subtotal": "33.80",
+        "gatewayFeeShare": "0.99",
+        "total": "34.79"
+      },
+      {
+        "restaurantId": 31,
+        "mealsTotal": "1024.52",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "10.25",
+        "subtotal": "1044.77",
+        "gatewayFeeShare": "30.47",
+        "total": "1075.24"
+      }
+    ],
+    "subtotal": "3950.09",
+    "gatewayFee": "115.22",
+    "total": "4065.31"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 20,
+        "mealsTotal": "1676.87",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "1699.37",
+        "gatewayFeeShare": "56.21",
+        "total": "1755.58"
+      },
+      {
+        "restaurantId": 31,
+        "mealsTotal": "2956.69",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2986.69",
+        "gatewayFeeShare": "98.80",
+        "total": "3085.49"
+      }
+    ],
+    "subtotal": "4686.06",
+    "gatewayFee": "155.01",
+    "total": "4841.07"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 7,
+        "mealsTotal": "215.98",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "238.48",
+        "gatewayFeeShare": "6.79",
+        "total": "245.27"
+      },
+      {
+        "restaurantId": 25,
+        "mealsTotal": "1600.15",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "1600.15",
+        "gatewayFeeShare": "45.59",
+        "total": "1645.74"
+      },
+      {
+        "restaurantId": 28,
+        "mealsTotal": "2930.89",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2960.89",
+        "gatewayFeeShare": "84.37",
+        "total": "3045.26"
+      }
+    ],
+    "subtotal": "4799.52",
+    "gatewayFee": "136.75",
+    "total": "4936.27"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 22,
+        "mealsTotal": "689.15",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "6.89",
+        "subtotal": "718.54",
+        "gatewayFeeShare": "19.41",
+        "total": "737.95"
+      },
+      {
+        "restaurantId": 25,
+        "mealsTotal": "1798.34",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "17.98",
+        "subtotal": "1838.82",
+        "gatewayFeeShare": "49.68",
+        "total": "1888.50"
+      }
+    ],
+    "subtotal": "2557.36",
+    "gatewayFee": "69.09",
+    "total": "2626.45"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 28,
+        "mealsTotal": "204.70",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "250.45",
+        "gatewayFeeShare": "7.45",
+        "total": "257.90"
+      }
+    ],
+    "subtotal": "250.45",
+    "gatewayFee": "7.45",
+    "total": "257.90"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 21,
+        "mealsTotal": "1140.43",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "1170.43",
+        "gatewayFeeShare": "37.95",
+        "total": "1208.38"
+      },
+      {
+        "restaurantId": 30,
+        "mealsTotal": "202.78",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "212.78",
+        "gatewayFeeShare": "6.90",
+        "total": "219.68"
+      },
+      {
+        "restaurantId": 32,
+        "mealsTotal": "789.03",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "834.78",
+        "gatewayFeeShare": "27.06",
+        "total": "861.84"
+      }
+    ],
+    "subtotal": "2217.99",
+    "gatewayFee": "71.91",
+    "total": "2289.90"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 20,
+        "mealsTotal": "1387.96",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "1402.96",
+        "gatewayFeeShare": "0.00",
+        "total": "1402.96"
+      }
+    ],
+    "subtotal": "1402.96",
+    "gatewayFee": "0.00",
+    "total": "1402.96"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "0",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 3,
+        "mealsTotal": "2058.12",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "20.58",
+        "subtotal": "2101.20",
+        "gatewayFeeShare": "0.00",
+        "total": "2101.20"
+      },
+      {
+        "restaurantId": 23,
+        "mealsTotal": "571.18",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "5.71",
+        "subtotal": "591.89",
+        "gatewayFeeShare": "0.00",
+        "total": "591.89"
+      }
+    ],
+    "subtotal": "2693.09",
+    "gatewayFee": "0.00",
+    "total": "2693.09"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 36,
+        "mealsTotal": "980.83",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "1010.83",
+        "gatewayFeeShare": "30.65",
+        "total": "1041.48"
+      }
+    ],
+    "subtotal": "1010.83",
+    "gatewayFee": "30.65",
+    "total": "1041.48"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 25,
+        "mealsTotal": "1631.68",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "1654.18",
+        "gatewayFeeShare": "56.73",
+        "total": "1710.91"
+      }
+    ],
+    "subtotal": "1654.18",
+    "gatewayFee": "56.73",
+    "total": "1710.91"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 2,
+        "mealsTotal": "451.44",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "466.44",
+        "gatewayFeeShare": "15.12",
+        "total": "481.56"
+      },
+      {
+        "restaurantId": 38,
+        "mealsTotal": "1358.85",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "1381.35",
+        "gatewayFeeShare": "44.79",
+        "total": "1426.14"
+      }
+    ],
+    "subtotal": "1847.79",
+    "gatewayFee": "59.91",
+    "total": "1907.70"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 14,
+        "mealsTotal": "2157.55",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2187.55",
+        "gatewayFeeShare": "0.99",
+        "total": "2188.54"
+      },
+      {
+        "restaurantId": 19,
+        "mealsTotal": "15.84",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "15.84",
+        "gatewayFeeShare": "0.01",
+        "total": "15.85"
+      }
+    ],
+    "subtotal": "2203.39",
+    "gatewayFee": "1.00",
+    "total": "2204.39"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 2,
+        "mealsTotal": "530.28",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "576.03",
+        "gatewayFeeShare": "0.57",
+        "total": "576.60"
+      },
+      {
+        "restaurantId": 37,
+        "mealsTotal": "2431.97",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "2446.97",
+        "gatewayFeeShare": "2.43",
+        "total": "2449.40"
+      }
+    ],
+    "subtotal": "3023.00",
+    "gatewayFee": "3.00",
+    "total": "3026.00"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "0",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 34,
+        "mealsTotal": "2116.43",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "21.16",
+        "subtotal": "2183.34",
+        "gatewayFeeShare": "0.00",
+        "total": "2183.34"
+      }
+    ],
+    "subtotal": "2183.34",
+    "gatewayFee": "0.00",
+    "total": "2183.34"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 2,
+        "mealsTotal": "2120.30",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "2142.80",
+        "gatewayFeeShare": "56.34",
+        "total": "2199.14"
+      },
+      {
+        "restaurantId": 4,
+        "mealsTotal": "494.81",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "540.56",
+        "gatewayFeeShare": "14.21",
+        "total": "554.77"
+      },
+      {
+        "restaurantId": 38,
+        "mealsTotal": "2687.66",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2717.66",
+        "gatewayFeeShare": "71.45",
+        "total": "2789.11"
+      }
+    ],
+    "subtotal": "5401.02",
+    "gatewayFee": "142.00",
+    "total": "5543.02"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 1,
+        "mealsTotal": "537.94",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "560.44",
+        "gatewayFeeShare": "14.70",
+        "total": "575.14"
+      },
+      {
+        "restaurantId": 18,
+        "mealsTotal": "2895.81",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "2905.81",
+        "gatewayFeeShare": "76.23",
+        "total": "2982.04"
+      }
+    ],
+    "subtotal": "3466.25",
+    "gatewayFee": "90.93",
+    "total": "3557.18"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 15,
+        "mealsTotal": "2026.30",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "2072.05",
+        "gatewayFeeShare": "3.00",
+        "total": "2075.05"
+      }
+    ],
+    "subtotal": "2072.05",
+    "gatewayFee": "3.00",
+    "total": "2075.05"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 3,
+        "mealsTotal": "2104.45",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2134.45",
+        "gatewayFeeShare": "0.00",
+        "total": "2134.45"
+      },
+      {
+        "restaurantId": 14,
+        "mealsTotal": "334.66",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "349.66",
+        "gatewayFeeShare": "0.00",
+        "total": "349.66"
+      }
+    ],
+    "subtotal": "2484.11",
+    "gatewayFee": "0.00",
+    "total": "2484.11"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 8,
+        "mealsTotal": "1869.23",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "1891.73",
+        "gatewayFeeShare": "54.55",
+        "total": "1946.28"
+      },
+      {
+        "restaurantId": 12,
+        "mealsTotal": "1496.76",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "1496.76",
+        "gatewayFeeShare": "43.16",
+        "total": "1539.92"
+      },
+      {
+        "restaurantId": 23,
+        "mealsTotal": "2889.85",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "2912.35",
+        "gatewayFeeShare": "83.98",
+        "total": "2996.33"
+      }
+    ],
+    "subtotal": "6300.84",
+    "gatewayFee": "181.69",
+    "total": "6482.53"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 29,
+        "mealsTotal": "1567.74",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "15.68",
+        "subtotal": "1593.42",
+        "gatewayFeeShare": "52.59",
+        "total": "1646.01"
+      },
+      {
+        "restaurantId": 30,
+        "mealsTotal": "1900.59",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "19.01",
+        "subtotal": "1929.60",
+        "gatewayFeeShare": "63.69",
+        "total": "1993.29"
+      }
+    ],
+    "subtotal": "3523.02",
+    "gatewayFee": "116.28",
+    "total": "3639.30"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "0",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 5,
+        "mealsTotal": "1175.63",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "11.76",
+        "subtotal": "1209.89",
+        "gatewayFeeShare": "0.24",
+        "total": "1210.13"
+      },
+      {
+        "restaurantId": 10,
+        "mealsTotal": "922.15",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "9.22",
+        "subtotal": "961.37",
+        "gatewayFeeShare": "0.19",
+        "total": "961.56"
+      },
+      {
+        "restaurantId": 29,
+        "mealsTotal": "2736.42",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "27.36",
+        "subtotal": "2793.78",
+        "gatewayFeeShare": "0.57",
+        "total": "2794.35"
+      }
+    ],
+    "subtotal": "4965.04",
+    "gatewayFee": "1.00",
+    "total": "4966.04"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 6,
+        "mealsTotal": "1365.43",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "1380.43",
+        "gatewayFeeShare": "37.53",
+        "total": "1417.96"
+      },
+      {
+        "restaurantId": 37,
+        "mealsTotal": "894.00",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "894.00",
+        "gatewayFeeShare": "24.30",
+        "total": "918.30"
+      }
+    ],
+    "subtotal": "2274.43",
+    "gatewayFee": "61.83",
+    "total": "2336.26"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 16,
+        "mealsTotal": "1183.21",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "1198.21",
+        "gatewayFeeShare": "1.51",
+        "total": "1199.72"
+      },
+      {
+        "restaurantId": 18,
+        "mealsTotal": "1186.19",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "1186.19",
+        "gatewayFeeShare": "1.49",
+        "total": "1187.68"
+      }
+    ],
+    "subtotal": "2384.40",
+    "gatewayFee": "3.00",
+    "total": "2387.40"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 11,
+        "mealsTotal": "2483.67",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "2493.67",
+        "gatewayFeeShare": "71.69",
+        "total": "2565.36"
+      },
+      {
+        "restaurantId": 24,
+        "mealsTotal": "101.62",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "147.37",
+        "gatewayFeeShare": "4.24",
+        "total": "151.61"
+      },
+      {
+        "restaurantId": 32,
+        "mealsTotal": "1675.26",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "1705.26",
+        "gatewayFeeShare": "49.03",
+        "total": "1754.29"
+      }
+    ],
+    "subtotal": "4346.30",
+    "gatewayFee": "124.96",
+    "total": "4471.26"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 22,
+        "mealsTotal": "2273.00",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "2288.00",
+        "gatewayFeeShare": "61.75",
+        "total": "2349.75"
+      }
+    ],
+    "subtotal": "2288.00",
+    "gatewayFee": "61.75",
+    "total": "2349.75"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 19,
+        "mealsTotal": "2095.99",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "2095.99",
+        "gatewayFeeShare": "55.80",
+        "total": "2151.79"
+      }
+    ],
+    "subtotal": "2095.99",
+    "gatewayFee": "55.80",
+    "total": "2151.79"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 17,
+        "mealsTotal": "2814.48",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2844.48",
+        "gatewayFeeShare": "0.00",
+        "total": "2844.48"
+      },
+      {
+        "restaurantId": 19,
+        "mealsTotal": "1000.47",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "1046.22",
+        "gatewayFeeShare": "0.00",
+        "total": "1046.22"
+      },
+      {
+        "restaurantId": 20,
+        "mealsTotal": "1028.92",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "1038.92",
+        "gatewayFeeShare": "0.00",
+        "total": "1038.92"
+      }
+    ],
+    "subtotal": "4929.62",
+    "gatewayFee": "0.00",
+    "total": "4929.62"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 36,
+        "mealsTotal": "1011.69",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "1026.69",
+        "gatewayFeeShare": "0.26",
+        "total": "1026.95"
+      },
+      {
+        "restaurantId": 37,
+        "mealsTotal": "2940.70",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "2950.70",
+        "gatewayFeeShare": "0.74",
+        "total": "2951.44"
+      }
+    ],
+    "subtotal": "3977.39",
+    "gatewayFee": "1.00",
+    "total": "3978.39"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 5,
+        "mealsTotal": "1814.01",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "1836.51",
+        "gatewayFeeShare": "0.40",
+        "total": "1836.91"
+      },
+      {
+        "restaurantId": 26,
+        "mealsTotal": "2711.04",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2741.04",
+        "gatewayFeeShare": "0.60",
+        "total": "2741.64"
+      }
+    ],
+    "subtotal": "4577.55",
+    "gatewayFee": "1.00",
+    "total": "4578.55"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 8,
+        "mealsTotal": "253.79",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "2.54",
+        "subtotal": "302.08",
+        "gatewayFeeShare": "7.75",
+        "total": "309.83"
+      },
+      {
+        "restaurantId": 15,
+        "mealsTotal": "2165.29",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "21.65",
+        "subtotal": "2201.94",
+        "gatewayFeeShare": "56.46",
+        "total": "2258.40"
+      },
+      {
+        "restaurantId": 34,
+        "mealsTotal": "2310.54",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "23.11",
+        "subtotal": "2379.40",
+        "gatewayFeeShare": "61.01",
+        "total": "2440.41"
+      }
+    ],
+    "subtotal": "4883.42",
+    "gatewayFee": "125.22",
+    "total": "5008.64"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 18,
+        "mealsTotal": "2527.16",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "2572.91",
+        "gatewayFeeShare": "72.76",
+        "total": "2645.67"
+      },
+      {
+        "restaurantId": 29,
+        "mealsTotal": "368.03",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "383.03",
+        "gatewayFeeShare": "10.83",
+        "total": "393.86"
+      }
+    ],
+    "subtotal": "2955.94",
+    "gatewayFee": "83.59",
+    "total": "3039.53"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 12,
+        "mealsTotal": "502.53",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "525.03",
+        "gatewayFeeShare": "2.00",
+        "total": "527.03"
+      }
+    ],
+    "subtotal": "525.03",
+    "gatewayFee": "2.00",
+    "total": "527.03"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 6,
+        "mealsTotal": "304.19",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "319.19",
+        "gatewayFeeShare": "0.14",
+        "total": "319.33"
+      },
+      {
+        "restaurantId": 9,
+        "mealsTotal": "1668.97",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "1714.72",
+        "gatewayFeeShare": "0.74",
+        "total": "1715.46"
+      },
+      {
+        "restaurantId": 14,
+        "mealsTotal": "270.80",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "280.80",
+        "gatewayFeeShare": "0.12",
+        "total": "280.92"
+      }
+    ],
+    "subtotal": "2314.71",
+    "gatewayFee": "1.00",
+    "total": "2315.71"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 22,
+        "mealsTotal": "997.49",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "1012.49",
+        "gatewayFeeShare": "33.56",
+        "total": "1046.05"
+      },
+      {
+        "restaurantId": 23,
+        "mealsTotal": "2520.96",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "2530.96",
+        "gatewayFeeShare": "83.88",
+        "total": "2614.84"
+      },
+      {
+        "restaurantId": 24,
+        "mealsTotal": "719.21",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "729.21",
+        "gatewayFeeShare": "24.17",
+        "total": "753.38"
+      }
+    ],
+    "subtotal": "4272.66",
+    "gatewayFee": "141.61",
+    "total": "4414.27"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 18,
+        "mealsTotal": "1376.11",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "1391.11",
+        "gatewayFeeShare": "39.34",
+        "total": "1430.45"
+      },
+      {
+        "restaurantId": 32,
+        "mealsTotal": "2301.46",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2331.46",
+        "gatewayFeeShare": "65.93",
+        "total": "2397.39"
+      },
+      {
+        "restaurantId": 35,
+        "mealsTotal": "819.31",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "849.31",
+        "gatewayFeeShare": "24.02",
+        "total": "873.33"
+      }
+    ],
+    "subtotal": "4571.88",
+    "gatewayFee": "129.29",
+    "total": "4701.17"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 25,
+        "mealsTotal": "2167.04",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "2189.54",
+        "gatewayFeeShare": "0.44",
+        "total": "2189.98"
+      },
+      {
+        "restaurantId": 28,
+        "mealsTotal": "2811.96",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "2811.96",
+        "gatewayFeeShare": "0.56",
+        "total": "2812.52"
+      }
+    ],
+    "subtotal": "5001.50",
+    "gatewayFee": "1.00",
+    "total": "5002.50"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 35,
+        "mealsTotal": "468.58",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "478.58",
+        "gatewayFeeShare": "0.17",
+        "total": "478.75"
+      },
+      {
+        "restaurantId": 36,
+        "mealsTotal": "777.76",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "777.76",
+        "gatewayFeeShare": "0.27",
+        "total": "778.03"
+      },
+      {
+        "restaurantId": 37,
+        "mealsTotal": "1604.85",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "1614.85",
+        "gatewayFeeShare": "0.56",
+        "total": "1615.41"
+      }
+    ],
+    "subtotal": "2871.19",
+    "gatewayFee": "1.00",
+    "total": "2872.19"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 34,
+        "mealsTotal": "33.37",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "63.37",
+        "gatewayFeeShare": "5.16",
+        "total": "68.53"
+      }
+    ],
+    "subtotal": "63.37",
+    "gatewayFee": "5.16",
+    "total": "68.53"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 10,
+        "mealsTotal": "2331.98",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "2331.98",
+        "gatewayFeeShare": "77.23",
+        "total": "2409.21"
+      },
+      {
+        "restaurantId": 33,
+        "mealsTotal": "2054.88",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "2100.63",
+        "gatewayFeeShare": "69.57",
+        "total": "2170.20"
+      }
+    ],
+    "subtotal": "4432.61",
+    "gatewayFee": "146.80",
+    "total": "4579.41"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 25,
+        "mealsTotal": "1806.08",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "1836.08",
+        "gatewayFeeShare": "60.56",
+        "total": "1896.64"
+      }
+    ],
+    "subtotal": "1836.08",
+    "gatewayFee": "60.56",
+    "total": "1896.64"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 9,
+        "mealsTotal": "2397.30",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "2397.30",
+        "gatewayFeeShare": "62.63",
+        "total": "2459.93"
+      },
+      {
+        "restaurantId": 11,
+        "mealsTotal": "1829.57",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "1859.57",
+        "gatewayFeeShare": "48.58",
+        "total": "1908.15"
+      }
+    ],
+    "subtotal": "4256.87",
+    "gatewayFee": "111.21",
+    "total": "4368.08"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 6,
+        "mealsTotal": "1389.57",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "13.90",
+        "subtotal": "1413.47",
+        "gatewayFeeShare": "40.71",
+        "total": "1454.18"
+      },
+      {
+        "restaurantId": 28,
+        "mealsTotal": "2472.81",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "24.73",
+        "subtotal": "2507.54",
+        "gatewayFeeShare": "72.23",
+        "total": "2579.77"
+      }
+    ],
+    "subtotal": "3921.01",
+    "gatewayFee": "112.94",
+    "total": "4033.95"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 9,
+        "mealsTotal": "2448.50",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2478.50",
+        "gatewayFeeShare": "65.98",
+        "total": "2544.48"
+      },
+      {
+        "restaurantId": 11,
+        "mealsTotal": "1089.10",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "1111.60",
+        "gatewayFeeShare": "29.59",
+        "total": "1141.19"
+      }
+    ],
+    "subtotal": "3590.10",
+    "gatewayFee": "95.57",
+    "total": "3685.67"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 1,
+        "mealsTotal": "2401.41",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "2411.41",
+        "gatewayFeeShare": "64.03",
+        "total": "2475.44"
+      },
+      {
+        "restaurantId": 23,
+        "mealsTotal": "434.76",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "457.26",
+        "gatewayFeeShare": "12.14",
+        "total": "469.40"
+      },
+      {
+        "restaurantId": 27,
+        "mealsTotal": "503.81",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "518.81",
+        "gatewayFeeShare": "13.77",
+        "total": "532.58"
+      }
+    ],
+    "subtotal": "3387.48",
+    "gatewayFee": "89.94",
+    "total": "3477.42"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 11,
+        "mealsTotal": "1553.41",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "1583.41",
+        "gatewayFeeShare": "45.69",
+        "total": "1629.10"
+      },
+      {
+        "restaurantId": 27,
+        "mealsTotal": "1141.58",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "1164.08",
+        "gatewayFeeShare": "33.60",
+        "total": "1197.68"
+      },
+      {
+        "restaurantId": 29,
+        "mealsTotal": "776.79",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "786.79",
+        "gatewayFeeShare": "22.71",
+        "total": "809.50"
+      }
+    ],
+    "subtotal": "3534.28",
+    "gatewayFee": "102.00",
+    "total": "3636.28"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 25,
+        "mealsTotal": "1321.63",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "1367.38",
+        "gatewayFeeShare": "45.61",
+        "total": "1412.99"
+      },
+      {
+        "restaurantId": 38,
+        "mealsTotal": "2367.74",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "2413.49",
+        "gatewayFeeShare": "80.49",
+        "total": "2493.98"
+      }
+    ],
+    "subtotal": "3780.87",
+    "gatewayFee": "126.10",
+    "total": "3906.97"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 11,
+        "mealsTotal": "2248.83",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "2294.58",
+        "gatewayFeeShare": "77.50",
+        "total": "2372.08"
+      },
+      {
+        "restaurantId": 26,
+        "mealsTotal": "281.98",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "311.98",
+        "gatewayFeeShare": "10.54",
+        "total": "322.52"
+      }
+    ],
+    "subtotal": "2606.56",
+    "gatewayFee": "88.04",
+    "total": "2694.60"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 7,
+        "mealsTotal": "407.94",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "4.08",
+        "subtotal": "457.77",
+        "gatewayFeeShare": "13.65",
+        "total": "471.42"
+      },
+      {
+        "restaurantId": 28,
+        "mealsTotal": "1509.08",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "15.09",
+        "subtotal": "1554.17",
+        "gatewayFeeShare": "46.33",
+        "total": "1600.50"
+      }
+    ],
+    "subtotal": "2011.94",
+    "gatewayFee": "59.98",
+    "total": "2071.92"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 38,
+        "mealsTotal": "2069.55",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "2115.30",
+        "gatewayFeeShare": "70.64",
+        "total": "2185.94"
+      }
+    ],
+    "subtotal": "2115.30",
+    "gatewayFee": "70.64",
+    "total": "2185.94"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 17,
+        "mealsTotal": "1997.18",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "2042.93",
+        "gatewayFeeShare": "68.02",
+        "total": "2110.95"
+      },
+      {
+        "restaurantId": 23,
+        "mealsTotal": "1174.27",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "1189.27",
+        "gatewayFeeShare": "39.59",
+        "total": "1228.86"
+      },
+      {
+        "restaurantId": 36,
+        "mealsTotal": "265.17",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "310.92",
+        "gatewayFeeShare": "10.35",
+        "total": "321.27"
+      }
+    ],
+    "subtotal": "3543.12",
+    "gatewayFee": "117.96",
+    "total": "3661.08"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "0",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 13,
+        "mealsTotal": "1100.41",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "11.00",
+        "subtotal": "1141.41",
+        "gatewayFeeShare": "0.38",
+        "total": "1141.79"
+      },
+      {
+        "restaurantId": 23,
+        "mealsTotal": "1820.17",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "18.20",
+        "subtotal": "1884.12",
+        "gatewayFeeShare": "0.62",
+        "total": "1884.74"
+      }
+    ],
+    "subtotal": "3025.53",
+    "gatewayFee": "1.00",
+    "total": "3026.53"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "0",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 16,
+        "mealsTotal": "2975.16",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "29.75",
+        "subtotal": "3050.66",
+        "gatewayFeeShare": "0.00",
+        "total": "3050.66"
+      }
+    ],
+    "subtotal": "3050.66",
+    "gatewayFee": "0.00",
+    "total": "3050.66"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 33,
+        "mealsTotal": "558.95",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "573.95",
+        "gatewayFeeShare": "17.26",
+        "total": "591.21"
+      }
+    ],
+    "subtotal": "573.95",
+    "gatewayFee": "17.26",
+    "total": "591.21"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 14,
+        "mealsTotal": "1011.42",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "1026.42",
+        "gatewayFeeShare": "29.83",
+        "total": "1056.25"
+      }
+    ],
+    "subtotal": "1026.42",
+    "gatewayFee": "29.83",
+    "total": "1056.25"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 4,
+        "mealsTotal": "2518.55",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "2528.55",
+        "gatewayFeeShare": "83.45",
+        "total": "2612.00"
+      },
+      {
+        "restaurantId": 30,
+        "mealsTotal": "555.63",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "601.38",
+        "gatewayFeeShare": "19.85",
+        "total": "621.23"
+      },
+      {
+        "restaurantId": 38,
+        "mealsTotal": "2893.99",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "2916.49",
+        "gatewayFeeShare": "96.25",
+        "total": "3012.74"
+      }
+    ],
+    "subtotal": "6046.42",
+    "gatewayFee": "199.55",
+    "total": "6245.97"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 26,
+        "mealsTotal": "932.89",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "947.89",
+        "gatewayFeeShare": "33.83",
+        "total": "981.72"
+      }
+    ],
+    "subtotal": "947.89",
+    "gatewayFee": "33.83",
+    "total": "981.72"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 11,
+        "mealsTotal": "617.86",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "663.61",
+        "gatewayFeeShare": "22.34",
+        "total": "685.95"
+      },
+      {
+        "restaurantId": 38,
+        "mealsTotal": "977.74",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "992.74",
+        "gatewayFeeShare": "33.43",
+        "total": "1026.17"
+      }
+    ],
+    "subtotal": "1656.35",
+    "gatewayFee": "55.77",
+    "total": "1712.12"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 23,
+        "mealsTotal": "632.61",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "662.61",
+        "gatewayFeeShare": "18.63",
+        "total": "681.24"
+      },
+      {
+        "restaurantId": 36,
+        "mealsTotal": "744.18",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "759.18",
+        "gatewayFeeShare": "21.34",
+        "total": "780.52"
+      }
+    ],
+    "subtotal": "1421.79",
+    "gatewayFee": "39.97",
+    "total": "1461.76"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "0",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 38,
+        "mealsTotal": "542.58",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "5.43",
+        "subtotal": "563.01",
+        "gatewayFeeShare": "0.00",
+        "total": "563.01"
+      }
+    ],
+    "subtotal": "563.01",
+    "gatewayFee": "0.00",
+    "total": "563.01"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 9,
+        "mealsTotal": "1995.80",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2025.80",
+        "gatewayFeeShare": "1.00",
+        "total": "2026.80"
+      }
+    ],
+    "subtotal": "2025.80",
+    "gatewayFee": "1.00",
+    "total": "2026.80"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 10,
+        "mealsTotal": "1546.85",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "1569.35",
+        "gatewayFeeShare": "53.98",
+        "total": "1623.33"
+      }
+    ],
+    "subtotal": "1569.35",
+    "gatewayFee": "53.98",
+    "total": "1623.33"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 17,
+        "mealsTotal": "224.36",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "2.24",
+        "subtotal": "226.60",
+        "gatewayFeeShare": "8.89",
+        "total": "235.49"
+      }
+    ],
+    "subtotal": "226.60",
+    "gatewayFee": "8.89",
+    "total": "235.49"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 2,
+        "mealsTotal": "1813.68",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "18.14",
+        "subtotal": "1841.82",
+        "gatewayFeeShare": "48.46",
+        "total": "1890.28"
+      },
+      {
+        "restaurantId": 6,
+        "mealsTotal": "1299.68",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "13.00",
+        "subtotal": "1327.68",
+        "gatewayFeeShare": "34.93",
+        "total": "1362.61"
+      },
+      {
+        "restaurantId": 27,
+        "mealsTotal": "2013.72",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "20.14",
+        "subtotal": "2079.61",
+        "gatewayFeeShare": "54.72",
+        "total": "2134.33"
+      }
+    ],
+    "subtotal": "5249.11",
+    "gatewayFee": "138.11",
+    "total": "5387.22"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 22,
+        "mealsTotal": "2884.13",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "28.84",
+        "subtotal": "2912.97",
+        "gatewayFeeShare": "75.43",
+        "total": "2988.40"
+      },
+      {
+        "restaurantId": 30,
+        "mealsTotal": "1074.60",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "10.75",
+        "subtotal": "1131.10",
+        "gatewayFeeShare": "29.29",
+        "total": "1160.39"
+      }
+    ],
+    "subtotal": "4044.07",
+    "gatewayFee": "104.72",
+    "total": "4148.79"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 10,
+        "mealsTotal": "2110.86",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "2156.61",
+        "gatewayFeeShare": "56.40",
+        "total": "2213.01"
+      },
+      {
+        "restaurantId": 23,
+        "mealsTotal": "1253.04",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "1275.54",
+        "gatewayFeeShare": "33.36",
+        "total": "1308.90"
+      },
+      {
+        "restaurantId": 26,
+        "mealsTotal": "2581.61",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "2596.61",
+        "gatewayFeeShare": "67.91",
+        "total": "2664.52"
+      }
+    ],
+    "subtotal": "6028.76",
+    "gatewayFee": "157.67",
+    "total": "6186.43"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 3,
+        "mealsTotal": "348.36",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "363.36",
+        "gatewayFeeShare": "10.28",
+        "total": "373.64"
+      },
+      {
+        "restaurantId": 15,
+        "mealsTotal": "1124.63",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "1134.63",
+        "gatewayFeeShare": "32.08",
+        "total": "1166.71"
+      }
+    ],
+    "subtotal": "1497.99",
+    "gatewayFee": "42.36",
+    "total": "1540.35"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 39,
+        "mealsTotal": "1956.89",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "1979.39",
+        "gatewayFeeShare": "52.81",
+        "total": "2032.20"
+      }
+    ],
+    "subtotal": "1979.39",
+    "gatewayFee": "52.81",
+    "total": "2032.20"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 20,
+        "mealsTotal": "2435.10",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2465.10",
+        "gatewayFeeShare": "80.55",
+        "total": "2545.65"
+      },
+      {
+        "restaurantId": 31,
+        "mealsTotal": "1488.07",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "1533.82",
+        "gatewayFeeShare": "50.12",
+        "total": "1583.94"
+      }
+    ],
+    "subtotal": "3998.92",
+    "gatewayFee": "130.67",
+    "total": "4129.59"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 9,
+        "mealsTotal": "1605.80",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "16.06",
+        "subtotal": "1636.86",
+        "gatewayFeeShare": "46.29",
+        "total": "1683.15"
+      },
+      {
+        "restaurantId": 29,
+        "mealsTotal": "2007.57",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "20.08",
+        "subtotal": "2057.65",
+        "gatewayFeeShare": "58.19",
+        "total": "2115.84"
+      }
+    ],
+    "subtotal": "3694.51",
+    "gatewayFee": "104.48",
+    "total": "3798.99"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 7,
+        "mealsTotal": "238.83",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "253.83",
+        "gatewayFeeShare": "6.51",
+        "total": "260.34"
+      },
+      {
+        "restaurantId": 15,
+        "mealsTotal": "2021.04",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "2036.04",
+        "gatewayFeeShare": "52.21",
+        "total": "2088.25"
+      },
+      {
+        "restaurantId": 21,
+        "mealsTotal": "1847.34",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "1893.09",
+        "gatewayFeeShare": "48.54",
+        "total": "1941.63"
+      }
+    ],
+    "subtotal": "4182.96",
+    "gatewayFee": "107.26",
+    "total": "4290.22"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "2",
+    "children": [
+      {
+        "restaurantId": 19,
+        "mealsTotal": "17.52",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "63.27",
+        "gatewayFeeShare": "2.00",
+        "total": "65.27"
+      }
+    ],
+    "subtotal": "63.27",
+    "gatewayFee": "2.00",
+    "total": "65.27"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 12,
+        "mealsTotal": "626.96",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "656.96",
+        "gatewayFeeShare": "16.85",
+        "total": "673.81"
+      },
+      {
+        "restaurantId": 39,
+        "mealsTotal": "950.74",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "980.74",
+        "gatewayFeeShare": "25.15",
+        "total": "1005.89"
+      }
+    ],
+    "subtotal": "1637.70",
+    "gatewayFee": "42.00",
+    "total": "1679.70"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 16,
+        "mealsTotal": "387.64",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "402.64",
+        "gatewayFeeShare": "0.00",
+        "total": "402.64"
+      },
+      {
+        "restaurantId": 26,
+        "mealsTotal": "737.90",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "783.65",
+        "gatewayFeeShare": "0.00",
+        "total": "783.65"
+      }
+    ],
+    "subtotal": "1186.29",
+    "gatewayFee": "0.00",
+    "total": "1186.29"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 24,
+        "mealsTotal": "1085.68",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "1095.68",
+        "gatewayFeeShare": "32.25",
+        "total": "1127.93"
+      },
+      {
+        "restaurantId": 26,
+        "mealsTotal": "221.18",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "231.18",
+        "gatewayFeeShare": "6.81",
+        "total": "237.99"
+      },
+      {
+        "restaurantId": 37,
+        "mealsTotal": "1293.05",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "1338.80",
+        "gatewayFeeShare": "39.41",
+        "total": "1378.21"
+      }
+    ],
+    "subtotal": "2665.66",
+    "gatewayFee": "78.47",
+    "total": "2744.13"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 21,
+        "mealsTotal": "303.25",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "313.25",
+        "gatewayFeeShare": "9.05",
+        "total": "322.30"
+      },
+      {
+        "restaurantId": 32,
+        "mealsTotal": "1389.69",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "1404.69",
+        "gatewayFeeShare": "40.56",
+        "total": "1445.25"
+      }
+    ],
+    "subtotal": "1717.94",
+    "gatewayFee": "49.61",
+    "total": "1767.55"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 22,
+        "mealsTotal": "1017.85",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "1032.85",
+        "gatewayFeeShare": "29.21",
+        "total": "1062.06"
+      },
+      {
+        "restaurantId": 26,
+        "mealsTotal": "2192.90",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "2222.90",
+        "gatewayFeeShare": "62.86",
+        "total": "2285.76"
+      }
+    ],
+    "subtotal": "3255.75",
+    "gatewayFee": "92.07",
+    "total": "3347.82"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 13,
+        "mealsTotal": "269.56",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "284.56",
+        "gatewayFeeShare": "8.05",
+        "total": "292.61"
+      },
+      {
+        "restaurantId": 18,
+        "mealsTotal": "2894.45",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "2909.45",
+        "gatewayFeeShare": "82.27",
+        "total": "2991.72"
+      }
+    ],
+    "subtotal": "3194.01",
+    "gatewayFee": "90.32",
+    "total": "3284.33"
+  },
+  {
+    "platformPercent": "1.00",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 31,
+        "mealsTotal": "795.66",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "7.96",
+        "subtotal": "849.37",
+        "gatewayFeeShare": "24.02",
+        "total": "873.39"
+      }
+    ],
+    "subtotal": "849.37",
+    "gatewayFee": "24.02",
+    "total": "873.39"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 18,
+        "mealsTotal": "975.81",
+        "deliveryFee": "30",
+        "deliveryShare": "30.00",
+        "platformShare": "0.00",
+        "subtotal": "1005.81",
+        "gatewayFeeShare": "35.71",
+        "total": "1041.52"
+      }
+    ],
+    "subtotal": "1005.81",
+    "gatewayFee": "35.71",
+    "total": "1041.52"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 13,
+        "mealsTotal": "651.64",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "697.39",
+        "gatewayFeeShare": "24.25",
+        "total": "721.64"
+      },
+      {
+        "restaurantId": 30,
+        "mealsTotal": "758.22",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "803.97",
+        "gatewayFeeShare": "27.96",
+        "total": "831.93"
+      }
+    ],
+    "subtotal": "1501.36",
+    "gatewayFee": "52.21",
+    "total": "1553.57"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "0",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 27,
+        "mealsTotal": "1311.45",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "1357.20",
+        "gatewayFeeShare": "3.25",
+        "total": "1360.45"
+      },
+      {
+        "restaurantId": 32,
+        "mealsTotal": "59.12",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "69.12",
+        "gatewayFeeShare": "0.17",
+        "total": "69.29"
+      }
+    ],
+    "subtotal": "1426.32",
+    "gatewayFee": "3.42",
+    "total": "1429.74"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 8,
+        "mealsTotal": "2890.93",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "2913.43",
+        "gatewayFeeShare": "82.84",
+        "total": "2996.27"
+      },
+      {
+        "restaurantId": 15,
+        "mealsTotal": "783.02",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "783.02",
+        "gatewayFeeShare": "22.27",
+        "total": "805.29"
+      },
+      {
+        "restaurantId": 30,
+        "mealsTotal": "2826.96",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "2849.46",
+        "gatewayFeeShare": "81.03",
+        "total": "2930.49"
+      }
+    ],
+    "subtotal": "6545.91",
+    "gatewayFee": "186.14",
+    "total": "6732.05"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "3",
+    "children": [
+      {
+        "restaurantId": 6,
+        "mealsTotal": "2490.16",
+        "deliveryFee": "15",
+        "deliveryShare": "15.00",
+        "platformShare": "0.00",
+        "subtotal": "2505.16",
+        "gatewayFeeShare": "65.51",
+        "total": "2570.67"
+      },
+      {
+        "restaurantId": 7,
+        "mealsTotal": "2514.32",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "2560.07",
+        "gatewayFeeShare": "66.94",
+        "total": "2627.01"
+      },
+      {
+        "restaurantId": 36,
+        "mealsTotal": "999.46",
+        "deliveryFee": "0",
+        "deliveryShare": "0.00",
+        "platformShare": "0.00",
+        "subtotal": "999.46",
+        "gatewayFeeShare": "26.14",
+        "total": "1025.60"
+      }
+    ],
+    "subtotal": "6064.69",
+    "gatewayFee": "158.59",
+    "total": "6223.28"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.500",
+    "gatewayFixed": "1",
+    "children": [
+      {
+        "restaurantId": 33,
+        "mealsTotal": "2391.57",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "2414.07",
+        "gatewayFeeShare": "62.93",
+        "total": "2477.00"
+      }
+    ],
+    "subtotal": "2414.07",
+    "gatewayFee": "62.93",
+    "total": "2477.00"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "2.7500",
+    "gatewayFixed": "0",
+    "children": [
+      {
+        "restaurantId": 9,
+        "mealsTotal": "1614.34",
+        "deliveryFee": "22.5",
+        "deliveryShare": "22.50",
+        "platformShare": "0.00",
+        "subtotal": "1636.84",
+        "gatewayFeeShare": "46.29",
+        "total": "1683.13"
+      },
+      {
+        "restaurantId": 23,
+        "mealsTotal": "2864.22",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "2909.97",
+        "gatewayFeeShare": "82.29",
+        "total": "2992.26"
+      },
+      {
+        "restaurantId": 32,
+        "mealsTotal": "831.57",
+        "deliveryFee": "45.75",
+        "deliveryShare": "45.75",
+        "platformShare": "0.00",
+        "subtotal": "877.32",
+        "gatewayFeeShare": "24.81",
+        "total": "902.13"
+      }
+    ],
+    "subtotal": "5424.13",
+    "gatewayFee": "153.39",
+    "total": "5577.52"
+  },
+  {
+    "platformPercent": "0",
+    "gatewayPercent": "3.1400",
+    "gatewayFixed": "3.42",
+    "children": [
+      {
+        "restaurantId": 10,
+        "mealsTotal": "505.09",
+        "deliveryFee": "10",
+        "deliveryShare": "10.00",
+        "platformShare": "0.00",
+        "subtotal": "515.09",
+        "gatewayFeeShare": "20.23",
+        "total": "535.32"
+      }
+    ],
+    "subtotal": "515.09",
+    "gatewayFee": "20.23",
+    "total": "535.32"
+  }
+]

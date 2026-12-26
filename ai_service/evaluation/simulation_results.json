@@ -1,0 +1,72 @@
+{
+  "First design (report)": {
+    "orders": 8879,
+    "impossible": 1513,
+    "late": 797,
+    "delivered": 6569,
+    "portions": 51400,
+    "fail_rate": 0.2601644329316365,
+    "impossible_rate": 0.1704020723054398,
+    "late_rate": 0.08976236062619665,
+    "cost": 41.632053723411516,
+    "km": 5.254039567230512,
+    "left": 124.89121874120193,
+    "gini": 0.4674470697066049
+  },
+  "Revised model (ours)": {
+    "orders": 7849,
+    "impossible": 0,
+    "late": 40,
+    "delivered": 7809,
+    "portions": 61670,
+    "fail_rate": 0.005096190597528305,
+    "impossible_rate": 0.0,
+    "late_rate": 0.0050961905975283476,
+    "cost": 40.51999085447735,
+    "km": 6.476786541233833,
+    "left": 173.55778934653858,
+    "gini": 0.5166407458900529
+  },
+  "Cheapest first": {
+    "orders": 7486,
+    "impossible": 0,
+    "late": 35,
+    "delivered": 7451,
+    "portions": 59115,
+    "fail_rate": 0.0046753940689286955,
+    "impossible_rate": 0.0,
+    "late_rate": 0.004675394068928667,
+    "cost": 40.43550597293872,
+    "km": 8.518962805721959,
+    "left": 189.6469523450031,
+    "gini": 0.5401816001016063
+  },
+  "Nearest first": {
+    "orders": 8114,
+    "impossible": 0,
+    "late": 47,
+    "delivered": 8067,
+    "portions": 62991,
+    "fail_rate": 0.005792457480897184,
+    "impossible_rate": 0.0,
+    "late_rate": 0.005792457480897214,
+    "cost": 44.20037105314616,
+    "km": 4.362670901566149,
+    "left": 185.723148032579,
+    "gini": 0.45371017740967534
+  },
+  "Random": {
+    "orders": 8064,
+    "impossible": 0,
+    "late": 46,
+    "delivered": 8018,
+    "portions": 62437,
+    "fail_rate": 0.005704365079365115,
+    "impossible_rate": 0.0,
+    "late_rate": 0.005704365079365079,
+    "cost": 43.968982471660695,
+    "km": 8.556694734229216,
+    "left": 186.452106954035,
+    "gini": 0.45858871949580216
+  }
+}

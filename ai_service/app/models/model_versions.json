@@ -1,0 +1,58 @@
+[
+  {
+    "modelType": "ProofCheck",
+    "version": "proof-2.0.0",
+    "artifactUri": "github:Joo314/Feed-Forward/ai_service/app/models (proof_detector.onnx, proof_brand.onnx, proof_config.json)",
+    "trainingPeriod": "2026-12-05 to 2026-12-19, public + synthetic",
+    "artifacts": {
+      "proof_detector.onnx": "08685e13d0adfc518482135610fbf8c33d3f1b8dd728d1d532c6826690645f6f",
+      "proof_brand.onnx": "1af8e4c8137ca4044c34818fe8212f8c9d6a54d1f1d5e4de76881ec9d01bb222"
+    },
+    "metrics": {
+      "note": "Test photos are real public photos never used in training; box photos are AI-generated. Final numbers need the 100 real box photos (data_protocol/real_box_test.md).",
+      "testPhotos": 6021,
+      "wronglyAccepted": 0,
+      "faceCaught": 0.98,
+      "faceCaughtWithReview": 0.987,
+      "handCaught": 0.925,
+      "handFalseAlarm": 0.142,
+      "packageCaught": 0.877,
+      "boxTestAiCorrect": "49/54",
+      "detectorBoxMap50Test": 0.717,
+      "secondsPerPhotoMedian": 0.21,
+      "secondsPerPhotoP95": 0.31
+    }
+  },
+  {
+    "modelType": "Optimization",
+    "version": "optimize-1.0.0",
+    "artifactUri": "rules://cp-sat (Google OR-Tools 9.15.6755, app/optimizer.py)",
+    "trainingPeriod": "none (mathematical optimization)",
+    "metrics": {
+      "note": "200 synthetic cases (5 to 40 restaurants, 5 to 60 meals) against the single-restaurant greedy method, and 150 small cases against exhaustive search; evaluation/optimizer_eval.py.",
+      "cases": 200,
+      "allMealsReached": 189,
+      "allMealsReachedSingleRestaurant": 72,
+      "mealsGained": 1719,
+      "casesWorseThanSingleRestaurant": 0,
+      "savingEgpWhenBothComplete": 9205.99,
+      "casesBothComplete": 72,
+      "optimal": 196,
+      "feasible": 4,
+      "msMedian": 334.7,
+      "msP95": 616.3,
+      "msMax": 790.6,
+      "ruleViolations": 0,
+      "exhaustiveSameOptimum": "150/150"
+    }
+  },
+  {
+    "modelType": "Ranking",
+    "version": "1.0.0",
+    "artifactUri": "rules://ahp (app/engine.py)",
+    "trainingPeriod": "none (rule-based AHP)",
+    "metrics": {
+      "note": "Rule-based baseline of Section 5.11; the learned ranking belongs to AI 2."
+    }
+  }
+]

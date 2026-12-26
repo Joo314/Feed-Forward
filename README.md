@@ -71,6 +71,8 @@ dotnet user-secrets set "Paymob:RedirectionUrl" "http://localhost:5173/payment/r
 dotnet user-secrets set "Cloudinary:CloudName" "<cloud name>"
 dotnet user-secrets set "Cloudinary:ApiKey" "<api key>"
 dotnet user-secrets set "Cloudinary:ApiSecret" "<api secret>"
+dotnet user-secrets set "AI_BASE_URL" "http://127.0.0.1:8000"
+dotnet user-secrets set "AI_API_KEY" "<at least 16 characters, the same value as FEEDFORWARD_API_KEY of the AI service>"
 dotnet user-secrets set "Fcm:CredentialsPath" "D:\FeedForwardSecrets\fcm.json"
 # Paymob Payouts (automatic payouts to wallets, BR-21): only after Paymob enables Payouts and emails the staging credentials
 dotnet user-secrets set "PaymobPayouts:BaseUrl" "<staging base URL from Paymob>"

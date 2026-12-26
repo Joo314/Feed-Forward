@@ -3,15 +3,20 @@ using FeedForward.BLL.DTOs.Orders;
 using FeedForward.BLL.DTOs.Proofs;
 using FeedForward.DAL.Entities;
 using FeedForward.DAL.Enums;
+using FeedForward.DAL.External.Ai;
 
 namespace FeedForward.BLL.Interfaces;
 
 // BR-14: the only place a photo attempt changes the order status.
 public interface IProofReviewService
 {
-    // Decides a new attempt (staged, not saved). Until the AI photo check (cycle 4, F30) the BR-19 fallback applies:
-    // the attempt is saved hidden as NeedsReview and the order becomes Delivered (T12).
-    Task DecideAsync(HandoverProof proof, Delivery delivery, DateTimeOffset now);
+    // What the AI photo check means for an attempt: Accepted, Retake (another attempt is left) or NeedsReview.
+    // No answer (null) → NeedsReview (BR-19).
+    ProofStatus StatusFor(AiProofResult? check, int attemptNo);
+
+    // Applies the decision (staged, not saved) and stores the check. Accepted / NeedsReview → order Delivered (T12);
+    // Retake → the order stays PickedUp and the provider takes a new photo.
+    Task DecideAsync(HandoverProof proof, Delivery delivery, AiProofResult? check, DateTimeOffset now);
 
     Task<PagedResult<AdminProofResponse>> ListAsync(ListProofsRequest request);
     Task<ServiceResult<AdminProofResponse>> GetForAdminAsync(int proofId);

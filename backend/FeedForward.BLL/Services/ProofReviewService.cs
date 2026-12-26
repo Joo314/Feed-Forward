@@ -6,6 +6,7 @@ using FeedForward.BLL.Errors;
 using FeedForward.BLL.Interfaces;
 using FeedForward.DAL.Entities;
 using FeedForward.DAL.Enums;
+using FeedForward.DAL.External.Ai;
 using FeedForward.DAL.External.Storage;
 using FeedForward.DAL.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +24,7 @@ public class ProofReviewService : IProofReviewService
     private readonly IPaymentService _paymentService;
     private readonly IPayoutService _payoutService;
     private readonly INotificationService _notificationService;
+    private readonly IModelVersionService _modelVersionService;
     private readonly IFileStorage _fileStorage;
     private readonly ProofSettings _settings;
     private readonly ILogger<ProofReviewService> _logger;
@@ -34,6 +36,7 @@ public class ProofReviewService : IProofReviewService
         IPaymentService paymentService,
         IPayoutService payoutService,
         INotificationService notificationService,
+        IModelVersionService modelVersionService,
         IFileStorage fileStorage,
         ProofSettings settings,
         ILogger<ProofReviewService> logger)
@@ -44,15 +47,41 @@ public class ProofReviewService : IProofReviewService
         _paymentService = paymentService;
         _payoutService = payoutService;
         _notificationService = notificationService;
+        _modelVersionService = modelVersionService;
         _fileStorage = fileStorage;
         _settings = settings;
         _logger = logger;
     }
 
-    public async Task DecideAsync(HandoverProof proof, Delivery delivery, DateTimeOffset now)
+    public ProofStatus StatusFor(AiProofResult? check, int attemptNo) => check?.Status switch
     {
-        // No AI photo check yet (cycle 4): fallback = hidden, waiting for the admin; the order is Delivered.
-        proof.Status = ProofStatus.NeedsReview;
+        ProofCheckStatus.Accept => ProofStatus.Accepted,
+        ProofCheckStatus.Retake when attemptNo < _settings.MaxAttempts => ProofStatus.Retake,
+        _ => ProofStatus.NeedsReview
+    };
+
+    public async Task DecideAsync(HandoverProof proof, Delivery delivery, AiProofResult? check, DateTimeOffset now)
+    {
+        proof.Status = StatusFor(check, proof.AttemptNo);
+        if (check != null)
+        {
+            proof.ProofChecks.Add(new ProofCheck
+            {
+                ModelVersion = await _modelVersionService.ResolveAsync(ModelType.ProofCheck, check.ModelVersion),
+                Status = check.Status,
+                FaceScore = check.FaceScore,
+                HandScore = check.HandScore,
+                PackageScore = check.PackageScore,
+                DuplicateFlag = check.Has(AiProofReasons.Duplicate),
+                Reasons = check.Reasons.Count == 0 ? null : string.Join(',', check.Reasons),
+                HandsCount = check.HandsCount,
+                PerceptualHash = check.PerceptualHash,
+                QualityOk = !check.Has(AiProofReasons.LowQuality),
+                CheckedAt = now
+            });
+        }
+        if (proof.Status == ProofStatus.Retake)
+            return;
 
         var order = delivery.Order;
         _orderService.ChangeStatus(order, OrderStatus.Delivered, now);
@@ -63,8 +92,9 @@ public class ProofReviewService : IProofReviewService
 
         if (order.DonorId.HasValue)
             _notificationService.Add(order.DonorId.Value, NotificationType.OrderDelivered, order.Id);
-        await _notificationService.AddForAdminsAsync(NotificationType.PhotoNeedsReview, order.Id);
-        if (proof.Status == ProofStatus.Accepted)
+        if (proof.Status == ProofStatus.NeedsReview)
+            await _notificationService.AddForAdminsAsync(NotificationType.PhotoNeedsReview, order.Id);
+        else
             await _payoutService.AddProviderPayoutAsync(order, delivery, now);
     }
 
@@ -81,7 +111,8 @@ public class ProofReviewService : IProofReviewService
             return ServiceResult<AdminProofResponse>.NotFound();
 
         var response = ToAdminResponse(proof);
-        if (_fileStorage.IsConfigured)
+        // A retake that showed a face has no stored photo.
+        if (_fileStorage.IsConfigured && proof.StoragePublicId.Length > 0)
         {
             var lifetime = TimeSpan.FromMinutes(_settings.TemporaryUrlMinutes);
             response.ImageUrl = _fileStorage.GetTemporaryUrl(proof.StoragePublicId, lifetime);

@@ -1,4 +1,5 @@
 """Run from ai_service:  python -m pytest"""
+import dataclasses
 import itertools
 import math
 import random
@@ -278,6 +279,18 @@ class Whole(unittest.TestCase):
         res = recommend("457.44", 10, rest[:1], ms, NOW)
         self.assertEqual((len(res.offers), res.is_fallback), (1, False))
         self.assertTrue(recommend("457.43", 10, rest[:1], ms, NOW).is_fallback)
+
+    def test_delivery_fee_replaces_the_percent(self):
+        rest, ms = worked()
+        far = dataclasses.replace(rest[0], delivery_fee=D(80))
+        o = recommend(500, 10, [far], ms, NOW).offers[0]
+        self.assertEqual(o.selection.breakdown.delivery_share, D("80.00"))
+        self.assertEqual(o.selection.breakdown.total, price(D(400), FEES, D(80)).total)
+        self.assertLessEqual(o.selection.breakdown.total, D(500))
+        # A fee that takes the full order over the budget leaves a smaller offer, never one above the budget.
+        o = recommend("457.44", 10, [far], ms, NOW)
+        self.assertTrue(o.is_fallback)
+        self.assertLessEqual(o.offers[0].selection.breakdown.total, D("457.44"))
 
     def test_haversine_known_distance(self):
         # One degree of latitude on a sphere of radius 6371 km.

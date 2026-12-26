@@ -29,4 +29,14 @@ public class HandoverProofRepository : GenericRepository<HandoverProof>, IHandov
             .Where(p => p.Delivery.OrderId == orderId && (p.Status == ProofStatus.Accepted || p.Status == ProofStatus.ApprovedByAdmin))
             .OrderByDescending(p => p.TakenAt)
             .FirstOrDefaultAsync();
+
+    public async Task<List<string>> GetPriorHashesAsync(int providerId, int deliveryId, DateTimeOffset acceptedSince, int max) =>
+        await _dbContext.Set<ProofCheck>().AsNoTracking()
+            .Where(c => c.Proof.DeliveryId != deliveryId
+                        && (c.Proof.Delivery.ProviderId == providerId
+                            || ((c.Proof.Status == ProofStatus.Accepted || c.Proof.Status == ProofStatus.ApprovedByAdmin) && c.Proof.TakenAt >= acceptedSince)))
+            .OrderByDescending(c => c.Id)
+            .Select(c => c.PerceptualHash)
+            .Take(max)
+            .ToListAsync();
 }

@@ -62,6 +62,12 @@ to `HandoverProofs.Status` `Accepted` / `Retake` / `NeedsReview`, and store
 | 9 | **Three attempts.** After the third confirmed attempt that is not accepted, the order goes to `NeedsReview` for an admin (Table 4.4, T3). | API |
 | 10 | **Copies and screen photos.** `priorHashes` catches reused photos; a screen-recapture check is added in phase 5. | AI |
 
+## `POST /recommendations`: delivery by distance
+
+`restaurants[].deliveryFee` (EGP, optional, two decimals) is the delivery fee the API computes for the
+donor's area, the same field as in `/donations/optimize`. With it the price of an offer is its meals plus
+that fee; without it `fees.deliveryPercent` of the meals total is used, as in the example files.
+
 ## `POST /donations/optimize`
 
 Splits one donation across up to `maxRestaurants` restaurants (FR-29). The API sends the candidate

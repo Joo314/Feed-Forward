@@ -19,6 +19,7 @@ using FeedForward.BLL.DTOs.Meals;
 using FeedForward.BLL.DTOs.Orders;
 using FeedForward.BLL.DTOs.Profiles;
 using FeedForward.BLL.DTOs.Proofs;
+using FeedForward.BLL.DTOs.Recommendations;
 using FeedForward.BLL.DTOs.Settings;
 using FeedForward.BLL.Errors;
 using FeedForward.BLL.Interfaces;
@@ -26,6 +27,7 @@ using FeedForward.BLL.Services;
 using FeedForward.BLL.Validators;
 using FeedForward.DAL;
 using FeedForward.DAL.Entities;
+using FeedForward.DAL.External.Ai;
 using FeedForward.DAL.External.Email;
 using FeedForward.DAL.External.Payments;
 using FeedForward.DAL.External.Payouts;
@@ -82,6 +84,7 @@ builder.Services.AddScoped<IDeviceTokenRepository, DeviceTokenRepository>();
 builder.Services.AddScoped<ILedgerRepository, LedgerRepository>();
 builder.Services.AddScoped<IAreaRepository, AreaRepository>();
 builder.Services.AddScoped<IPayoutRepository, PayoutRepository>();
+builder.Services.AddScoped<IModelVersionRepository, ModelVersionRepository>();
 
 // ---------- External services (DAL/External). OTP codes by email: Gmail SMTP (free). ----------
 var smtpSettings = config.GetSection("Smtp").Get<SmtpSettings>() ?? new SmtpSettings();
@@ -109,6 +112,14 @@ builder.Services.AddHttpClient<IPayoutGateway, PaymobPayoutGateway>(client => cl
 builder.Services.AddSingleton(config.GetSection("Fcm").Get<FcmSettings>() ?? new FcmSettings());
 builder.Services.AddSingleton<IPushSender, FcmPushSender>();
 
+// AI service (ai_service/, FastAPI). Without AI_BASE_URL and AI_API_KEY every AI part uses its fallback (BR-19).
+var aiSettings = new AiSettings { BaseUrl = config["AI_BASE_URL"] ?? string.Empty, ApiKey = config["AI_API_KEY"] ?? string.Empty };
+builder.Services.AddSingleton(aiSettings);
+builder.Services.AddHttpClient<IAiProofClient, AiProofClient>(client => client.Timeout = TimeSpan.FromSeconds(aiSettings.ProofTimeoutSeconds));
+builder.Services.AddHttpClient<IAiRecommendationClient, AiRecommendationClient>(client => client.Timeout = TimeSpan.FromSeconds(aiSettings.TimeoutSeconds));
+builder.Services.AddHttpClient<IAiOptimizationClient, AiOptimizationClient>(client => client.Timeout = TimeSpan.FromSeconds(aiSettings.TimeoutSeconds));
+builder.Services.AddHttpClient<IAiModelClient, AiModelClient>(client => client.Timeout = TimeSpan.FromSeconds(aiSettings.TimeoutSeconds));
+
 // ---------- Business services (BLL) ----------
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddSingleton<IAccessTokenFactory, JwtAccessTokenFactory>();
@@ -125,6 +136,8 @@ builder.Services.AddScoped<IMealService, MealService>();
 builder.Services.AddScoped<IOfferService, OfferService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddScoped<IModelVersionService, ModelVersionService>();
+builder.Services.AddScoped<IRecommendationService, RecommendationService>();
 builder.Services.AddScoped<IProofReviewService, ProofReviewService>();
 builder.Services.AddScoped<IDeliveryService, DeliveryService>();
 builder.Services.AddScoped<IOrderTimerService, OrderTimerService>();
@@ -181,6 +194,7 @@ builder.Services.AddSingleton<IValidator<ListLedgerRequest>, ListLedgerRequestVa
 builder.Services.AddSingleton<IValidator<PlaceRestaurantOrderRequest>, PlaceRestaurantOrderRequestValidator>();
 builder.Services.AddSingleton<IValidator<UpdatePayoutWalletRequest>, UpdatePayoutWalletRequestValidator>();
 builder.Services.AddSingleton<IValidator<ListPayoutsRequest>, ListPayoutsRequestValidator>();
+builder.Services.AddSingleton<IValidator<GetRecommendationsRequest>, GetRecommendationsRequestValidator>();
 
 // ---------- Controllers: camelCase JSON, enums as PascalCase strings, every error as ProblemDetails ----------
 builder.Services.AddScoped<ValidationFilter>();

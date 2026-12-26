@@ -14,15 +14,18 @@ from fastapi.security import APIKeyHeader
 from starlette.concurrency import run_in_threadpool
 
 from . import engine as e
+from . import registry
+from .optimizer import OPTIMIZER_VERSION, PlanFees, optimize
 from .photo import HASH_PATTERN, PHOTO_MODEL_VERSION, PhotoChecker, PhotoError
-from .schemas import (ItemOut, OfferOut, ProofResponse, RecommendationRequest,
-                      RecommendationResponse)
+from .schemas import (ItemOut, OfferOut, OptimizeRequest, OptimizeResponse, PlanChildOut, ProofResponse,
+                      RecommendationRequest, RecommendationResponse)
 
 MODEL_VERSION = "1.0.0"
 MAX_PHOTO_BYTES = 10 * 1024 * 1024
 MAX_JSON_BYTES = 8 * 1024 * 1024
 MAX_PRIOR_HASHES = 5000
 PROOF_PATH = "/proof/verify"
+SERVED = {"ProofCheck": PHOTO_MODEL_VERSION, "Optimization": OPTIMIZER_VERSION, "Ranking": MODEL_VERSION}
 header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 
@@ -32,6 +35,7 @@ async def lifespan(app: FastAPI):
     if len(key) < 16:
         raise RuntimeError("FEEDFORWARD_API_KEY must be set (at least 16 characters)")
     app.state.key = key.encode()
+    app.state.models = registry.load(SERVED)
     app.state.photo = await run_in_threadpool(PhotoChecker)
     yield
     app.state.photo.close()
@@ -61,7 +65,8 @@ def authorize(request: Request, key: str | None = Security(header)):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "modelVersion": MODEL_VERSION, "photoModelVersion": PHOTO_MODEL_VERSION}
+    return {"status": "ok", "modelVersion": MODEL_VERSION, "photoModelVersion": PHOTO_MODEL_VERSION,
+            "optimizerVersion": OPTIMIZER_VERSION}
 
 
 @app.post("/recommendations", response_model=RecommendationResponse,
@@ -85,6 +90,44 @@ def recommendations(body: RecommendationRequest):
         requestId=body.requestId, modelVersion=MODEL_VERSION, isFallback=result.is_fallback,
         minimumBudget=result.minimum_budget, skippedMealIds=result.skipped_meals,
         offers=[_offer(o, body.budget) for o in result.offers])
+
+
+@app.get("/models", dependencies=[Depends(authorize)])
+def models(request: Request):
+    """Model versions in use, in the shape of the backend's ModelVersions table (FR-31)."""
+    return {"models": request.app.state.models}
+
+
+@app.post("/donations/optimize", response_model=OptimizeResponse, dependencies=[Depends(authorize)])
+def optimize_donation(body: OptimizeRequest):
+    f = body.fees
+    plan = optimize(
+        [e.Meal(m.mealId, m.restaurantId, m.price, m.quantity, m.pickupFrom, m.pickupUntil) for m in body.meals],
+        body.mealsCount, body.budget,
+        PlanFees(f.platformPercent, f.gatewayPercent, f.gatewayFixed, f.deliveryPercent),
+        body.requestedAt,
+        e.Settings(min_lead_min=body.settings.minLeadMinutes, min_overlap_min=body.settings.minOverlapMinutes),
+        body.maxRestaurants, body.timeLimitMs,
+        {r.restaurantId: r.deliveryFee for r in body.restaurants if r.deliveryFee is not None})
+    price = plan.price
+    children = {c.restaurant_id: c for c in plan.children}
+    return OptimizeResponse(
+        requestId=body.requestId, modelVersion=OPTIMIZER_VERSION, solverStatus=plan.status,
+        requestedMeals=body.mealsCount, mealsCount=plan.count, isPartial=plan.count < body.mealsCount,
+        shortfall=plan.shortfall, budgetNeeded=plan.budget_needed,
+        allocations=[] if price is None else [PlanChildOut(
+            restaurantId=p.restaurant_id,
+            items=[ItemOut(mealId=m.id, quantity=q) for m, q in children[p.restaurant_id].items],
+            mealsCount=sum(q for _, q in children[p.restaurant_id].items),
+            mealsTotal=p.meals_total, deliveryShare=p.delivery_share, platformShare=p.platform_share,
+            subtotal=p.subtotal, gatewayFeeShare=p.gateway_fee, total=p.total,
+            pickupFrom=children[p.restaurant_id].pickup_from, pickupUntil=children[p.restaurant_id].pickup_until)
+            for p in price.children],
+        subtotal=None if price is None else price.subtotal,
+        gatewayFee=None if price is None else price.gateway_fee,
+        total=None if price is None else price.total,
+        remainingBudget=None if price is None else body.budget - price.total,
+        skippedMealIds=plan.skipped_meals)
 
 
 def _offer(o: e.Offer, budget) -> OfferOut:

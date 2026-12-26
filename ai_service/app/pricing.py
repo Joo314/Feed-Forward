@@ -30,8 +30,19 @@ class PlanPrice:
     total: Decimal
 
 
-def price_plan(meals_totals: dict[int, Decimal], fees: Fees) -> PlanPrice:
-    """meals_totals: restaurant id -> meals total of that child order (EGP)."""
+def gross_up(subtotal: Decimal, fees: Fees) -> Decimal:
+    """The one payment whose gateway fee is covered: ceil((S + c) / (1 - p)) to the piastre."""
+    return ((subtotal + fees.gateway_fixed) / (ONE - fees.gateway_rate)).quantize(CENT, ROUND_CEILING)
+
+
+def price_plan(meals_totals: dict[int, Decimal], fees: Fees,
+               delivery_fees: dict[int, Decimal] | None = None) -> PlanPrice:
+    """meals_totals: restaurant id -> meals total of that child order (EGP).
+
+    delivery_fees: restaurant id -> delivery fee in EGP (delivery by distance, the backend's
+    DeliveryPricing). A restaurant without one pays the delivery percent of its meals total.
+    """
+    delivery_fees = delivery_fees or {}
     if not meals_totals:
         raise ValueError("a plan needs at least one restaurant")
     parts = []
@@ -39,11 +50,16 @@ def price_plan(meals_totals: dict[int, Decimal], fees: Fees) -> PlanPrice:
         m = Decimal(m).quantize(CENT, ROUND_HALF_UP)
         if m <= 0:
             raise ValueError("every child order needs a positive meals total")
-        delivery = (m * fees.delivery).quantize(CENT, ROUND_HALF_UP)
+        if rid in delivery_fees:
+            delivery = Decimal(delivery_fees[rid]).quantize(CENT, ROUND_HALF_UP)
+            if delivery < 0:
+                raise ValueError("a delivery fee must not be negative")
+        else:
+            delivery = (m * fees.delivery).quantize(CENT, ROUND_HALF_UP)
         platform = (m * fees.platform).quantize(CENT, ROUND_HALF_UP)
         parts.append((rid, m, delivery, platform, m + delivery + platform))
     subtotal = sum(p[4] for p in parts)
-    total = ((subtotal + fees.gateway_fixed) / (ONE - fees.gateway_rate)).quantize(CENT, ROUND_CEILING)
+    total = gross_up(subtotal, fees)
     fee = total - subtotal
     shares = {p[0]: (fee * p[4] / subtotal).quantize(CENT, ROUND_HALF_UP) for p in parts}
     # rounding difference goes to the largest child (lowest id on a tie), so the shares add up exactly

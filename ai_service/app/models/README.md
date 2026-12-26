@@ -8,6 +8,7 @@
 | `proof_detector.onnx` | Our detector: hand, package, face (YOLO26s, 960 px, NMS inside) | Trained by us (`training/train.py`, run detector_v1), exported by `training/export_onnx.py` | Ultralytics YOLO26 is AGPL-3.0: our trained weights fall under it; check before any closed release |
 | `proof_brand.onnx` | "Is this a Feed Forward box?" (brand_v2, on detector_v1 layers) | Trained by us (`training/train_brand.py`), exported by `training/export_onnx.py` | Same as above |
 | `proof_config.json` | Every limit of the photo decision, each chosen on validation | Written by `training/export_onnx.py` | - |
+| `model_versions.json` | Version, training period, metrics and SHA-256 of every component (`GET /models`, FR-31). Change a model file only together with a new version here: the service refuses to start otherwise | Written by hand from the evaluation results | - |
 
 SHA-256:
 - `face_detection_yunet_2023mar.onnx` 8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4

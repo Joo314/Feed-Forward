@@ -56,3 +56,29 @@ def test_report_example():
 def test_bad_plans(bad):
     with pytest.raises(ValueError):
         price_plan(bad, PAYMOB)
+
+
+CONTRACT = __import__("pathlib").Path(__file__).resolve().parents[1] / "contract"
+
+
+@pytest.mark.parametrize("name", ["plan_price_test_vectors.json", "plan_price_distance_test_vectors.json"])
+def test_contract_plan_cases(name):
+    import json
+    cases = json.loads((CONTRACT / name).read_text(encoding="utf-8"))
+    assert len(cases) == 200
+    for case in cases:
+        fees = Fees(D(case.get("deliveryPercent", "0")) / 100, D(case["platformPercent"]) / 100,
+                    D(case["gatewayPercent"]) / 100, D(case["gatewayFixed"]))
+        totals = {c["restaurantId"]: D(c["mealsTotal"]) for c in case["children"]}
+        delivery = {c["restaurantId"]: D(c["deliveryFee"]) for c in case["children"] if "deliveryFee" in c}
+        plan = price_plan(totals, fees, delivery)
+        assert str(plan.total) == case["total"] and str(plan.gateway_fee) == case["gatewayFee"]
+        for got, want in zip(plan.children, case["children"]):
+            assert (str(got.delivery_share), str(got.gateway_fee), str(got.total)) == (
+                want["deliveryShare"], want["gatewayFeeShare"], want["total"])
+
+
+def test_distance_delivery_fee_is_per_child():
+    plan = price_plan({1: D(200), 2: D(380)}, Fees(D(0), D(0), D("0.0275"), D(3)), {1: D(25), 2: D(20)})
+    assert [c.delivery_share for c in plan.children] == [D(25), D(20)]
+    assert plan.subtotal == D(625) and plan.total == D("645.76")

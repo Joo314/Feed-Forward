@@ -266,3 +266,73 @@ def test_photo_without_our_box_is_not_accepted(client):
     img = np.random.default_rng(7).integers(0, 255, (720, 960, 3), np.uint8)
     r = verify(client, jpeg(img)).json()
     assert r["decision"] != "accept" and ("NO_PACKAGE" in r["reasons"] or "NOT_OURS" in r["reasons"])
+
+
+# ------------------------------------------------------------ POST /donations/optimize
+OPT_REQ = json.loads((CONTRACT / "optimize_request.json").read_text(encoding="utf-8"))
+OPT_RES = json.loads((CONTRACT / "optimize_response.json").read_text(encoding="utf-8"))
+
+
+def optimize_with(client, **changes):
+    body = copy.deepcopy(OPT_REQ)
+    body.update(changes)
+    return client.post("/donations/optimize", json=body, headers=H)
+
+
+def test_optimize_matches_the_contract(client):
+    r = optimize_with(client)
+    assert r.status_code == 200
+    assert r.json() == OPT_RES
+
+
+def test_optimize_needs_the_key(client):
+    assert client.post("/donations/optimize", json=OPT_REQ).status_code == 401
+
+
+def test_optimize_short_budget_explains_the_shortfall(client):
+    body = optimize_with(client, budget=300).json()
+    assert body["isPartial"] and body["shortfall"] == "BUDGET"
+    assert body["mealsCount"] < 15 and body["total"] <= 300
+    assert body["budgetNeeded"] == OPT_RES["total"]
+
+
+def test_optimize_falls_back_to_percent_delivery(client):
+    restaurants = [{"restaurantId": r["restaurantId"]} for r in OPT_REQ["restaurants"]]
+    fees = dict(OPT_REQ["fees"], deliveryPercent=10.0)
+    body = optimize_with(client, restaurants=restaurants, fees=fees).json()
+    for a in body["allocations"]:
+        assert a["deliveryShare"] == round(a["mealsTotal"] * 0.10, 2)
+
+
+@pytest.mark.parametrize("change", [
+    {"mealsCount": 0}, {"mealsCount": 101}, {"budget": 0}, {"maxRestaurants": 0}, {"timeLimitMs": 50},
+    {"restaurants": [{"restaurantId": 1}, {"restaurantId": 1}]},
+    {"restaurants": [{"restaurantId": 1}]},                      # meals of restaurants 2 and 3 have no row
+    {"fees": dict(OPT_REQ["fees"], platformPercent=1.005)},      # two decimals at most
+    {"restaurants": [{"restaurantId": 1, "deliveryFee": -1}, {"restaurantId": 2}, {"restaurantId": 3}]},
+    {"extra": 1},
+])
+def test_optimize_refuses_bad_input(client, change):
+    assert optimize_with(client, **change).status_code == 422
+
+
+def test_models_lists_the_versions_in_use(client):
+    assert client.get("/models").status_code == 401
+    models = {m["modelType"]: m for m in client.get("/models", headers=H).json()["models"]}
+    from app.main import MODEL_VERSION, OPTIMIZER_VERSION, PHOTO_MODEL_VERSION
+    assert models["ProofCheck"]["version"] == PHOTO_MODEL_VERSION
+    assert models["Optimization"]["version"] == OPTIMIZER_VERSION == OPT_RES["modelVersion"]
+    assert models["Ranking"]["version"] == MODEL_VERSION
+    assert set(models["ProofCheck"]["artifacts"]) == {"proof_detector.onnx", "proof_brand.onnx"}
+
+
+def test_a_changed_model_file_stops_the_service(monkeypatch, tmp_path):
+    from app import registry
+    data = json.loads(registry.REGISTRY.read_text(encoding="utf-8"))
+    data[0]["artifacts"] = {"proof_brand.onnx": "0" * 64}
+    fake = tmp_path / "model_versions.json"
+    fake.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(registry, "REGISTRY", fake)
+    from app.main import SERVED
+    with pytest.raises(RuntimeError, match="changed without a new"):
+        registry.load(SERVED)

@@ -8,10 +8,12 @@ backend is in [`contract/README.md`](contract/README.md).
 |---|---|
 | `app/main.py` | Endpoints, API key, size limits |
 | `app/photo.py` | Handover photo check (`POST /proof/verify`) |
-| `app/pricing.py` | Price of a multi-restaurant plan (one gateway fee) |
+| `app/optimizer.py` | Multi-restaurant donation optimizer, CP-SAT (`POST /donations/optimize`) |
+| `app/pricing.py` | Price of a multi-restaurant plan (one gateway fee, delivery fee per child) |
+| `app/registry.py` | Model versions in use (`GET /models`), checked against the model files at start-up |
 | `app/engine.py` | Recommendation reference logic and single-order price (`POST /recommendations`) |
 | `app/schemas.py` | Request and response models |
-| `app/models/` | Model files and their sources |
+| `app/models/` | Model files, their sources and `model_versions.json` |
 | `contract/` | JSON examples and shared price test cases for the backend |
 | `tests/` | pytest suite |
 | `evaluation/` | Measurement scripts and results (photos are not stored here) |

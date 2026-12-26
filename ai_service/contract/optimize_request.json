@@ -1,5 +1,4 @@
 {
-  "_status": "DRAFT - phase 7 of the plan; not implemented yet",
   "requestId": "plan-example-1",
   "requestedAt": "2027-03-01T20:00:00+02:00",
   "budget": 700.0,
@@ -8,13 +7,16 @@
   "timeLimitMs": 2000,
   "restaurants": [
     {
-      "restaurantId": 1
+      "restaurantId": 1,
+      "deliveryFee": 25.0
     },
     {
-      "restaurantId": 2
+      "restaurantId": 2,
+      "deliveryFee": 20.0
     },
     {
-      "restaurantId": 3
+      "restaurantId": 3,
+      "deliveryFee": 30.0
     }
   ],
   "meals": [
@@ -22,7 +24,7 @@
       "mealId": 11,
       "restaurantId": 1,
       "price": 40.0,
-      "quantity": 12,
+      "quantity": 6,
       "pickupFrom": "2027-03-01T19:00:00+02:00",
       "pickupUntil": "2027-03-01T22:45:00+02:00"
     },
@@ -44,8 +46,8 @@
     }
   ],
   "fees": {
-    "deliveryPercent": 10.0,
-    "platformPercent": 1.0,
+    "deliveryPercent": 0.0,
+    "platformPercent": 0.0,
     "gatewayPercent": 2.75,
     "gatewayFixed": 3.0
   },

@@ -140,3 +140,80 @@ class ProofResponse(BaseModel):
     nearestHashDistance: int | None
     checks: ProofChecks
     modelVersion: str
+
+
+# ------------------------------------------------- POST /donations/optimize (Section 5.15)
+Money = Annotated[Decimal, Field(ge=0, max_digits=10, decimal_places=2)]
+Percent2 = Annotated[Decimal, Field(ge=0, lt=100, decimal_places=2)]
+
+
+class PlanRestaurantIn(Strict):
+    restaurantId: int
+    # delivery by distance from the backend (points x point value); without it, deliveryPercent applies
+    deliveryFee: Money | None = None
+
+
+class PlanFeesIn(Strict):
+    deliveryPercent: Percent2 = Decimal(0)
+    platformPercent: Percent2
+    gatewayPercent: Percent
+    gatewayFixed: Money
+
+
+class PlanSettingsIn(Strict):
+    minLeadMinutes: int = Field(45, ge=0, le=1440)
+    minOverlapMinutes: int = Field(15, ge=0, le=1440)
+
+
+class OptimizeRequest(Strict):
+    requestId: str = Field(min_length=1, max_length=64)
+    requestedAt: AwareDatetime
+    budget: Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=2)]
+    mealsCount: int = Field(ge=1, le=100)
+    maxRestaurants: int = Field(3, ge=1, le=10)
+    timeLimitMs: int = Field(2000, ge=100, le=2500)
+    restaurants: list[PlanRestaurantIn] = Field(min_length=1, max_length=500)
+    meals: list[MealIn] = Field(min_length=1, max_length=2000)
+    fees: PlanFeesIn
+    settings: PlanSettingsIn = PlanSettingsIn()
+
+    @model_validator(mode="after")
+    def check(self):
+        restaurant_ids = [r.restaurantId for r in self.restaurants]
+        for name, ids in (("restaurantId", restaurant_ids), ("mealId", [m.mealId for m in self.meals])):
+            if len(ids) != len(set(ids)):
+                raise ValueError(f"{name} must be unique")
+        if any(m.restaurantId not in set(restaurant_ids) for m in self.meals):
+            raise ValueError("every meal's restaurantId must be in restaurants")
+        return self
+
+
+class PlanChildOut(Strict):
+    restaurantId: int
+    items: list[ItemOut]
+    mealsCount: int
+    mealsTotal: Number
+    deliveryShare: Number
+    platformShare: Number
+    subtotal: Number
+    gatewayFeeShare: Number
+    total: Number
+    pickupFrom: AwareDatetime
+    pickupUntil: AwareDatetime
+
+
+class OptimizeResponse(Strict):
+    requestId: str
+    modelVersion: str
+    solverStatus: Literal["OPTIMAL", "FEASIBLE", "NO_PLAN"]
+    requestedMeals: int
+    mealsCount: int
+    isPartial: bool
+    shortfall: Literal["BUDGET", "NOT_ENOUGH_MEALS"] | None
+    budgetNeeded: Number | None
+    allocations: list[PlanChildOut]
+    subtotal: Number | None
+    gatewayFee: Number | None
+    total: Number | None
+    remainingBudget: Number | None
+    skippedMealIds: list[int]
